@@ -27,8 +27,6 @@ niladic = (_NSEC)
 				echo MOV R0, 'a0+0(FP)'
 			echo SVC '$'$n
 			echo RETURN
-			echo SYSCALL
-			echo RETURN
 		case riscv64
 			if(~ $i _SEEK)
 				echo TEXT __SEEK'(SB)', 1, '$0'
