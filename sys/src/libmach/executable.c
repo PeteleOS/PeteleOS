@@ -388,8 +388,6 @@ commonllp64(int, Fhdr *fp, ExecHdr *hp)
 }
 
 /*
- *	mips4k bootable image.
- */
  *	next bootable image
  */
 static int
