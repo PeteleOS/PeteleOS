@@ -12,12 +12,9 @@ typedef struct Objtype {
 
 /* sync with /sys/src/ape/cmd/cc.c */
 Objtype objtype[] = {
-	{"mips64",	"4c", "4l", "4", "4.out"},
 	{"arm64",	"7c", "7l", "7", "7.out"},
 	{"amd64",	"6c", "6l", "6", "6.out"},
-	{"power64",	"9c", "9l", "9", "9.out"},
 	{"riscv64",	"jc", "jl", "j", "j.out"},
-	{"spim64",	"xc", "xl", "x", "x.out"},
 };
 char	*allos = "4679jx";
 

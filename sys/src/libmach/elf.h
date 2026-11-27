@@ -122,7 +122,6 @@ enum {
 	MIPSR4K = 10,		/* Mips R4000 */
 	SPARC64 = 18,		/* Sun SPARC v9 */
 	POWER = 20,		/* PowerPC */
-	POWER64 = 21,		/* PowerPC64 */
 	ARM = 40,		/* ARM */
 	AMD64 = 62,		/* Amd64 */
 	ARM64 = 183,		/* ARM64 */

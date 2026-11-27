@@ -6,10 +6,7 @@ cd $(dirname $0)/..
 lst=( \
 	./acme/bin/amd64 \
 	./acme/bin/arm64 \
-	./acme/bin/mips64 \
-	./acme/bin/power64 \
 	./acme/bin/riscv64 \
-	./acme/bin/spim64 \
 	./amd64/bin \
 	./amd64/bin/9aux \
 	./amd64/bin/ape \
@@ -161,27 +158,6 @@ lst=( \
 	./n/tapefs \
 	./n/temp \
 	./n/vac \
-	./power64/bin \
-	./power64/bin/9aux \
-	./power64/bin/ape \
-	./power64/bin/auth \
-	./power64/bin/aux \
-	./power64/bin/bitsy \
-	./power64/bin/dial \
-	./power64/bin/disk \
-	./power64/bin/fossil \
-	./power64/bin/fs \
-	./power64/bin/games \
-	./power64/bin/git \
-	./power64/bin/ip \
-	./power64/bin/ip/httpd \
-	./power64/bin/ndb \
-	./power64/bin/replica \
-	./power64/bin/upas \
-	./power64/bin/usb \
-	./power64/bin/venti \
-	./power64/lib \
-	./power64/lib/ape \
 	./rc/bin/dial \
 	./rc/bin/postscript \
 	./riscv64/bin \
@@ -205,45 +181,6 @@ lst=( \
 	./riscv64/bin/venti \
 	./riscv64/lib \
 	./riscv64/lib/ape \
-	./mips64/bin \
-	./mips64/bin/9aux \
-	./mips64/bin/ape \
-	./mips64/bin/auth \
-	./mips64/bin/aux \
-	./mips64/bin/dial \
-	./mips64/bin/disk \
-	./mips64/bin/fossil \
-	./mips64/bin/fs \
-	./mips64/bin/games \
-	./mips64/bin/git \
-	./mips64/bin/ip \
-	./mips64/bin/ip/httpd \
-	./mips64/bin/ndb \
-	./mips64/bin/replica \
-	./mips64/bin/upas \
-	./mips64/bin/usb \
-	./mips64/bin/venti \
-	./mips64/lib \
-	./mips64/lib/ape \
-	./spim64/bin \
-	./spim64/bin/9aux \
-	./spim64/bin/ape \
-	./spim64/bin/auth \
-	./spim64/bin/dial \
-	./spim64/bin/disk \
-	./spim64/bin/fossil \
-	./spim64/bin/fs \
-	./spim64/bin/games \
-	./spim64/bin/git \
-	./spim64/bin/ip \
-	./spim64/bin/ip/httpd \
-	./spim64/bin/ndb \
-	./spim64/bin/replica \
-	./spim64/bin/upas \
-	./spim64/bin/usb \
-	./spim64/bin/venti \
-	./spim64/lib \
-	./spim64/lib/ape \
 	./sys/games/sudoku \
 	./sys/lib/backup/set1 \
 	./sys/lib/dist/bin/amd64 \

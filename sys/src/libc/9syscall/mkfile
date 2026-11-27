@@ -8,28 +8,6 @@ install:V:
 		n=`{sed -n '/[ 	]'$I'[ 	]/s/.*	//p' sys.h}
 		if(~ $i exits) i=_exits
 		{switch($objtype){
-		case mips64
-			if(~ $i seek || ~ $i nsec)
-				echo TEXT _$i'(SB)', 1, '$0'
-			if not
-				echo TEXT $i'(SB)', 1, '$0'
-			echo MOVV R1, '0(FP)'
-			echo MOVW '$'$n, R1
-			echo ADDV '$8',R29
-			echo SYSCALL
-			echo ADDV '$-8',R29
-			echo RET
-		case spim64
-			if(~ $i seek || ~ $i nsec)
-				echo TEXT _$i'(SB)', 1, '$0'
-			if not
-				echo TEXT $i'(SB)', 1, '$0'
-			echo MOVV R1, '0(FP)'
-			echo MOVW '$'$n, R1
-			echo ADDV '$8',R29
-			echo SYSCALL
-			echo ADDV '$-8',R29
-			echo RET
 		case amd64
 			if(~ $i seek)
 				echo TEXT _seek'(SB)', 1, '$0'
@@ -53,15 +31,6 @@ install:V:
 			echo MOV R0, '0(FP)'
 			echo MOV '$'$n, R0
 			echo SVC
-			echo RETURN
-		case power64
-			if(~ $i seek)
-				echo TEXT _seek'(SB)', 1, '$0'
-			if not
-				echo TEXT $i'(SB)', 1, '$0'
-			echo MOVD R3, '0(FP)'
-			echo MOVW '$'$n, R3
-			echo SYSCALL
 			echo RETURN
 		case riscv64
 			if(~ $i seek)
