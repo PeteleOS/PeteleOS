@@ -22,13 +22,11 @@ FILES=\
 	alphadb\
 	7db\
 	8db\
-	vdb\
 	idb\
 	6obj\
 	7obj\
 	68020obj\
 	alphaobj\
-	vcodas\
 
 HFILES=/sys/include/mach.h elf.h obj.h
 
