@@ -1,0 +1,849 @@
+A Manual for the Plan 9 assembler
+Rob Pike
+rob@plan9.bell-labs.com
+Machines
+There is an assembler for each of the MIPS, SPARC, Intel 386, AMD64,
+Power PC, ARM, and RISC-V.
+The 68020 assembler,
+(no longer distributed)
+is the oldest and in many ways the prototype.
+The assemblers are really just variations of a single program:
+they share many properties such as left-to-right assignment order for
+instruction operands and the synthesis of macro instructions
+such as
+to hide the peculiarities of the load and store structure of the machines.
+To keep things concrete, the first part of this manual is
+specifically about the 68020.
+At the end is a description of the differences among
+the other assemblers.
+The document, ``How to Use the Plan 9 C Compiler'', by Rob Pike,
+is a prerequisite for this manual.
+Registers
+All pre-defined symbols in the assembler are upper-case.
+Data registers are
+through
+address registers are
+through
+floating-point registers are
+through
+A pointer in
+is used by the C compiler to point to data, enabling short addresses to
+be used more often.
+The value of
+is constant and must be set during C program initialization
+to the address of the externally-defined symbol
+The following hardware registers are defined in the assembler; their
+meaning should be obvious given a 68020 manual:
+and
+The assembler also defines several pseudo-registers that
+manipulate the stack:
+and
+is the frame pointer, so
+is the first argument,
+is the second, and so on.
+is the local stack pointer, where automatic variables are held
+(SP is a pseudo-register only on the 68020);
+is the first automatic, and so on as with
+Finally,
+is the top-of-stack register, used for pushing parameters to procedures,
+saving temporary values, and so on.
+The assembler and loader track these pseudo-registers so
+the above statements are true regardless of what has been
+pushed on the hardware stack, pointed to by
+The name
+refers to the hardware stack pointer, but beware of mixed use of
+and the above stack-related pseudo-registers, which will cause trouble.
+Note, too, that the
+instruction is observed by the loader to
+alter SP and thus will insert a corresponding pop before all returns.
+The assembler accepts a label-like name to be attached to
+and
+uses, such as
+to help document that
+is the first argument to a routine.
+The name goes in the symbol table but has no significance to the result
+of the program.
+Referring to data
+All external references must be made relative to some pseudo-register,
+either
+(the virtual program counter) or
+(the ``static base'' register).
+counts instructions, not bytes of data.
+For example, to branch to the second following instruction, that is,
+to skip one instruction, one may write
+BRA 2(PC)
+Labels are also allowed, as in
+BRA return
+NOP
+return:
+RTS
+When using labels, there is no
+annotation.
+The pseudo-register
+refers to the beginning of the address space of the program.
+Thus, references to global data and procedures are written as
+offsets to
+as in
+MOVL $array(SB), TOS
+to push the address of a global array on the stack, or
+MOVL array+4(SB), TOS
+to push the second (4-byte) element of the array.
+Note the use of an offset; the complete list of addressing modes is given below.
+Similarly, subroutine calls must use
+BSR exit(SB)
+File-static variables have syntax
+local<>+4(SB)
+The
+will be filled in at load time by a unique integer.
+When a program starts, it must execute
+MOVL $a6base(SB), A6
+before accessing any global data.
+(On machines such as the MIPS and SPARC that cannot load a register
+in a single instruction, constants are loaded through the static base
+register. The loader recognizes code that initializes the static
+base register and treats it specially. You must be careful, however,
+not to load large constants on such machines when the static base
+register is not set up, such as early in interrupt routines.)
+Expressions
+Expressions are mostly what one might expect.
+Where an offset or a constant is expected,
+a primary expression with unary operators is allowed.
+A general C constant expression is allowed in parentheses.
+Source files are preprocessed exactly as in the C compiler, so
+and
+work.
+Addressing modes
+The simple addressing modes are shared by all the assemblers.
+Here, for completeness, follows a table of all the 68020 addressing modes,
+since that machine has the richest set.
+In the table,
+is an offset, which if zero may be elided, and
+is a displacement, which is a constant between -128 and 127 inclusive.
+Many of the modes listed have the same name;
+scrutiny of the format will show what default is being applied.
+For instance, indexed mode with no address register supplied operates
+as though a zero-valued register were used.
+For "offset" read "displacement."
+For ".s" read one of
+or
+followed by
+or
+to indicate the size and scaling of the data.
+l lfCW.
+data register R0
+address register A0
+floating-point register F0
+special names CAAR, CACR, etc.
+constant $con
+floating point constant $fcon
+external symbol name+o(SB)
+local symbol name<>+o(SB)
+automatic symbol name+o(SP)
+argument name+o(FP)
+address of external $name+o(SB)
+address of local $name<>+o(SB)
+indirect post-increment (A0)+
+indirect pre-decrement -(A0)
+indirect with offset o(A0)
+indexed with offset o()(R0.s)
+indexed with offset o(A0)(R0.s)
+external indexed name+o(SB)(R0.s)
+local indexed name<>+o(SB)(R0.s)
+automatic indexed name+o(SP)(R0.s)
+parameter indexed name+o(FP)(R0.s)
+offset indirect post-indexed d(o())(R0.s)
+offset indirect post-indexed d(o(A0))(R0.s)
+external indirect post-indexed d(name+o(SB))(R0.s)
+local indirect post-indexed d(name<>+o(SB))(R0.s)
+automatic indirect post-indexed d(name+o(SP))(R0.s)
+parameter indirect post-indexed d(name+o(FP))(R0.s)
+offset indirect pre-indexed d(o()(R0.s))
+offset indirect pre-indexed d(o(A0))
+offset indirect pre-indexed d(o(A0)(R0.s))
+external indirect pre-indexed d(name+o(SB))
+external indirect pre-indexed d(name+o(SB)(R0.s))
+local indirect pre-indexed d(name<>+o(SB))
+local indirect pre-indexed d(name<>+o(SB)(R0.s))
+automatic indirect pre-indexed d(name+o(SP))
+automatic indirect pre-indexed d(name+o(SP)(R0.s))
+parameter indirect pre-indexed d(name+o(FP))
+parameter indirect pre-indexed d(name+o(FP)(R0.s))
+Laying down data
+Placing data in the instruction stream, say for interrupt vectors, is easy:
+the pseudo-instructions
+and
+(but not
+lay down the value of their single argument, of the appropriate size,
+as if it were an instruction:
+LONG $12345
+places the long 12345 (base 10)
+in the instruction stream.
+(On most machines,
+the only such operator is
+and it lays down 32-bit quantities.
+The 386 has all three:
+and
+The AMD64 adds
+to that for 64-bit values.
+The 960 has only one,
+Placing information in the data section is more painful.
+The pseudo-instruction
+does the work, given two arguments: an address at which to place the item,
+including its size,
+and the value to place there. For example, to define a character array
+containing the characters
+and a terminating null:
+DATA array+0(SB)/1, $'a'
+DATA array+1(SB)/1, $'b'
+DATA array+2(SB)/1, $'c'
+GLOBL array(SB), $4
+or
+DATA array+0(SB)/4, $"abc\ez"
+GLOBL array(SB), $4
+The
+defines the number of bytes to define,
+makes the symbol global, and the
+says how many bytes the symbol occupies.
+Uninitialized data is zeroed automatically.
+The character
+is equivalent to the C
+The string in a
+statement may contain a maximum of eight bytes;
+build larger strings piecewise.
+Two pseudo-instructions,
+and
+allow the (obsolete) Alef compilers to build dynamic type information during the load
+phase.
+The
+pseudo-instruction has two forms:
+DYNT , ALEF_SI_5+0(SB)
+DYNT ALEF_AS+0(SB), ALEF_SI_5+0(SB)
+In the first form,
+defines the symbol to be a small unique integer constant, chosen by the loader,
+which is some multiple of the word size. In the second form,
+defines the second symbol in the same way,
+places the address of the most recently
+defined text symbol in the array specified by the first symbol at the
+index defined by the value of the second symbol,
+and then adjusts the size of the array accordingly.
+The
+pseudo-instruction takes the same parameters as a
+statement. Its symbol is used as the base of an array and the
+data item is installed in the array at the offset specified by the most recent
+pseudo-instruction.
+The size of the array is adjusted accordingly.
+The
+and
+pseudo-instructions are not implemented on the 68020.
+Defining a procedure
+Entry points are defined by the pseudo-operation
+which takes as arguments the name of the procedure (including the ubiquitous
+and the number of bytes of automatic storage to pre-allocate on the stack,
+which will usually be zero when writing assembly language programs.
+On machines with a link register, such as the MIPS and SPARC,
+the special value -4 instructs the loader to generate no PC save
+and restore instructions, even if the function is not a leaf.
+Here is a complete procedure that returns the sum
+of its two arguments:
+TEXT sum(SB), $0
+MOVL arg1+0(FP), R0
+ADDL arg2+4(FP), R0
+RTS
+An optional middle argument
+to the
+pseudo-op is a bit field of options to the loader.
+Setting the 1 bit suspends profiling the function when profiling is enabled for the rest of
+the program.
+For example,
+TEXT sum(SB), 1, $0
+MOVL arg1+0(FP), R0
+ADDL arg2+4(FP), R0
+RTS
+will not be profiled; the first version above would be.
+Subroutines with peculiar state, such as system call routines,
+should not be profiled.
+Setting the 2 bit allows multiple definitions of the same
+symbol in a program; the loader will place only one such function in the image.
+It was emitted only by the Alef compilers.
+Subroutines to be called from C should place their result in
+even if it is an address.
+Floating point values are returned in
+Functions that return a structure to a C program
+receive as their first argument the address of the location to
+store the result;
+is unused in the calling protocol for such procedures.
+A subroutine is responsible for saving its own registers,
+and therefore is free to use any registers without saving them (``caller saves'').
+and
+are the exceptions as described above.
+When in doubt
+If you get confused, try using the
+option to
+and compiling a sample program.
+The standard output is valid input to the assembler.
+Instructions
+The instruction set of the assembler is not identical to that
+of the machine.
+It is chosen to match what the compiler generates, augmented
+slightly by specific needs of the operating system.
+For example,
+does not distinguish between the various forms of
+instruction: move quick, move address, etc. Instead the context
+does the job. For example,
+MOVL $1, R1
+MOVL A0, R2
+MOVW SR, R3
+generates official
+and
+instructions.
+A number of instructions do not have the syntax necessary to specify
+their entire capabilities. Notable examples are the bitfield
+instructions, the
+multiply and divide instructions, etc.
+For a complete set of generated instruction names (in
+notation, not Motorola's) see the file
+Despite its name, this file contains an enumeration of the
+instructions that appear in the intermediate files generated
+by the compiler, which correspond exactly to lines of assembly language.
+Laying down instructions
+The loader modifies the code produced by the assembler and compiler.
+It folds branches,
+copies short sequences of code to eliminate branches,
+and discards unreachable code.
+The first instruction of every function is assumed to be reachable.
+The pseudo-instruction
+which you may see in compiler output,
+means no instruction at all, rather than an instruction that does nothing.
+The loader discards all
+To generate a true
+instruction, or any other instruction not known to the assembler, use a
+pseudo-instruction.
+Such instructions on RISCs are not scheduled by the loader and must have
+their delay slots filled manually.
+MIPS
+The registers are only addressed by number:
+through
+is the stack pointer;
+is used as the static base pointer, the analogue of
+on the 68020.
+Its value is the address of the global symbol
+The register holding returned values from subroutines is
+When a function is called, space for the first argument
+is reserved at
+but in C (not Alef) the value is passed in
+instead.
+The loader uses
+as a temporary. The system uses
+and
+as interrupt-time temporaries. Therefore none of these registers
+should be used in user code.
+The control registers are not known to the assembler.
+Instead they are numbered registers
+etc.
+Use this trick to access, say,
+#define STATUS 12
+MOVW M(STATUS), R1
+Floating point registers are called
+through
+By convention,
+must be initialized to the value 0.0,
+to 0.5,
+to 1.0, and
+to 2.0;
+this is done by the operating system.
+The instructions and their syntax are different from those of the manufacturer's
+manual.
+There are no
+and kin; instead there are
+(move word),
+(move halfword),
+and
+(move byte) pseudo-instructions. If the operand is unsigned, the instructions
+are
+and
+The order of operands is from left to right in dataflow order, just as
+on the 68020 but not as in MIPS documentation.
+This means that the
+instructions are reversed with respect to the book; for example, a
+generates a MIPS
+instruction.
+The assembler is for the R2000, R3000, and most of the R4000 and R6000 architectures.
+It understands the 64-bit instructions
+and
+The assembler does not have any cache, load-linked, or store-conditional instructions.
+Some assembler instructions are expanded into multiple instructions by the loader.
+For example the loader may convert the load of a 32 bit constant into an
+followed by an
+Assembler instructions should be laid out as if there
+were no load, branch, or floating point compare delay slots;
+the loader will rearrange—schedule—the instructions
+to guarantee correctness and improve performance.
+The only exception is that the correct scheduling of instructions
+that use control registers varies from model to model of machine
+(and is often undocumented) so you should schedule such instructions
+by hand to guarantee correct behavior.
+The loader generates
+NOR R0, R0, R0
+when it needs a true no-op instruction.
+Use exactly this instruction when scheduling code manually;
+the loader recognizes it and schedules the code before it and after it independently. Also,
+pseudo-ops are scheduled like no-ops.
+The
+pseudo-op disables instruction scheduling
+(scheduling is enabled by default);
+re-enables it.
+Branch folding, code copying, and dead code elimination are
+disabled for instructions that are not scheduled.
+SPARC
+Once you understand the Plan 9 model for the MIPS, the SPARC is familiar.
+Registers have numerical names only:
+through
+Forget about register windows: Plan 9 doesn't use them at all.
+The machine has 32 global registers, period.
+[sic] is the stack pointer.
+is the static base register, with value the address of
+is the return register and also the register holding the first
+argument to a C (not Alef) function, again with space reserved at
+is the loader temporary.
+Floating-point registers are exactly as on the MIPS.
+The control registers are known by names such as
+The instructions to access these registers are
+instructions, for example
+MOVW Y, R8
+for the SPARC instruction
+rdy %r8
+Move instructions are similar to those on the MIPS: pseudo-operations
+that turn into appropriate sequences of
+instructions, adds, etc.
+Instructions read from left to right. Because the arguments are
+flipped to
+the condition codes are not inverted as on the MIPS.
+The syntax for the ASI stuff is, for example to move a word from ASI 2:
+MOVW (R7, 2), R8
+The syntax for double indexing is
+MOVW (R7+R8), R9
+The SPARC's instruction scheduling is similar to the MIPS's.
+The official no-op instruction is:
+ORN R0, R0, R0
+i960
+Registers are numbered
+through
+Stack pointer is
+return register is
+static base is
+it is initialized to the address of
+must be zero; this should be done manually early in execution by
+SUBO R3, R3
+is the loader temporary.
+There is no support for floating point.
+The Intel calling convention is not supported and cannot be used; use
+instead.
+Instructions are mostly as in the book. The major change is that
+and
+are both called
+The extension character for
+is as in the manual:
+for ordinal,
+for signed, etc.
+i386
+The assembler assumes 32-bit protected mode.
+The register names are
+and
+The stack pointer (not a pseudo-register) is
+and the return register is
+There is no physical frame pointer but, as for the MIPS,
+is a pseudo-register that acts as
+a frame pointer.
+Opcode names are mostly the same as those listed in the Intel manual
+with an
+or
+appended to identify 32-bit,
+16-bit, and 8-bit operations.
+The exceptions are loads, stores, and conditionals.
+All load and store opcodes to and from general registers, special registers
+(such as
+and
+or memory are written
+as
+MOVx src,dst
+where
+is
+or
+Thus to get
+use a
+instruction. If you need to access
+you must mention it explicitly in a
+MOVB AH, BX
+There are many examples of illegal moves, for example,
+MOVB BP, DI
+that the loader actually implements as pseudo-operations.
+The names of conditions in all conditional instructions
+follow the conventions of the 68020 instead of those of the Intel
+assembler:
+and
+instead of
+and
+The addressing modes have syntax like
+and
+The offsets from
+can be replaced by offsets from
+or
+to access names, for example
+Other notes: Non-relative
+and
+have a
+added to the syntax.
+Only
+and
+are legal loop instructions. Only
+and
+are recognized repeaters. These are not prefixes, but rather
+stand-alone opcodes that precede the strings, for example
+CLD; REP; MOVSL
+Segment override prefixes in
+fields are not supported.
+AMD64
+The assembler assumes 64-bit mode unless a
+pseudo-operation is given:
+MODE $32
+to change to 32-bit mode.
+The effect is mainly to diagnose instructions that are illegal in
+the given mode, but the loader will also assume 32-bit operands and addresses,
+and 32-bit PC values for call and return.
+The assembler's conventions are similar to those for the 386, above.
+The architecture provides extra fixed-point registers
+to
+All registers are 64 bit, but instructions access low-order 8, 16 and 32 bits
+as described in the processor handbook.
+For example,
+to
+puts a value in the low-order 32 bits and clears the top 32 bits to zero.
+Literal operands are limited to signed 32 bit values, which are sign-extended
+to 64 bits in 64 bit operations; the exception is
+which allows 64-bit literals.
+The external registers in Plan 9's C are allocated from
+down.
+There are many new instructions, including the MMX and XMM media instructions,
+and conditional move instructions.
+MMX registers are
+to
+and
+XMM registers are
+to
+As with the 386 instruction names,
+all new 64-bit integer instructions, and the MMX and XMM instructions
+uniformly use
+for `long word' (32 bits) and
+for `quad word' (64 bits).
+Some instructions use
+(`octword') for 128-bit values, where the processor handbook
+variously uses
+or
+The assembler also consistently uses
+for `packed long' in
+XMM instructions, instead of
+or
+Either
+or
+can be used to move values to and from control registers, even when
+the registers might be 64 bits.
+The assembler often accepts the handbook's name to ease conversion
+of existing code (but remember that the operand order is uniformly
+source then destination).
+C's
+type is 64 bits, but passed and returned by value, not by reference.
+More notably, C pointer values are 64 bits, and thus
+and
+are the only integer types wide enough to hold a pointer value.
+The C compiler and library use the XMM floating-point instructions, not
+the old 387 ones, although the latter are implemented by assembler and loader.
+Unlike the 386, the first integer or pointer argument is passed in a register, which is
+for an integer or pointer (it can be referred to in assembly code by the pseudonym
+holds the return value from subroutines as before.
+Floating-point results are returned in
+although currently the first floating-point parameter is not passed in a register.
+All parameters less than 8 bytes in length have 8 byte slots reserved on the stack
+to preserve alignment and simplify variable-length argument list access,
+including the first parameter when passed in a register,
+even though bytes 4 to 7 are not initialized.
+Power PC
+The Power PC follows the Plan 9 model set by the MIPS and SPARC,
+not the elaborate ABIs.
+The 32-bit instructions of the 60x and 8xx PowerPC architectures are supported;
+there is no support for the older POWER instructions.
+Registers are
+through
+is initialized to zero; this is done by C start up code
+and assumed by the compiler and loader.
+is the stack pointer.
+is the static base register, with value the address of
+is the return register and also the register holding the first
+argument to a C function, with space reserved at
+as on the MIPS.
+is the loader temporary.
+The external registers in Plan 9's C are allocated from
+down.
+Floating point registers are called
+through
+By convention, several registers are initialized
+to specific values; this is done by the operating system.
+must be initialized to the value
+(used by float-to-int conversion),
+to the value 0.0,
+to 0.5,
+to 1.0, and
+to 2.0.
+As on the MIPS and SPARC, the assembler accepts arbitrary literals
+as operands to
+and also to
+and others where `immediate' variants exist,
+and the loader generates sequences
+of
+etc. as required.
+The register indirect addressing modes use the same syntax as the SPARC,
+including double indexing when allowed.
+The instruction names are generally derived from the Motorola ones,
+subject to slight transformation:
+the
+marking the setting of condition codes is replaced by
+and when the letter
+represents `OE=1' it is replaced by
+Thus
+and
+become
+and
+As well as the three-operand conditional branch instruction
+the assembler provides pseudo-instructions for the common cases:
+and
+The unconditional branch instruction is
+Indirect branches use
+or
+as target.
+Load or store operations are replaced by
+variants in the usual way:
+(move word),
+(move halfword with sign extension), and
+(move byte with sign extension, a pseudo-instruction),
+with unsigned variants
+and
+and byte-reversing
+and
+`Load or store with update' versions are
+and
+Load or store multiple is
+The exceptions are the string instructions, which are
+and
+and the reservation instructions
+and
+which are
+and
+all with operands in the usual data-flow order.
+Floating-point load or store instructions are
+and
+The register to register move instructions
+and
+are written
+and
+The assembler knows the commonly used special purpose registers:
+and
+The rest, which are often architecture-dependent, are referenced as
+The segment registers of the 60x series are similarly
+but
+can also be a register name, as in
+Moves between special purpose registers and general purpose ones,
+when allowed by the architecture,
+are written as
+replacing
+and many others.
+The fields of the condition register
+are referenced as
+through
+They are used by the
+(move field) pseudo-instruction,
+which produces
+or
+For example:
+MOVFL CR(3), CR(0)
+MOVFL R3, CR(1)
+MOVFL R3, $7, CR
+They are also accepted in
+the conditional branch instruction, for example
+BEQ CR(7), label
+Fields of the
+are accessed using
+in a similar way:
+MOVFL FPSCR, F0
+MOVFL F0, FPSCR
+MOVFL F0, $7, FPSCR
+MOVFL $0, FPSCR(3)
+producing
+or
+as appropriate.
+ARM
+The assembler provides access to
+through
+and the
+The stack pointer is
+the link register is
+and the static base register is
+is the return register and also the register holding
+the first argument to a subroutine.
+The external registers in Plan 9's C are allocated from
+down.
+is used by the loader as a temporary register.
+The assembler supports the
+and
+registers.
+It also knows about coprocessor registers
+through
+Floating registers are
+through
+and
+As with the other architectures, loads and stores are called
+e.g.
+for load word or store word, and
+for
+load or store multiple,
+depending on the operands.
+Addressing modes are supported by suffixes to the instructions:
+(increment after),
+(increment before),
+(decrement after), and
+(decrement before).
+These can only be used with the
+instructions.
+The move multiple instruction,
+defines a range of registers using brackets, e.g.
+The special
+addressing mode bits
+and
+are written in the same manner, for example,
+A
+suffix allows a
+instruction to access user
+and
+when in another processor mode.
+Shifts and rotates in addressing modes are supported by binary operators
+(logical left shift),
+(logical right shift),
+(arithmetic right shift), and
+(rotate right); for example
+The assembler does not support indexing by a shifted expression;
+only names can be doubly indexed.
+Any instruction can be followed by a suffix that makes the instruction conditional:
+and so on, as in the ARM manual, with synonyms
+(for
+and
+(for
+for example
+Arithmetic
+and logical instructions
+can have a
+suffix, as ARM allows, to set condition codes.
+The syntax of the
+and
+coprocessor instructions is largely as in the manual, with the usual adjustments.
+The assembler directly supports only the ARM floating-point coprocessor
+operations used by the compiler:
+and
+all with
+or
+suffix selecting single or double precision.
+Floating-point load or store become
+and
+Conversion instructions are also specified by moves:
+and
+RISC-V
+The riscv and riscv64 assemblers support RV32GC and RV64GC instruction sets,
+conforming as usual to Plan 9 syntax rather than the form described
+in the RISC-V specification.
+Registers are
+through
+with
+used as the link register,
+as stack pointer,
+as static base,
+used for the first function argument and function return value, and
+as the loader temporary.
+These register conventions are different from the usual Plan 9 model,
+for compatibility with the
+compressed instruction set extension. For example, the compressed
+form of the
+instruction assumes that the link register is
+There are no separate opcode mnemonics for compressed instructions.
+The loader will generate the compressed (2 byte) form of instructions
+where possible, unless it is invoked with the
+option.
+Three-operand logical and arithmetic instructions are written in the order
+op rs2, rs1, rd
+where
+may be omitted if it's the same as
+For all but multiply and divide instructions,
+may be replaced by a constant
+to obtain the immediate form of the instruction (without appending
+to the opcode).
+Three-operand conditional branches are written in similar order
+Bcond rs2, rs1, dest
+where
+may be omitted to indicate comparison with
+(which always contains zero).
+For example:
+SUB R1, R2, R3 /* R3 = R2 - R1 */
+SUB $1, R2, R3 /* R3 = R2 - 1 */
+ADD R4, R3 /* R3 += R4 */
+BLT R1, R3, done /* if (R3 < R1) goto done */
+BNE R1, done /* if (R1 != 0) goto done */
+Mnemonics for conditional branches (some of which are pseudo-ops) are
+as in the RISC-V specification:
+and
+The function call instruction
+uses an explicit link register operand, but the
+pseudo-op assumes the link register is
+The unconditional branch is
+which generates a
+with
+as the link register.
+To branch to an address in a register use
+with indirect addressing mode.
+To allow for common source code files to be used with both riscv and riscv64
+assemblers, the built-in constant
+represents the register width in bytes (4 or 8),
+and some opcode mnemonics will generate different machine instructions
+for each instruction set architecture. For data movement (loads, stores and
+register transfers), the
+opcode always denotes the native register width. When used with a memory
+operand it will generate an
+or
+instruction for riscv, and an
+or
+instruction for riscv64.
+should also be used to load a constant or copy one register to another.
+On the other hand,
+on either architecture
+will move a 32-bit word. With a memory operand it will generate
+or
+When used to load a constant or copy between registers,
+on riscv is a synonym for
+on riscv64 will generate code for a 32-bit move with sign extension.
+The mnemonic
+can be used for a 32-bit move with zero extension on riscv64;
+on riscv it is another synonym for
+Some other opcodes also have native-width and 32-bit variants:
+and
+will each generate an instruction which performs a 32-bit operation with
+sign or zero extension for riscv64 (which would cause
+an illegal instruction trap on riscv), and generate the corresponding
+register-width instruction
+etc
+for riscv.
+Loads and stores of [unsigned] halfword and byte operands use the opcodes
+and
+which generate the same machine instructions on both architectures.
+If
+is used with a constant source operand to load a value which doesn't
+fit into the 12-bit signed immediate field, the loader will generate
+a two instruction sequence to construct the value if possible,
+otherwise will generate a load instruction and place a literal value
+in the data segment.
+Atomic instructions are not yet implemented; they need to be
+constructed by hand using

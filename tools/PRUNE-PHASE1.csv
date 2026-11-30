@@ -1,0 +1,138 @@
+path,action,files,bytes,reason
+sys/doc/8┬╜/8┬╜.ms,convert,1,32550,converted UTF-8 LF to sys/doc/8┬╜/8┬╜.txt
+sys/doc/8┬╜/fig1.ps,delete,1,481255,non-text sys/doc resource
+sys/doc/8┬╜/mkfile,delete,1,223,non-text sys/doc resource
+sys/doc/9.ms,convert,1,86992,converted UTF-8 LF to sys/doc/9.txt
+sys/doc/acid.ms,convert,1,68159,converted UTF-8 LF to sys/doc/acid.txt
+sys/doc/acidpaper.ms,convert,1,46175,converted UTF-8 LF to sys/doc/acidpaper.txt
+sys/doc/acme/acme.fig1,delete,1,167360,non-text sys/doc resource
+sys/doc/acme/acme.fig1.gif,delete,1,24122,non-text sys/doc resource
+sys/doc/acme/acme.fig2,delete,1,57165,non-text sys/doc resource
+sys/doc/acme/acme.fig2.gif,delete,1,7740,non-text sys/doc resource
+sys/doc/acme/acme.html,convert,1,104139,converted UTF-8 LF to sys/doc/acme/acme.txt
+sys/doc/acme/acme.ms,convert,1,51330,converted UTF-8 LF to sys/doc/acme/acme-ms.txt
+sys/doc/acme/bs,delete,1,580,non-text sys/doc resource
+sys/doc/acme/mkfile,delete,1,329,non-text sys/doc resource
+sys/doc/ape.ms,convert,1,14222,converted UTF-8 LF to sys/doc/ape.txt
+sys/doc/asm.ms,convert,1,36012,converted UTF-8 LF to sys/doc/asm.txt
+sys/doc/auth.ms,convert,1,69001,converted UTF-8 LF to sys/doc/auth.txt
+sys/doc/backup.ms,convert,1,4432,converted UTF-8 LF to sys/doc/backup.txt
+sys/doc/bootpc.ms,convert,1,7200,converted UTF-8 LF to sys/doc/bootpc.txt
+sys/doc/cleanps,delete,1,280,non-text sys/doc resource
+sys/doc/comp.ms,convert,1,39376,converted UTF-8 LF to sys/doc/comp.txt
+sys/doc/compiler.ms,convert,1,31688,converted UTF-8 LF to sys/doc/compiler.txt
+sys/doc/contents.html,convert,1,27779,converted UTF-8 LF to sys/doc/contents.txt
+sys/doc/contents.ms,convert,1,5815,converted UTF-8 LF to sys/doc/contents-ms.txt
+sys/doc/docfonts,delete,1,26,non-text sys/doc resource
+sys/doc/fonts,delete,1,115,non-text sys/doc resource
+sys/doc/fossil.ms,convert,1,32587,converted UTF-8 LF to sys/doc/fossil.txt
+sys/doc/fs/mkfile,delete,1,580,non-text sys/doc resource
+sys/doc/fs/p0,delete,1,1849,non-text sys/doc resource
+sys/doc/fs/p1,delete,1,839,non-text sys/doc resource
+sys/doc/fs/p2,delete,1,3954,non-text sys/doc resource
+sys/doc/fs/p3,delete,1,1530,non-text sys/doc resource
+sys/doc/fs/p4,delete,1,5958,non-text sys/doc resource
+sys/doc/fs/p5,delete,1,1179,non-text sys/doc resource
+sys/doc/fs/p6,delete,1,6346,non-text sys/doc resource
+sys/doc/fs/p7,delete,1,1008,non-text sys/doc resource
+sys/doc/fs/p8,delete,1,919,non-text sys/doc resource
+sys/doc/fs/p9,delete,1,683,non-text sys/doc resource
+sys/doc/fs/pa,delete,1,2103,non-text sys/doc resource
+sys/doc/index.html,convert,1,28617,converted UTF-8 LF to sys/doc/index.txt
+sys/doc/lexnames.ms,convert,1,35320,converted UTF-8 LF to sys/doc/lexnames.txt
+sys/doc/libmach.ms,convert,1,25082,converted UTF-8 LF to sys/doc/libmach.txt
+sys/doc/lp.ms,convert,1,23210,converted UTF-8 LF to sys/doc/lp.txt
+sys/doc/mk.ms,convert,1,35989,converted UTF-8 LF to sys/doc/mk.txt
+sys/doc/mkdirlist,delete,1,71,non-text sys/doc resource
+sys/doc/mkfile,delete,1,2628,non-text sys/doc resource
+sys/doc/mkfilelist,delete,1,55,non-text sys/doc resource
+sys/doc/mkfiles.ms,convert,1,18649,converted UTF-8 LF to sys/doc/mkfiles.txt
+sys/doc/names.ms,convert,1,22817,converted UTF-8 LF to sys/doc/names.txt
+sys/doc/net/mkfile,delete,1,399,non-text sys/doc resource
+sys/doc/net/net.ms,convert,1,42571,converted UTF-8 LF to sys/doc/net/net.txt
+sys/doc/net/tree,delete,1,900,non-text sys/doc resource
+sys/doc/net/tree.pout,delete,1,1814,non-text sys/doc resource
+sys/doc/network.art,delete,1,2353,non-text sys/doc resource
+sys/doc/network.pic,delete,1,4241,non-text sys/doc resource
+sys/doc/plumb.ms,convert,1,54741,converted UTF-8 LF to sys/doc/plumb.txt
+sys/doc/port.ms,convert,1,15860,converted UTF-8 LF to sys/doc/port.txt
+sys/doc/prfile,delete,1,4021,non-text sys/doc resource
+sys/doc/prog4.ms,convert,1,17222,converted UTF-8 LF to sys/doc/prog4.txt
+sys/doc/rc.ms,convert,1,35999,converted UTF-8 LF to sys/doc/rc.txt
+sys/doc/release3.ms,convert,1,5731,converted UTF-8 LF to sys/doc/release3.txt
+sys/doc/release4.ms,convert,1,5379,converted UTF-8 LF to sys/doc/release4.txt
+sys/doc/sam/fig1.bm,delete,1,42200,non-text sys/doc resource
+sys/doc/sam/fig1.gif,delete,1,13382,non-text sys/doc resource
+sys/doc/sam/fig1.png,delete,1,18498,non-text sys/doc resource
+sys/doc/sam/fig1.ps,delete,1,88076,non-text sys/doc resource
+sys/doc/sam/fig2.bm,delete,1,6362,non-text sys/doc resource
+sys/doc/sam/fig2.gif,delete,1,4253,non-text sys/doc resource
+sys/doc/sam/fig2.png,delete,1,3536,non-text sys/doc resource
+sys/doc/sam/fig2.ps,delete,1,13510,non-text sys/doc resource
+sys/doc/sam/fig3.bm,delete,1,16176,non-text sys/doc resource
+sys/doc/sam/fig3.gif,delete,1,5042,non-text sys/doc resource
+sys/doc/sam/fig3.png,delete,1,5271,non-text sys/doc resource
+sys/doc/sam/fig3.ps,delete,1,33653,non-text sys/doc resource
+sys/doc/sam/fig4.bm,delete,1,1620,non-text sys/doc resource
+sys/doc/sam/fig4.gif,delete,1,2640,non-text sys/doc resource
+sys/doc/sam/fig4.png,delete,1,1137,non-text sys/doc resource
+sys/doc/sam/fig4.ps,delete,1,3559,non-text sys/doc resource
+sys/doc/sam/fig5.pic,delete,1,783,non-text sys/doc resource
+sys/doc/sam/fig6.pic,delete,1,1143,non-text sys/doc resource
+sys/doc/sam/fig7.pic,delete,1,270,non-text sys/doc resource
+sys/doc/sam/mkfile,delete,1,639,non-text sys/doc resource
+sys/doc/sam/refs,delete,1,2818,non-text sys/doc resource
+sys/doc/sam/sam.html,convert,1,255791,converted UTF-8 LF to sys/doc/sam/sam.txt
+sys/doc/sam/sam.ms,convert,1,97877,converted UTF-8 LF to sys/doc/sam/sam-ms.txt
+sys/doc/sam/sam.tut,delete,1,42265,non-text sys/doc resource
+sys/doc/sam/sam.tut.out,delete,1,124406,non-text sys/doc resource
+sys/doc/sam/sam0.png,delete,1,38692,non-text sys/doc resource
+sys/doc/sam/sam1.png,delete,1,19764,non-text sys/doc resource
+sys/doc/sam/sam2.png,delete,1,4722,non-text sys/doc resource
+sys/doc/sam/sam3.png,delete,1,4805,non-text sys/doc resource
+sys/doc/sam/sam4.png,delete,1,1236,non-text sys/doc resource
+sys/doc/sleep.ms,convert,1,15813,converted UTF-8 LF to sys/doc/sleep.txt
+sys/doc/spin.ms,convert,1,70012,converted UTF-8 LF to sys/doc/spin.txt
+sys/doc/title,delete,1,502,non-text sys/doc resource
+sys/doc/troff.ms,convert,1,124353,converted UTF-8 LF to sys/doc/troff.txt
+sys/doc/utf.ms,convert,1,43328,converted UTF-8 LF to sys/doc/utf.txt
+sys/doc/venti/Block.gif,delete,1,3292,non-text sys/doc resource
+sys/doc/venti/bootes.gif,delete,1,5363,non-text sys/doc resource
+sys/doc/venti/bootes2.gif,delete,1,5028,non-text sys/doc resource
+sys/doc/venti/emelie.gif,delete,1,5004,non-text sys/doc resource
+sys/doc/venti/emelie2.gif,delete,1,4357,non-text sys/doc resource
+sys/doc/venti/Index.gif,delete,1,2206,non-text sys/doc resource
+sys/doc/venti/LogFormat.gif,delete,1,6179,non-text sys/doc resource
+sys/doc/venti/mkfile,delete,1,87,non-text sys/doc resource
+sys/doc/venti/ModifiedTree.gif,delete,1,4325,non-text sys/doc resource
+sys/doc/venti/probablity.gif,delete,1,1244,non-text sys/doc resource
+sys/doc/venti/SimpleTree.gif,delete,1,2548,non-text sys/doc resource
+sys/doc/venti/venti.html,convert,1,56493,converted UTF-8 LF to sys/doc/venti/venti.txt
+sys/doc/venti/venti.pdf,delete,1,139090,non-text sys/doc resource
+sys/doc/venti/venti.ps,delete,1,2081385,non-text sys/doc resource
+lib/font,delete,3686,23974338,requested non-build-closure tree
+lib/face,delete,524,631757,requested non-build-closure tree
+lib/sky,delete,14,11222182,requested non-build-closure tree
+lib/cmap,delete,24,92518,requested non-build-closure tree
+lib/dict,delete,2,264,requested non-build-closure tree
+mail,delete,36,937101,requested non-build-closure tree
+sys/lib/lp,delete,71,75454,requested non-build-closure tree
+dist,delete,18,12986,requested non-build-closure tree
+cfg,delete,6,1477,requested non-build-closure tree
+sys/log,delete,32,1177,requested non-build-closure tree
+sys/lib/dist,delete,102,154544,requested non-build-closure tree
+sys/lib/postscript,delete,331,8602113,requested non-build-closure tree
+sys/lib/antiword,delete,33,314941,requested non-build-closure tree
+acme/wiki,delete,8,21245,requested non-build-closure tree
+acme/news,delete,6,26451,requested non-build-closure tree
+acme/mail,delete,11,66025,requested non-build-closure tree
+sys/src/cmd/unix,delete,482,2109253,requested non-build-closure tree
+sys/man,keep,626,9296689,explicitly protected by request
+sys/lib/man,keep,26,2142772,explicitly protected by request
+sys/lib/tmac,keep,33,258735,explicitly protected by request
+sys/lib/troff,keep,103,548508,explicitly protected by request
+lib/ndb,keep,7,14569,explicitly protected by request
+sys/lib/wiki,keep,24,32456,explicitly protected by request
+sys/src/cmd/venti,keep,88,455407,explicitly protected by request
+boot,keep,7,4017415,explicitly protected by request
+.github,keep,2,6437,explicitly protected by request
