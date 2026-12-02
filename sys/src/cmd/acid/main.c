@@ -258,7 +258,6 @@ readtext(char *s)
 	Value *v;
 	uvlong length;
 	Symbol sym;
-	extern Machdata mipsmach;
 
 	if(mtype != 0){
 		symmap = newmap(0, 1);
@@ -274,7 +273,8 @@ readtext(char *s)
 		return;
 	}
 
-	machdata = &mipsmach;
+	extern Machdata i386mach;
+	machdata = &i386mach;
 
 	if(!crackhdr(text, &fhdr)) {
 		print("can't decode file header\n");

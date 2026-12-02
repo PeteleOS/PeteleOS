@@ -27,23 +27,18 @@ enum
 	MI386,
 	MI960,			/* retired */
 	M3210,			/* retired */
-	MMIPS2,
-	NMIPS2,
 	M29000,			/* retired */
 	MARM,
 	MPOWER,
 	MALPHA,			/* retired */
-	NMIPS,
 	MSPARC64,		/* retired */
 	MAMD64,
-	MPOWER64,
 	MARM64,
 	MRISCV,
 	MRISCV64,
 				/* types of executables */
 	FNONE = 0,		/* unidentified */
 	FMIPS,			/* v.out */
-	FMIPSB,			/* mips bootable */
 	FSPARC,			/* k.out */
 	FSPARCB,		/* Sparc bootable */
 	F68020,			/* 2.out */
@@ -54,21 +49,16 @@ enum
 	FI960,			/* retired */
 	FI960B,			/* retired */
 	F3210,			/* retired */
-	FMIPS2BE,		/* 4.out */
 	F29000,			/* retired */
 	FARM,			/* 5.out */
 	FARMB,			/* ARM bootable */
 	FPOWER,			/* q.out */
 	FPOWERB,		/* power pc bootable */
-	FMIPS2LE,		/* 0.out */
 	FALPHA,			/* retired */
 	FALPHAB,		/* retired DEC Alpha bootable */
-	FMIPSLE,		/* 3k little endian */
 	FSPARC64,		/* retired */
 	FAMD64,			/* 6.out */
 	FAMD64B,		/* 6.out bootable */
-	FPOWER64,		/* 9.out */
-	FPOWER64B,		/* 9.out bootable */
 	FARM64,			/* arm64 */
 	FARM64B,		/* arm64 bootable */
 	FRISCV,			/* riscv */
@@ -77,8 +67,6 @@ enum
 	FRISCV64B,		/* riscv64 bootable */
 
 	ANONE = 0,		/* dissembler types */
-	AMIPS,
-	AMIPSCO,		/* native mips */
 	ASPARC,
 	ASUNSPARC,		/* native sun */
 	A68020,
@@ -91,7 +79,6 @@ enum
 	AALPHA,			/* retired */
 	ASPARC64,		/* retired */
 	AAMD64,
-	APOWER64,
 	AARM64,
 	ARISCV,
 	ARISCV64,
@@ -102,16 +89,13 @@ enum
 	Obj386,			/* .8 */
 	Obj960,			/* retired */
 	Obj3210,		/* retired */
-	ObjMips2,		/* .4 */
 	Obj29000,		/* retired */
 	ObjArm,			/* .5 */
 	ObjPower,		/* .q */
-	ObjMips2le,		/* .0 */
+
 	ObjAlpha,		/* retired */
 	ObjSparc64,		/* retired */
 	ObjAmd64,		/* .6 */
-	ObjSpim,		/* .0 */
-	ObjPower64,		/* .9 */
 	ObjArm64,		/* .4? */
 	ObjRiscv,		/* .i */
 	ObjRiscv64,		/* .j */

@@ -11,7 +11,7 @@
 #define PROFSYM		"_mainp"
 #define	FRAMENAME	".frame"
 
-int	asstype = AMIPS;		/* disassembler type */
+int	asstype = AAMD64;		/* disassembler type */
 Machdata *machdata;		/* machine-dependent functions */
 
 int

@@ -32,10 +32,7 @@ OFILES=\
 CFILES=\
 	amd64.c\
 	arm64.c\
-	mips64.c\
-	power64.c\
 	riscv64.c\
-	spim64.c\
 	channel.c\
 	chanprint.c\
 	create.c\

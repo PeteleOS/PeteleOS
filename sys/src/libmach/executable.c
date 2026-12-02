@@ -26,7 +26,7 @@ typedef struct {
 	long dummy;			/* padding to ensure extra long */
 } ExecHdr;
 
-static	int	mips4kboot(int, Fhdr*, ExecHdr*);
+
 static	int	nextboot(int, Fhdr*, ExecHdr*);
 static	int	common(int, Fhdr*, ExecHdr*);
 static	int	commonllp64(int, Fhdr*, ExecHdr*);
@@ -54,44 +54,16 @@ typedef struct Exectable{
 	int	(*hparse)(int, Fhdr*, ExecHdr*);
 } ExecTable;
 
-extern	Mach	mmips64;
 extern	Mach	msparc64;
 extern	Mach	m68020;
 extern	Mach	mamd64;
 extern	Mach	marm64;
-extern	Mach	mpower64;
 extern	Mach	malpha;
 extern	Mach	mriscv64;
 
 ExecTable exectab[] =
 {
-	{ M_MAGIC,			/* Mips64 4.out */
-		"mips64 plan 9 executable BE",
-		"mips64 plan 9 dlm BE",
-		FMIPS2BE,
-		1,
-		&mmips64,
-		sizeof(Exec),
-		beswal,
-		adotout },
-	{ N_MAGIC,			/* Mips64 x.out */
-		"mips64 plan 9 executable LE",
-		"mips64 plan 9 dlm LE",
-		FMIPS2LE,
-		1,
-		&mmips64,
-		sizeof(Exec),
-		beswal,
-		adotout },
-	{ (0x160<<16)|3,		/* Mips boot image */
-		"mips 4k plan 9 boot image",
-		nil,
-		FMIPSB,
-		0,
-		&mmips64,
-		sizeof(struct mips4kexec),
-		beswal,
-		mips4kboot },
+
 	{ A_MAGIC,			/* 68020 2.out & boot image */
 		"68020 plan 9 executable",
 		"68020 plan 9 dlm",
@@ -128,15 +100,7 @@ ExecTable exectab[] =
 		sizeof(Exec)+8,
 		nil,
 		commonllp64 },
-	{ T_MAGIC,			/* power64 9.out & boot image */
-		"power64 plan 9 executable",
-		"power64 plan 9 dlm",
-		FPOWER64,
-		1,
-		&mpower64,
-		sizeof(Exec)+8,
-		nil,
-		commonllp64 },
+
 	{ ELF_MAG,			/* any ELF */
 		"elf executable",
 		nil,
@@ -348,12 +312,7 @@ commonboot(Fhdr *fp)
 		fp->name = "amd64 plan 9 boot image";
 		fp->dataddr = _round(fp->txtaddr+fp->txtsz, 4096);
 		break;
-	case FPOWER64:
-		fp->type = FPOWER64B;
-		fp->txtaddr = fp->entry;
-		fp->name = "power64 plan 9 boot image";
-		fp->dataddr = fp->txtaddr+fp->txtsz;
-		break;
+
 	case FRISCV:
 		fp->type = FRISCVB;
 		fp->txtaddr = mach->kbase;
@@ -429,34 +388,6 @@ commonllp64(int, Fhdr *fp, ExecHdr *hp)
 }
 
 /*
- *	mips4k bootable image.
- */
-static int
-mips4kboot(int fd, Fhdr *fp, ExecHdr *hp)
-{
-	USED(fd);
-	fp->type = FMIPSB;
-	switch(hp->e.h.amagic) {
-	default:
-	case 0407:	/* some kind of mips */
-		settext(fp, (u32int)hp->e.h.mentry, (u32int)hp->e.h.text_start,
-			hp->e.h.tsize, sizeof(struct mips4kexec));
-		setdata(fp, (u32int)hp->e.h.data_start, hp->e.h.dsize,
-			fp->txtoff+hp->e.h.tsize, hp->e.h.bsize);
-		break;
-	case 0413:	/* some kind of mips */
-		settext(fp, (u32int)hp->e.h.mentry, (u32int)hp->e.h.text_start,
-			hp->e.h.tsize, 0);
-		setdata(fp, (u32int)hp->e.h.data_start, hp->e.h.dsize,
-			hp->e.h.tsize, hp->e.h.bsize);
-		break;
-	}
-	setsym(fp, hp->e.h.nsyms, 0, hp->e.h.pcsize, hp->e.h.symptr);
-	fp->hdrsz = 0;			/* header stripped */
-	return 1;
-}
-
-/*
  *	next bootable image
  */
 static int
@@ -528,11 +459,7 @@ elf64dotout(int fd, Fhdr *fp, ExecHdr *hp)
 		fp->type = FAMD64;
 		fp->name = "amd64 ELF64 executable";
 		break;
-	case POWER64:
-		mach = &mpower64;
-		fp->type = FPOWER64;
-		fp->name = "power64 ELF64 executable";
-		break;
+
 	case RISCV:
 		mach = &mriscv64;
 		fp->type = FRISCV64;
@@ -642,11 +569,7 @@ elf32dotout(int fd, Fhdr *fp, ExecHdr *hp)
 		fp->type = FSPARC64;
 		fp->name = "sparc64 ELF32 executable";
 		break;
-	case POWER64:
-		mach = &mpower64;
-		fp->type = FPOWER64;
-		fp->name = "power64 ELF32 executable";
-		break;
+
 	case AMD64:
 		mach = &mamd64;
 		fp->type = FAMD64;

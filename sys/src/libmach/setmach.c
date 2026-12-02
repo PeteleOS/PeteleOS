@@ -16,10 +16,10 @@ struct machtab
 	Machdata	*machdata;		/* machine functions */
 };
 
-extern	Mach		mmips64, mamd64, mriscv64,
-			marm64, mpower64, msparc64, m68020, malpha;
-extern	Machdata	mipsmach, i386mach, riscv64mach,
-			arm64mach, mipsmach2le, powermach, sparc64mach,
+extern	Mach		mamd64, mriscv64,
+			marm64,msparc64, m68020, malpha;
+extern	Machdata	i386mach, riscv64mach,
+			arm64mach,sparc64mach,
 			m68020mach, alphamach;
 
 /*
@@ -43,30 +43,12 @@ Machtab	machines[] =
 		A68020,
 		&m68020,
 		&m68020mach,	},
-	{	"mips64LE",			/*plan 9 mips64 little endian*/
-		FMIPS2LE,
-		0,
-		AMIPS,
-		&mmips64,
-		&mipsmach2le, 	},
-	{	"mips64",			/*plan 9 mips64*/
-		FMIPS2BE,
-		FMIPSB,
-		AMIPS,
-		&mmips64,
-		&mipsmach, 	},
 	{	"amd64",			/*amd64*/
 		FAMD64,
 		FAMD64B,
 		AAMD64,
 		&mamd64,
 		&i386mach,	},
-	{	"power64",			/*PowerPC*/
-		FPOWER64,
-		FPOWER64B,
-		APOWER64,
-		&mpower64,
-		&powermach,	},
 	{	"alpha",			/*Alpha*/
 		FALPHA,
 		FALPHAB,

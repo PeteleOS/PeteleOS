@@ -481,11 +481,7 @@ cmd_newuser(void)
 	cmd_exec(msg);
 	sprint(msg, "create /usr/%s/bin/rc %s %s 775 d", user, user, user);
 	cmd_exec(msg);
-	sprint(msg, "create /usr/%s/bin/mips64 %s %s 775 d", user, user, user);
-	cmd_exec(msg);
 	sprint(msg, "create /usr/%s/bin/amd64 %s %s 775 d", user, user, user);
-	cmd_exec(msg);
-	sprint(msg, "create /usr/%s/bin/power64 %s %s 775 d", user, user, user);
 	cmd_exec(msg);
 	sprint(msg, "create /usr/%s/bin/alpha %s %s 775 d", user, user, user);
 	cmd_exec(msg);

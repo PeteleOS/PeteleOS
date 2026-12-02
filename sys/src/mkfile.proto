@@ -3,7 +3,7 @@
 #
 
 OS=4679jx
-CPUS=amd64 arm64 mips64 power64 riscv64 spim64
+CPUS=amd64 arm64 riscv64
 CFLAGS=-FTVw
 LEX=lex
 MK=/bin/mk

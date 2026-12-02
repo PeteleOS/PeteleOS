@@ -21,18 +21,14 @@ enum
 };
 
 int	_is2(char*),		/* in [$OS].c */
-	_is4(char*),
 	_is6(char*),
 	_is7(char*),
 	_is7a(char*),
-	_is9(char*),
 	_isu(char*),
 	_read2(Biobuf*, Prog*),
-	_read4(Biobuf*, Prog*),
 	_read6(Biobuf*, Prog*),
 	_read7(Biobuf*, Prog*),
 	_read7a(Biobuf*, Prog*),
-	_read9(Biobuf*, Prog*),
 	_readu(Biobuf*, Prog*);
 
 typedef struct Obj	Obj;
@@ -55,8 +51,6 @@ static Obj	obj[] =
 	[ObjArm64]	"arm64 .7",	_is7, _read7,
 	[ObjAlpha]	"alpha .7",	_is7a, _read7a,
 	[ObjSparc64]	"sparc64 .u",	_isu, _readu,
-	[ObjPower64]	"power64 .9",	_is9, _read9,
-	[ObjMips2]	"mips64 .4",	_is4, _read4,
 	[Maxobjtype]	0, 0
 };
 
