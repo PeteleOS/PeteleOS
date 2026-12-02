@@ -17,7 +17,6 @@ lst=( \
 	./amd64/bin/disk \
 	./amd64/bin/fossil \
 	./amd64/bin/fs \
-	./amd64/bin/games \
 	./amd64/bin/git \
 	./amd64/bin/ip \
 	./amd64/bin/ip/httpd \
@@ -38,7 +37,6 @@ lst=( \
 	./arm64/bin/disk \
 	./arm64/bin/fossil \
 	./arm64/bin/fs \
-	./arm64/bin/games \
 	./arm64/bin/git \
 	./arm64/bin/ip \
 	./arm64/bin/ip/httpd \
@@ -170,7 +168,6 @@ lst=( \
 	./riscv64/bin/disk \
 	./riscv64/bin/fossil \
 	./riscv64/bin/fs \
-	./riscv64/bin/games \
 	./riscv64/bin/git \
 	./riscv64/bin/ip \
 	./riscv64/bin/ip/httpd \
@@ -181,7 +178,6 @@ lst=( \
 	./riscv64/bin/venti \
 	./riscv64/lib \
 	./riscv64/lib/ape \
-	./sys/games/sudoku \
 	./sys/lib/backup/set1 \
 	./sys/lib/dist/bin/amd64 \
 	./sys/lib/dist/pc/empty \

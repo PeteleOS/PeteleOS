@@ -38,8 +38,7 @@ LIBS=\
 	libventi\
 
 
-CMDS=cmd\
-	games\
+CMDS=cmd
 
 SUBSYS=ape\
 	/acme\
