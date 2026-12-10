@@ -3,7 +3,6 @@
 LIBS=\
 	lib9p\
 	libString\
-	libaml\
 	libauth\
 	libauthsrv\
 	libavl\
@@ -14,10 +13,8 @@ LIBS=\
 	libcontrol\
 	libdisk\
 	libdraw\
-	libdynld\
 	libflate\
 	libframe\
-	libgeometry\
 	libhtml\
 	libhttpd\
 	libip\
