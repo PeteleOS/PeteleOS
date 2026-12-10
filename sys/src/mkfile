@@ -37,8 +37,7 @@ LIBS=\
 
 CMDS=cmd
 
-SUBSYS=ape\
-	/acme\
+SUBSYS=ape
 
 none:VQ:
 	echo mk all, install, clean, nuke, release, kernels, or libs

@@ -48,14 +48,6 @@ fn roff {
 		} | $postproc
 }
 
-fn page {
-	if(test -d /mnt/wsys/acme)
-		/bin/page -w
-	if not
-		/bin/page
-}
-
-
 search=yes
 while(~ $d 0) {
 	if(~ $#* 0) {
@@ -120,12 +112,6 @@ for(i in $fils) {
 		case t
 			roff t $i
 
-		case p
-			roff t $i | grep -v '^x X html' | proof
-
-		case P
-			roff t $i | page
-
 		case n
 			roff n $i | sed '
 				${
@@ -134,16 +120,6 @@ for(i in $fils) {
 				//N
 				/^\n$/D'
 
-		case b
-			x=`{echo $i | sed 's;/sys/man/(.*)/(.*);\1 \2;'}
-			if(~ $x(2) 0intro) x=($x(1) intro)
-			roff n $i | sed '
-				${
-        			       /^$/p
-				}
-				//N
-				/^\n$/D' |
-			plumb -i -d edit -a 'action=showdata filename=/man/'$x(2)^'('$x(1)^')'
 		}
 	}
 }

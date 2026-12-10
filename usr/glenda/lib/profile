@@ -4,17 +4,12 @@ bind -c tmp /tmp
 if(! syscall create /tmp/xxx 1 0666 >[2]/dev/null)
 	ramfs	# in case we're running off a cd
 # pelm (B&H) removed in commercial build; X11 fixed substitute
-font = /lib/font/bit/fixed/unicode.9x15.font
-upas/fs
-fn cd { builtin cd $* && awd }  # for acme
+fn cd { builtin cd $* }
 switch($service){
 case terminal
-	plumber
-	echo -n accelerated > '#m/mousectl'
 	echo -n 'res 3' > '#m/mousectl'
 	prompt=('term% ' '	')
 	fn term%{ $* }
-	exec rio -i riostart
 case cpu
 	if (test -e /mnt/term/mnt/wsys) { # rio already running
 		bind -a /mnt/term/mnt/wsys /dev
@@ -26,12 +21,6 @@ case cpu
 	bind -a /mnt/term/dev /dev
 	prompt=('cpu% ' '	')
 	fn cpu%{ $* }
-	news
-	if (! test -e /mnt/term/mnt/wsys) {	# cpu call from drawterm
-		# pelm (B&H) removed; X11 misc substitute
-		font=/lib/font/bit/misc/latin1.8x13.font
-		exec rio
-	}
 case con
 	prompt=('cpu% ' '	')
 	news
