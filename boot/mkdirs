@@ -87,11 +87,6 @@ lst=( \
 	./lp/prob \
 	./lp/queue \
 	./lp/tmp \
-	./mail/faxoutqueue \
-	./mail/fs \
-	./mail/grey/tmp \
-	./mail/queue \
-	./mail/tmp \
 	./mnt/acme \
 	./mnt/apeselect \
 	./mnt/apm \
@@ -202,9 +197,7 @@ for i in "${lst[@]}"; do
 	mkdir -p $i
 done
 
-lst=( \
-	./mail/box/glenda/mbox
-)
+lst=( )
 
 for i in "${lst[@]}"; do
 	touch $i
