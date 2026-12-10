@@ -6,7 +6,6 @@ TARG=\
 	acidleak\
 	apm\
 	astarld\
-	cddb\
 	clog\
 	consolefs\
 	data2s\
@@ -19,11 +18,8 @@ TARG=\
 	listen1\
 	mklatinkbd\
 	ms2\
-	msexceltables\
-	mswordstrings\
 	mouse\
 	nfsmount\
-	olefs\
 	pcmcia\
 	portmap\
 	rdwr\
@@ -49,8 +45,7 @@ UPDATE=\
 
 </sys/src/cmd/mkmany
 
-DIRS=mnihongo\
-	flashfs\
+DIRS=flashfs\
 	gps\
 	na\
 	vga\

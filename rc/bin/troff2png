@@ -1,6 +1,0 @@
-#!/bin/rc
-
-# AFPL Ghostscript removed in commercial build: no troff->png via gs.
-echo 'troff2png: gs (AFPL) removed in commercial build' >[1=2]
-exit nogs
-

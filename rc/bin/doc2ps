@@ -1,5 +1,0 @@
-#!/bin/rc
-# doc2ps [file.doc] - convert ms word document to postscript
-# NOTE (commercial build): 9aux/antiword (GPL) removed; no .doc conversion.
-echo 'doc2ps: 9aux/antiword (GPL) removed in commercial build' >[1=2]
-exit nogs

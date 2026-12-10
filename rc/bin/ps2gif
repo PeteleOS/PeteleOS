@@ -1,4 +1,0 @@
-#!/bin/rc
-# AFPL Ghostscript removed in commercial build: no ps->gif via gs.
-echo 'ps2gif: gs (AFPL) removed in commercial build' >[1=2]
-exit nogs
