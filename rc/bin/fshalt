@@ -42,7 +42,6 @@ if (test -e '#v/vgactl' && test -e '#P/realmode') {
 	vgatype=`{read '#v/vgactl'}
 	if (! ~ $vgatype(2) cga) {
 		prompt=''
-		kill rio | rc -i &
 		sleep 2
 		9aux/vga -l text
 	}
