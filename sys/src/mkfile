@@ -9,13 +9,10 @@ LIBS=\
 	libbin\
 	libbio\
 	libc\
-	libcomplete\
 	libcontrol\
 	libdisk\
 	libdraw\
 	libflate\
-	libframe\
-	libhtml\
 	libhttpd\
 	libip\
 	libjson\
@@ -26,7 +23,6 @@ LIBS=\
 	libmp\
 	libndb\
 	liboventi\
-	libplumb\
 	libregexp\
 	libsec\
 	libstdio\

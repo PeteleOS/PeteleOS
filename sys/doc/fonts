@@ -1,3 +1,0 @@
-# mkfile rules for doc fonts.
-# Lucida Sans (B&H) removed in commercial build; use native troff fonts.
-FONTS=''
