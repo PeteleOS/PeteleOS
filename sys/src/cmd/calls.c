@@ -878,11 +878,11 @@ main(int argc, char **argv)
 		rp->next = roots;
 		roots = rp;
 		break;
-	case 'p':			/* ape includes */
-		s_append(cppopt, " -I /sys/include/ape");
+	case 'p':			/* native includes */
+		s_append(cppopt, " -I /sys/include");
 		s_append(cppopt, " -I /");
 		s_append(cppopt, getenv("objtype"));
-		s_append(cppopt, "/include/ape");
+		s_append(cppopt, "/include");
 		break;
 	case 't':			/* terse (default) */
 		terse = 1;
