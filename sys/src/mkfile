@@ -9,7 +9,6 @@ LIBS=\
 	libbin\
 	libbio\
 	libc\
-	libcontrol\
 	libdisk\
 	libdraw\
 	libflate\

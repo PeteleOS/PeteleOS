@@ -186,7 +186,6 @@ lst=( \
 	./sys/lib/troff/contour \
 	./sys/log/timesync.d \
 	./sys/src/cmd/ip/rtcp \
-	./sys/src/cmd/unix/drawterm/bin \
 	./tmp \
 	./usr/glenda/bin/amd64 \
 	./usr/glenda/bin/arm64 \
