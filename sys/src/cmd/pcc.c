@@ -64,7 +64,7 @@ main(int argc, char *argv[])
 			cflag = 1;
 			break;
 		case 'l':
-			append(&objs, smprint("/%s/lib/lib%s.a", ot->name, ARGF()));
+			append(&objs, smprint("/%s/lib/ape/lib%s.a", ot->name, ARGF()));
 			break;
 		case 'o':
 			oflag = 1;
@@ -148,8 +148,8 @@ main(int argc, char *argv[])
 	if(objs.n == 0)
 		fatal("no files to compile or load");
 	ccpath = smprint("/bin/%s", ot->cc);
-	append(&cpp, smprint("-I/%s/include", ot->name));
-	append(&cpp, "-I/sys/include");
+	append(&cpp, smprint("-I/%s/include/ape", ot->name));
+	append(&cpp, "-I/sys/include/ape");
 	cppn = cpp.n;
 	ccn = cc.n;
 	for(i = 0; i < srcs.n; i++) {
@@ -176,6 +176,7 @@ main(int argc, char *argv[])
 			append(&ld, ldargs.strings[i]);
 		for(i = 0; i < objs.n; i++)
 			append(&ld, objs.strings[i]);
+		append(&ld, smprint("/%s/lib/ape/libap.a", ot->name));
 		doexec(smprint("/bin/%s", ot->ld), &ld);
 		if(objs.n == 1){
 			/* prevent removal of a library */

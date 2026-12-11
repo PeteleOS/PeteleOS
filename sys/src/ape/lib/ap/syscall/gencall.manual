@@ -1,0 +1,59 @@
+#!/bin/rc
+# derived from /sys/src/libc/9syscall/mkfile; see its comments too
+niladic = (_NSEC)
+
+		{switch($objtype){
+		case amd64
+			if(~ $i _SEEK)
+				echo TEXT __SEEK'(SB)', 1, '$0'
+			if not
+				echo TEXT $i'(SB)', 1, '$0'
+			#
+			# For architectures which pass the first argument
+			# in a register, if the system call takes no arguments
+			# there will be no 'a0+0(FP)' reserved on the stack.
+			#
+			if(! ~ $i $niladic)
+				echo MOVQ RARG, 'a0+0(FP)'
+			echo MOVQ '$'$n, RARG
+			echo SYSCALL
+			echo RET
+		case arm64
+			if(~ $i _SEEK)
+				echo TEXT __SEEK'(SB)', 1, '$0'
+			if not
+				echo TEXT $i'(SB)', 1, '$0'
+			if(! ~ $i $niladic)
+				echo MOV R0, 'a0+0(FP)'
+			echo SVC '$'$n
+			echo RETURN
+		case riscv64
+			if(~ $i _SEEK)
+				echo TEXT __SEEK'(SB)', 1, '$0'
+			if not
+				echo TEXT $i'(SB)', 1, '$0'
+			#
+			# For architectures which pass the first argument
+			# in a register, if the system call takes no arguments
+			# there will be no 'a0+0(FP)' reserved on the stack.
+			#
+			# jc doesn't widen longs to vlongs when pushing them.
+			# so we have to be careful here to only push longs
+			# for first arguments, where appropriate.
+			#
+			switch ($i) {
+			case _NSEC
+				;
+			case _BIND _CHDIR _EXEC _EXITS __EXITS _SEGBRK _OPEN _CREATE \
+			    _BRK_ _REMOVE _NOTIFY _PIPE _SEEK _SEGDETACH _SEGFREE \
+			    _SEGFLUSH _RENDEZVOUS _UNMOUNT _SEMACQUIRE \
+			    _SEMRELEASE _ERRSTR _STAT _WSTAT _AWAIT _TSEMACQUIRE
+				echo MOV R8, '0(FP)'
+			case *
+				echo MOVW R8, '0(FP)'
+			}
+			echo MOV '$'$n, R8
+			echo ECALL
+			echo RET
+		}} > $i.s
+		$AS $i.s

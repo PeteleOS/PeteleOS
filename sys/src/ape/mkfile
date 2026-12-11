@@ -1,0 +1,6 @@
+none:VQ:
+	echo usage: mk all, install, installall, clean, or nuke
+
+all install installall clean nuke:V:
+	cd lib
+	mk $target
