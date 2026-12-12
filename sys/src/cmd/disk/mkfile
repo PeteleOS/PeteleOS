@@ -2,7 +2,6 @@
 
 TARG=exsort\
 	format\
-	kfscmd\
 	mbr\
 	mkext\
 	mkfs\
@@ -10,7 +9,6 @@ TARG=exsort\
 
 DIRS=\
 	9660\
-	kfs\
 	prep\
 
 OFILES=

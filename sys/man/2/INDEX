@@ -988,7 +988,6 @@ syslog perror
 pipe pipe
 Plumbmsg plumb
 eplumb plumb
-plumb plumb
 plumbaddattr plumb
 plumbdelattr plumb
 plumbfree plumb
@@ -1515,3 +1514,4 @@ publicscreen window
 topnwindows window
 topwindow window
 window window
+

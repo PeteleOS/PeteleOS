@@ -9,7 +9,6 @@ intro 0intro
 aan aan
 aliasmail aliasmail
 apm apm
-aquarela aquarela
 as auth
 auth auth
 authsrv auth
@@ -45,7 +44,6 @@ tftpd dhcpd
 diskparts diskparts
 dmaon diskparts
 disksim disksim
-drawterm drawterm
 asn12dsa dsa
 dsa dsa
 dsa2pub dsa
@@ -77,7 +75,6 @@ ipserv ipserv
 rexexec ipserv
 rlogind ipserv
 telnetd ipserv
-kfscmd kfscmd
 ksync kfscmd
 listen listen
 listen1 listen
@@ -107,7 +104,6 @@ tcp9 listen
 tcp993 listen
 tcp995 listen
 loadfossil loadfossil
-lp lp
 dump9660 mk9660
 mk9660 mk9660
 mkflashfs mkflashfs
@@ -221,3 +217,4 @@ venti-fmt venti-fmt
 vga vga
 watchdog watchdog
 wol wol
+

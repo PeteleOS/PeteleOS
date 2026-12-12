@@ -10,7 +10,6 @@ color color
 face face
 font font
 subfont font
-htmlroff htmlroff
 image image
 keyboard keyboard
 keys.who keys.who
@@ -22,8 +21,6 @@ mpictures mpictures
 ms ms
 namespace namespace
 ndb ndb
-plot plot
-plumb plumb
 regexp regexp
 rewrite rewrite
 smtpd smtpd
@@ -39,3 +36,4 @@ utf utf
 venti venti
 venti.conf venti.conf
 vgadb vgadb
+

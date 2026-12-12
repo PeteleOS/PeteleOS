@@ -85,7 +85,6 @@ kill watchdog | rc
 sleep 1
 
 f=`{ls /srv/fscons*>[2]/dev/null}
-k=`{ls /srv/kfs*cmd >[2]/dev/null|sort -r}
 
 echo -n syncing...
 for(i in $f) @ {
@@ -108,20 +107,9 @@ if (ls /srv | grep -s fossil) {
 	sleep 5
 }
 
-for (i in $k){
-	echo -n $i... 
-	switch($i){
-	case /srv/kfs.cmd
-		disk/kfscmd sync
-	case *
-		disk/kfscmd -n `{echo $i | sed -n 's%/srv/kfs.(.*).cmd%\1%p'} sync
-	}
-	sleep 2
-}
-
 # halting (binaries we run can't be on the fs we're halting)
 builtin cd /bin
-cp dial/expect echo disk/kfscmd rc sed /tmp
+cp dial/expect echo rc sed /tmp
 builtin cd /tmp
 mkdir /tmp/lib
 cp /rc/lib/rcmain /tmp/lib
@@ -141,16 +129,6 @@ fn x {
 			if(! expect -t 60 ': ')
 				echo -n 'not halted...' > /dev/cons
 		} < $i >> $i
-	}
-	
-	for (i in $k){
-		echo -n $i... 
-		switch($i){
-		case /srv/kfs.cmd
-			kfscmd halt
-		case *
-			kfscmd -n `{echo $i | sed -n 's%/srv/kfs.(.*).cmd%\1%p'} halt
-		}
 	}
 	echo
 	echo done halting
