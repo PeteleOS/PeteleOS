@@ -6,32 +6,20 @@
 #pragma	lib	"libmach.a"
 /*
  *	Supported architectures:
- *		mips,
- *		68020,
- *		i386,
  *		amd64,
- *		sparc,
- *		mips2 (R4000)
- *		arm
- *		powerpc,
- *		powerpc64
- *		arm64
- *		riscv
+ *		arm64,
  *		riscv64
  */
 enum
 {
 	MMIPS,			/* machine types */
 	MSPARC,
-	M68020,
 	MI386,
 	MI960,			/* retired */
 	M3210,			/* retired */
 	M29000,			/* retired */
 	MARM,
 	MPOWER,
-	MALPHA,			/* retired */
-	MSPARC64,		/* retired */
 	MAMD64,
 	MARM64,
 	MRISCV,
@@ -41,9 +29,6 @@ enum
 	FMIPS,			/* v.out */
 	FSPARC,			/* k.out */
 	FSPARCB,		/* Sparc bootable */
-	F68020,			/* 2.out */
-	F68020B,		/* 68020 bootable */
-	FNEXTB,			/* Next bootable */
 	FI386,			/* 8.out */
 	FI386B,			/* I386 bootable */
 	FI960,			/* retired */
@@ -54,9 +39,6 @@ enum
 	FARMB,			/* ARM bootable */
 	FPOWER,			/* q.out */
 	FPOWERB,		/* power pc bootable */
-	FALPHA,			/* retired */
-	FALPHAB,		/* retired DEC Alpha bootable */
-	FSPARC64,		/* retired */
 	FAMD64,			/* 6.out */
 	FAMD64B,		/* 6.out bootable */
 	FARM64,			/* arm64 */
@@ -69,21 +51,17 @@ enum
 	ANONE = 0,		/* dissembler types */
 	ASPARC,
 	ASUNSPARC,		/* native sun */
-	A68020,
 	AI386,
 	AI8086,			/* oh god */
 	AI960,			/* retired */
 	A29000,			/* retired */
 	AARM,
 	APOWER,
-	AALPHA,			/* retired */
-	ASPARC64,		/* retired */
 	AAMD64,
 	AARM64,
 	ARISCV,
 	ARISCV64,
 				/* object file types */
-	Obj68020 = 0,		/* .2 */
 	ObjSparc,		/* .k */
 	ObjMips,		/* .v */
 	Obj386,			/* .8 */
@@ -93,8 +71,6 @@ enum
 	ObjArm,			/* .5 */
 	ObjPower,		/* .q */
 
-	ObjAlpha,		/* retired */
-	ObjSparc64,		/* retired */
 	ObjAmd64,		/* .6 */
 	ObjArm64,		/* .4? */
 	ObjRiscv,		/* .i */

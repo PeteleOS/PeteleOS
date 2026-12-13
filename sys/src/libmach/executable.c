@@ -18,16 +18,11 @@ typedef struct {
 		};
 		Ehdr;			/* elf.h */
 		E64hdr;
-		struct mipsexec;	/* bootexec.h */
-		struct mips4kexec;	/* bootexec.h */
-		struct sparcexec;	/* bootexec.h */
-		struct nextexec;	/* bootexec.h */
 	} e;
 	long dummy;			/* padding to ensure extra long */
 } ExecHdr;
 
 
-static	int	nextboot(int, Fhdr*, ExecHdr*);
 static	int	common(int, Fhdr*, ExecHdr*);
 static	int	commonllp64(int, Fhdr*, ExecHdr*);
 static	int	adotout(int, Fhdr*, ExecHdr*);
@@ -54,43 +49,13 @@ typedef struct Exectable{
 	int	(*hparse)(int, Fhdr*, ExecHdr*);
 } ExecTable;
 
-extern	Mach	msparc64;
-extern	Mach	m68020;
 extern	Mach	mamd64;
 extern	Mach	marm64;
-extern	Mach	malpha;
 extern	Mach	mriscv64;
 
 ExecTable exectab[] =
 {
 
-	{ A_MAGIC,			/* 68020 2.out & boot image */
-		"68020 plan 9 executable",
-		"68020 plan 9 dlm",
-		F68020,
-		1,
-		&m68020,
-		sizeof(Exec),
-		beswal,
-		common },
-	{ 0xFEEDFACE,			/* Next boot image */
-		"next plan 9 boot image",
-		nil,
-		FNEXTB,
-		0,
-		&m68020,
-		sizeof(struct nextexec),
-		beswal,
-		nextboot },
-	{ U_MAGIC,			/* Sparc64 u.out */
-		"sparc64 plan 9 executable",
-		"sparc64 plan 9 dlm",
-		FSPARC64,
-		1,
-		&msparc64,
-		sizeof(Exec),
-		beswal,
-		adotout },
 	{ S_MAGIC,			/* amd64 6.out & boot image */
 		"amd64 plan 9 executable",
 		"amd64 plan 9 dlm",
@@ -119,24 +84,6 @@ ExecTable exectab[] =
 		sizeof(Exec)+8,
 		nil,
 		commonllp64 },
-	{ L_MAGIC,			/* alpha 7.out */
-		"alpha plan 9 executable",
-		"alpha plan 9 dlm",
-		FALPHA,
-		1,
-		&malpha,
-		sizeof(Exec),
-		beswal,
-		common },
-	{ 0x0700e0c3,			/* alpha boot image */
-		"alpha plan 9 boot image",
-		nil,
-		FALPHA,
-		0,
-		&malpha,
-		sizeof(Exec),
-		beswal,
-		common },
 	{ Y_MAGIC,			/* riscv j.out */
 		"riscv64 executable",
 		nil,
@@ -150,27 +97,6 @@ ExecTable exectab[] =
 };
 
 Mach	*mach = &mamd64;			/* Global current machine table */
-
-static ExecTable*
-couldbe4k(ExecTable *mp)
-{
-	Dir *d;
-	ExecTable *f;
-
-	if((d=dirstat("/proc/1/regs")) == nil)
-		return mp;
-	if(d->length < 32*8){		/* R3000 */
-		free(d);
-		return mp;
-	}
-	free(d);
-	for (f = exectab; f->magic; f++)
-		if(f->magic == M_MAGIC) {
-			f->name = "mips plan 9 executable on mips2 kernel";
-			return f;
-		}
-	return mp;
-}
 
 int
 crackhdr(int fd, Fhdr *fp)
@@ -204,9 +130,6 @@ crackhdr(int fd, Fhdr *fp)
 		if(mp->_magic){
 			if(mp->magic != (magic & ~DYN_MAGIC))
 				continue;
-
-			if(mp->magic == V_MAGIC)
-				mp = couldbe4k(mp);
 
 			if ((magic & DYN_MAGIC) && mp->dlmname != nil)
 				fp->name = mp->dlmname;
@@ -272,40 +195,12 @@ commonboot(Fhdr *fp)
 		return;
 
 	switch(fp->type) {				/* boot image */
-	case F68020:
-		fp->type = F68020B;
-		fp->name = "68020 plan 9 boot image";
-		break;
-	case FI386:
-		fp->type = FI386B;
-		fp->txtaddr = (u32int)fp->entry;
-		fp->name = "386 plan 9 boot image";
-		fp->dataddr = _round(fp->txtaddr+fp->txtsz, mach->pgsize);
-		break;
-	case FARM:
-		fp->type = FARMB;
-		fp->txtaddr = (u32int)fp->entry;
-		fp->name = "ARM plan 9 boot image";
-		fp->dataddr = _round(fp->txtaddr+fp->txtsz, mach->pgsize);
-		return;
 	case FARM64:
 		fp->type = FARM64B;
 		fp->txtaddr = fp->entry;
 		fp->name = "arm64 plan 9 boot image";
 		fp->dataddr = _round(fp->txtaddr+fp->txtsz, mach->pgsize);
 		return;
-	case FALPHA:
-		fp->type = FALPHAB;
-		fp->txtaddr = (u32int)fp->entry;
-		fp->name = "alpha plan 9 boot image";
-		fp->dataddr = fp->txtaddr+fp->txtsz;
-		break;
-	case FPOWER:
-		fp->type = FPOWERB;
-		fp->txtaddr = (u32int)fp->entry;
-		fp->name = "power plan 9 boot image";
-		fp->dataddr = fp->txtaddr+fp->txtsz;
-		break;
 	case FAMD64:
 		fp->type = FAMD64B;
 		fp->txtaddr = fp->entry;
@@ -313,12 +208,6 @@ commonboot(Fhdr *fp)
 		fp->dataddr = _round(fp->txtaddr+fp->txtsz, 4096);
 		break;
 
-	case FRISCV:
-		fp->type = FRISCVB;
-		fp->txtaddr = mach->kbase;
-		fp->name = "riscv plan 9 boot image";
-		fp->dataddr = _round(fp->txtaddr+fp->txtsz, mach->pgsize);
-		break;
 	case FRISCV64:
 		fp->type = FRISCV64B;
 		fp->txtaddr = mach->kbase | (u32int)fp->entry;
@@ -333,7 +222,6 @@ commonboot(Fhdr *fp)
 
 /*
  *	_MAGIC() style headers and
- *	alpha plan9-style bootable images for axp "headerless" boot
  *
  */
 static int
@@ -384,24 +272,6 @@ commonllp64(int, Fhdr *fp, ExecHdr *hp)
 		return 1;
 	}
 	commonboot(fp);
-	return 1;
-}
-
-/*
- *	next bootable image
- */
-static int
-nextboot(int fd, Fhdr *fp, ExecHdr *hp)
-{
-	USED(fd);
-	fp->type = FNEXTB;
-	settext(fp, hp->e.textc.vmaddr, hp->e.textc.vmaddr,
-		hp->e.texts.size, hp->e.texts.offset);
-	setdata(fp, hp->e.datac.vmaddr, hp->e.datas.size,
-		hp->e.datas.offset, hp->e.bsss.size);
-	setsym(fp, hp->e.symc.nsyms, hp->e.symc.spoff, hp->e.symc.pcoff,
-		hp->e.symc.symoff);
-	fp->hdrsz = 0;			/* header stripped */
 	return 1;
 }
 
@@ -564,12 +434,6 @@ elf32dotout(int fd, Fhdr *fp, ExecHdr *hp)
 	fp->magic = ELF_MAG;
 	fp->hdrsz = (ep->ehsize+ep->phnum*ep->phentsize+16)&~15;
 	switch(ep->machine) {
-	case SPARC64:
-		mach = &msparc64;
-		fp->type = FSPARC64;
-		fp->name = "sparc64 ELF32 executable";
-		break;
-
 	case AMD64:
 		mach = &mamd64;
 		fp->type = FAMD64;
@@ -607,29 +471,6 @@ elf32dotout(int fd, Fhdr *fp, ExecHdr *hp)
 			is = i;
 	}
 	if(it == -1 || id == -1) {
-		/*
-		 * The SPARC64 boot image is something of an ELF hack.
-		 * Text+Data+BSS are represented by ph[0].  Symbols
-		 * are represented by ph[1]:
-		 *
-		 *		filesz, memsz, vaddr, paddr, off
-		 * ph[0] : txtsz+datsz, txtsz+datsz+bsssz, txtaddr-KZERO, datasize, txtoff
-		 * ph[1] : symsz, lcsz, 0, 0, symoff
-		 */
-		if(ep->machine == SPARC64 && ep->phnum == 2) {
-			ulong txtaddr, txtsz, dataddr, bsssz;
-
-			txtaddr = ph[0].vaddr | 0x80000000;
-			txtsz = ph[0].filesz - ph[0].paddr;
-			dataddr = txtaddr + txtsz;
-			bsssz = ph[0].memsz - ph[0].filesz;
-			settext(fp, ep->elfentry | 0x80000000, txtaddr, txtsz, ph[0].offset);
-			setdata(fp, dataddr, ph[0].paddr, ph[0].offset + txtsz, bsssz);
-			setsym(fp, ph[1].filesz, 0, ph[1].memsz, ph[1].offset);
-			free(ph);
-			return 1;
-		}
-
 		werrstr("No ELF32 TEXT or DATA sections");
 		free(ph);
 		return 0;

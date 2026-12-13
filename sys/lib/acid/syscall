@@ -148,36 +148,26 @@ defn syscall() {
 
 defn UPCSPRET() {
 	// return sys call number, address of first argument, location of syscall return value
-	if objtype == "386" then 
+	if objtype == "amd64" then 
 		return { code(*(*PC-4)), code(*SP+4), code(*AX) };
-	if (objtype == "mips") || (objtype == "mips2") then
-		return { code(*(*PC-4) & 0xffff), code(*SP+4), code(*R1) };
-	if objtype == "mips64" then
+	if objtype == "arm64" then
+		return { code(*(*PC-4) & 0xffff), code(*SP+4), code(*R0) };
+	if objtype == "riscv64" then
 		return { code(*(*PC-8) & 0xffff), code(*SP), code(*R1) };
-	if objtype == "arm" then
-		return { code(*(*PC-4) & 0xffff), code(*SP+4), code(*R0) };	// untested
-	if objtype == "alpha" then
-		return { code(*(*PC-4) & 0xffff), code(*SP+4), code(*R0) };	// untested
 }
 
 defn trapoffset() {
 	// return offset from entry point to trap instr
-	if objtype == "386" then return 5;
-	if objtype == "mips" then return 8;
-	if objtype == "mips2" then return 8;
-	if objtype == "mips64" then return 12;
-	if objtype == "arm" then return 8;	// untested
-	if objtype == "alpha" then return 8;	// untested
+	if objtype == "amd64" then return 5;
+	if objtype == "arm64" then return 8;
+	if objtype == "riscv64" then return 12;
 }
 
 defn trapreason() {
 	// return reason for trap
-	if objtype == "386" then return reason(*TRAP);
-	if objtype == "mips" then return reason(*CAUSE);
-	if objtype == "mips2" then return reason(*CAUSE);
-	if objtype == "mips64" then return reason(*CAUSE);
-	if objtype == "arm" then return "unknown trap";	// untested
-	if objtype == "alpha" then return reason(cause);	// untested
+	if objtype == "amd64" then return reason(*TRAP);
+	if objtype == "arm64" then return "unknown trap";
+	if objtype == "riscv64" then return reason(*CAUSE);
 }
 
 

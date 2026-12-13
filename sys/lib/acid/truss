@@ -164,8 +164,6 @@ defn setuptruss() {
 	while lst do
 	{
 		name = head lst;
-		if objtype == "mips64" && name == "seek" then
-			name = "_seek";
 		lst = tail lst;
 		addr = addressof(name);
 		if addr then
@@ -209,10 +207,7 @@ defn truss() {
 	setuptruss();
 	pcspret = UPCSPRET();
 
-	if objtype == "mips64" then
-		dataoffset = 8;
-	else
-		dataoffset = 4;
+	dataoffset = 8;
 
 	while !_stoprunning do {
 		cont();

@@ -1,4 +1,4 @@
-objtype=386
+objtype=amd64
 </$objtype/mkfile
 
 TARG=multi
