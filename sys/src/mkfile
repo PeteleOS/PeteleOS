@@ -21,7 +21,6 @@ LIBS=\
 	libmemlayer\
 	libmp\
 	libndb\
-	liboventi\
 	libregexp\
 	libsec\
 	libstdio\

@@ -8,60 +8,65 @@ rc("cd /sys/src/cmd/fossil; mk disk.acid");
 include("/sys/src/cmd/fossil/disk.acid");
 rc("cd /sys/src/cmd/fossil; mk fs.acid");
 include("/sys/src/cmd/fossil/fs.acid");
-rc("cd /sys/src/liboventi; mk plan9-thread.acid");
-include("/sys/src/liboventi/plan9-thread.acid");
+rc("cd /sys/src/libthread; mk sched.acid");
+include("/sys/src/libthread/sched.acid");
 
-// make a list of pids from a list of Thread structures
-defn _threadlist(t)
-{
-	local l;
-
-	l = {};
-	while t do {
-		t = (Thread)t;
-		l = append l, t.pid;
-		t = t.next;
-	}
-	return l;
-}
-
-// print info about a VtRendez
-defn vtrendez(r)
-{
-	local l, t, w, q;
-
-	r = (VtRendez)r;
-	w = _threadlist(r.wfirst);
-	if match(pid, w) >= 0 then
-		print("\twaiting for wakeup\n");
-
-	l = (VtLock)r.lk;
-	q = _threadlist(l.qfirst);
-	if match(pid, q) >= 0 then
-		print("\tawakened; waiting for lock\n");
-
-	print("\tr=(VtRendez)", r\X, "\n");
-	print("\tl=(VtLock)", l\X, "\n");
-	if l.writer != 0 then {
-		t = (Thread)l.writer;
-		print("\tvtLock is held by ", t.pid\D, "\n");
-	}
-}
-
-// print info about a VtLock
-defn vtlock(l)
+// thread id of the current thread in this proc
+defn _curtid()
 {
 	local t;
 
-	l = (VtLock)l;
-	print("\tl=(VtLock)", l\X, "\n");
-	if l.writer then {
-		t = (Thread)l.writer;
-		print("\tvtLock is held by ", t.pid\D, "\n");
-	} else if l.readers then
-		print("\tvtLock is held by ", l.readers\D, " readers\n");
-	else 
-		print("\tvtLock is not held!\n");
+	t = (Thread)((Proc)_threadpq.$head).thread;
+	if t == 0 then
+		return 0;
+	return t.id;
+}
+
+// is any thread waiting on QLp tag?
+defn _threadwait(t)
+{
+	local th;
+
+	th = (Thread)_threadrgrp.hash[((uintptr)t)\%RENDHASH];
+	while th != 0 do {
+		th = (Thread)th;
+		if th.rendtag == t then
+			return th.id;
+		th = (Thread)th.rendhash;
+	}
+	return 0;
+}
+
+// print info about a Rendez
+defn rendez(r)
+{
+	local l, tid;
+
+	r = (Rendez)r;
+	print("\tr=(Rendez)", r\X, "\n");
+	if r.$head != 0 then {
+		tid = _threadwait(r.$head);
+		if tid != 0 && tid == _curtid() then
+			print("\twaiting for wakeup\n");
+	}
+	l = (QLock)r.l;
+	print("\tl=(QLock)", l\X, "\n");
+	if l != 0 && l.$head != 0 then {
+		tid = _threadwait(l.$head);
+		if tid != 0 && tid == _curtid() then
+			print("\tawakened; waiting for lock\n");
+	}
+}
+
+// print info about a QLock
+defn qlockinfo(l)
+{
+	l = (QLock)l;
+	print("\tl=(QLock)", l\X, "\n");
+	if l != 0 && l.locked then
+		print("\tqlock is held\n");
+	else
+		print("\tqlock is not held!\n");
 }
 
 // try to say something intelligent about why a process is stuck.
@@ -70,9 +75,10 @@ _pauses = {
 	pread,
 	pwrite,
 	sleep,
-	vtSleep,
-	vtLock,
-	vtRLock,
+	rsleep,
+	qlock,
+	rlock,
+	wlock,
 };
 
 defn deadlocklist(l)
@@ -123,20 +129,20 @@ defn deadlock()
 			print("\n\t\tcalled from ", fmt(frame[1], 'a'), " ");
 			pfl(frame[1]);
 
-			if name == cacheLocalLookup && stallname == vtLock then
+			if name == cacheLocalLookup && stallname == qlock then
 				print("\twaiting to lock block b=(Block)", *cacheLocalLookup:b\X, "\n");
-			if name == cacheLocal && stallname == vtSleep then
+			if name == cacheLocal && stallname == rsleep then
 				print("\tsleeping on block b=(Block)", *cacheLocal:b\X, "\n");
-			if name == blockWrite && stallname == vtSleep then
-				print("\tsleeping on block b=(Block)", *blockFlush:b\X, "\n");
+			if name == blockWrite && stallname == rsleep then
+				print("\tsleeping on block b=(Block)", *blockWrite:b\X, "\n");
 		}
 		stk = tail stk;
 	}
 
-	if stallname == vtSleep then
-		vtrendez(*vtSleep:q);
-	if stallname == vtLock then
-		vtlock(*vtLock:p);
+	if stallname == rsleep then
+		rendez(*rsleep:r);
+	if stallname == qlock || stallname == rlock || stallname == wlock then
+		qlockinfo(*qlock:q);
 	if !stallframe || !fossilframe then {
 		print("\tconfused:");
 		if !stallframe then print(" stallframe?");
