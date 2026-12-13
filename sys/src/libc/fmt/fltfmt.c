@@ -156,12 +156,12 @@ xdtoa(Fmt *fmt, char *s2, double f)
 		g = strtod(s1, nil);
 		if(f > g) {
 			if(xadd(s1, NSIGNIF-1, 1))
-				e--;
+				e++;
 			continue;
 		}
 		if(f < g) {
 			if(xsub(s1, NSIGNIF-1, 1))
-				e++;
+				e--;
 			continue;
 		}
 		break;

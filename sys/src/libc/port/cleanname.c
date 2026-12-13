@@ -24,7 +24,7 @@ cleanname(char *name)
 		d0  += 1 + chartorune(&r, d0+1); /* ignore slash: #/ */
 		while(!SEP(*d0))
 			d0 += chartorune(&r, d0);
-		if(d0 == 0)
+		if(*d0 == 0)
 			return name;
 		d0++;	/* keep / after #<name> */
 		rooted = 1;

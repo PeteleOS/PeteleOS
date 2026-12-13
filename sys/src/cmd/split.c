@@ -78,15 +78,19 @@ main(int argc, char *argv[])
 		memset(match, 0, sizeof match);
 		matchfile(match);
 		while((line=Brdline(b,'\n')) != 0) {
+			int len;
+
 			memset(match, 0, sizeof match);
-			line[Blinelen(b)-1] = 0;
-			if(regexec(exp, iflag? fold(line, Blinelen(b)-1): line,
+			len = Blinelen(b);
+			if(len > 0 && line[len-1] == '\n')
+				line[--len] = 0;
+			if(regexec(exp, iflag? fold(line, len): line,
 			    match, 2)) {
 				if(matchfile(match) && xflag)
 					continue;
 			} else if(output == 0)
 				nextfile();	/* at most once */
-			Bwrite(output, line, Blinelen(b)-1);
+			Bwrite(output, line, len);
 			Bputc(output, '\n');
 		}
 	} else {

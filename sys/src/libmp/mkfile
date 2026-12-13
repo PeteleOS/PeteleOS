@@ -54,6 +54,7 @@ $O.bigtest: bigtest.$O /$objtype/lib/libmp.a
 allout:
 	objtype=amd64; mk; mk 6.test 6.bigtest
 	objtype=arm64; mk; mk 7.test 7.bigtest
+	objtype=riscv64; mk; mk j.test j.bigtest
 
 cleanout:
-	rm -f [67].* *.[67]
+	rm -f [67j].* *.[67j]

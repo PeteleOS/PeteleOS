@@ -1,7 +1,7 @@
 #include <u.h>
 #include <libc.h>
 
-#define ULONG_MAX	4294967295UL
+#define ULONG_MAX	(~0UL)
 
 ulong
 strtoul(char *nptr, char **endptr, int base)

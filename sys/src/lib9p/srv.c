@@ -163,7 +163,7 @@ walkandclone(Req *r, char *(*walk1)(Fid*, char*, void*), char *(*clone)(Fid*, Fi
 }
 
 static void
-sversion(Srv*, Req *r)
+sversion(Srv *srv, Req *r)
 {
 	if(strncmp(r->ifcall.version, "9P", 2) != 0){
 		r->ofcall.version = "unknown";
@@ -173,6 +173,10 @@ sversion(Srv*, Req *r)
 
 	r->ofcall.version = "9P2000";
 	r->ofcall.msize = r->ifcall.msize;
+	if(r->ofcall.msize < 1024)
+		r->ofcall.msize = srv->msize ? srv->msize : 16*1024+IOHDRSZ;
+	else if(srv->msize > 0 && r->ofcall.msize > srv->msize)
+		r->ofcall.msize = srv->msize;
 	respond(r, nil);
 }
 static void

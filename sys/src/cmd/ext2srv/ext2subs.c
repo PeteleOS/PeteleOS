@@ -1056,10 +1056,11 @@ new_inode(Xfile *f, int mode)
 	Xfs *xf = f->xf;
 	Inode *inode, *finode;
 	Iobuf *buf, *ibuf;
-	int ave,group, i, j;
+	int ave,group, i, j, best;
 	Ext2 ed, es, eb;
 
 	group = -1;
+	best = 0;
 
 	es = getext2(xf, EXT2_SUPER, 0);
 
@@ -1069,9 +1070,10 @@ new_inode(Xfile *f, int mode)
 			ed = getext2(xf, EXT2_DESC, i);
 			if( ed.u.gd->bg_free_inodes_count &&
 					ed.u.gd->bg_free_inodes_count >= ave ){
-				if( group<0 || ed.u.gd->bg_free_inodes_count >
-								ed.u.gd->bg_free_inodes_count )
+				if( group<0 || ed.u.gd->bg_free_inodes_count > best ){
 					group = i;
+					best = ed.u.gd->bg_free_inodes_count;
+				}
 			}
 			putext2(ed);
 		}

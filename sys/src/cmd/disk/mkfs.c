@@ -147,7 +147,9 @@ main(int argc, char **argv)
 		usage();
 	}ARGEND
 
-	if(!argc)	
+	if(fskind == Kfs)
+		usage();
+	if(!argc)
 		usage();
 
 	buf = emalloc(buflen);

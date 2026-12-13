@@ -134,7 +134,7 @@ qstrfmt(char *sin, Rune *rin, Quoteinfo *q, Fmt *f)
 		}else{
 			if(rm >= rme)
 				break;
-			r = *(uchar*)rm++;
+			r = *rm++;
 		}
 		if(f->runes){
 			FMTRCHAR(f, rt, rs, r);

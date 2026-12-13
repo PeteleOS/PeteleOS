@@ -11,7 +11,16 @@ v4parseip(uchar *to, char *from)
 
 	p = from;
 	for(i = 0; i < 4 && *p; i++){
-		to[i] = strtoul(p, &p, 0);
+		char *q;
+		ulong x;
+
+		q = p;
+		x = strtoul(p, &p, 0);
+		if(x > 255){
+			p = q;
+			break;
+		}
+		to[i] = x;
 		if(*p == '.')
 			p++;
 	}
@@ -24,6 +33,7 @@ v4parseip(uchar *to, char *from)
 			to[1] = 0;
 		} else if (i == 2){
 			to[3] = to[1];
+			to[2] = 0;
 			to[1] = 0;
 		}
 		break;

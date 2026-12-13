@@ -15,8 +15,14 @@ unitsperline(Rectangle r, int d, int bitsperunit)
 		l = (r.max.x*d+bitsperunit-1)/bitsperunit;
 		l -= (r.min.x*d)/bitsperunit;
 	}else{			/* make positive before divide */
+		long v;
+
 		t = (-r.min.x*d+bitsperunit-1)/bitsperunit;
-		l = t+(r.max.x*d+bitsperunit-1)/bitsperunit;
+		v = r.max.x*d;
+		if(v >= 0)
+			l = t+(v+bitsperunit-1)/bitsperunit;
+		else
+			l = t-((-v)/bitsperunit);
 	}
 	return l;
 }

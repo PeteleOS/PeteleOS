@@ -100,7 +100,7 @@ beputl(void *vp, ulong l)
 	uchar *p, *ep;
 
 	p = vp;
-	p += sizeof l;
+	p += 4;
 	ep = p;
 	*--p = l; l >>= 8;
 	*--p = l; l >>= 8;

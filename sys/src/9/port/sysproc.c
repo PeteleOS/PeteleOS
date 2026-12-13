@@ -416,7 +416,7 @@ sysexec(uintptr *arg)
 	 * execregs() will subtract another 4 or 8 bytes for argc.
 	 */
 	if(((ssize+nBY2WD) & 15) != 0)
-		ssize += 16 - nBY2WD;
+		ssize += 16 - ((ssize+nBY2WD) & 15);
 	spage = (ssize+(BY2PG-1)) >> PGSHIFT;
 
 	/*

@@ -1240,7 +1240,7 @@ memrchr(void *va, int c, long n)
 	uchar *a, *e;
 
 	a = va;
-	for(e=a+n-1; e>a; e--)
+	for(e=a+n-1; e>=a; e--)
 		if(*e == c)
 			return e;
 	return nil;
@@ -1268,8 +1268,7 @@ namelenerror(char *aname, int len, char *err)
 		do{
 			name = next;
 			next = memrchr(aname, '/', name-aname);
-			if(next == nil)
-				next = aname;
+			if(next == nil || next == aname){ name = ename; break; }
 			len = ename-next;
 		}while(len < ERRMAX/3 || len + errlen < 2*ERRMAX/3);
 

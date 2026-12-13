@@ -40,8 +40,8 @@ main(int argc, char **argv)
 	}
 
 	for(i = 0; i < argc; i++) {
-		if(argc > 2)
-			print("%s:\n", argv[i]);
+		if(argc > 1)
+			Bprint(&fout, "%s:\n", argv[i]);
 
 		stringit(argv[i]);
 	}

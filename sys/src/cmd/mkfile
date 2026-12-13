@@ -111,9 +111,6 @@ installall:V:
 $BIN/init:	$O.init
 	cp $prereq /$objtype/init
 
-$O.cj:	cj.$O
-	$LD $LDFLAGS -o $O.cj cj.$O /$objtype/lib/libjpg.a
-
 %.update:V:
 	update $stem.c /amd64/bin/$stem
 

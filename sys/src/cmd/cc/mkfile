@@ -21,7 +21,7 @@ OFILES=\
 HFILES=cc.h\
 	cc_parse.h\
 
-CURCC=6c 7c 4c 9c jc
+CURCC=6c 7c jc
 OTHERCC=
 
 </sys/src/cmd/mklib

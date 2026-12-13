@@ -35,7 +35,6 @@ TARG=\
 	rsafill\
 	rsagen\
 	uniq\
-	warning\
 	wrkey\
 
 DIRS=lib\

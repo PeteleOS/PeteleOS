@@ -13,7 +13,7 @@ if(~ $fileserver kfs) {
 flag e +
 echo updating files
 9fs $fileserver
-disk/mkfs -s /n/$fileserver /n/$fileserver/sys/lib/sysconfig/proto/portproto
+disk/mkfs -d /n/$fileserver -s /n/$fileserver /n/$fileserver/sys/lib/sysconfig/proto/portproto
 9fat_
 cp /n/$fileserver/amd64/9k10disk /n/9fat/9k10disk
 cp /n/$fileserver/amd64/9load /n/9fat/9load

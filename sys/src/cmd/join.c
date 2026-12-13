@@ -364,6 +364,8 @@ oparse(char *s)
 			if(s[1] == '.' && isdigit(s[2])) {
 				olistf[no] = *s=='1'? F1: F2;
 				olist[no] = atoi(s += 2);
+				while(isdigit(s[1]))
+					s++;
 				break;
 			}
 			/* fall thru */

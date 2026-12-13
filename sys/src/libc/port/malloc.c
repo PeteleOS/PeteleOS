@@ -329,6 +329,8 @@ calloc(uintptr n, uintptr szelem)
 {
 	void *v;
 
+	if(n != 0 && szelem > (~(uintptr)0)/n)
+		return nil;
 	if(v = mallocz(n*szelem, 1))
 		setmalloctag(v, getcallerpc(&n));
 	return v;

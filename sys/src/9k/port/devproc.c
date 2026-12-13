@@ -782,7 +782,7 @@ procread(Chan *c, void *va, long n, vlong off)
 
 			/* klimit-1 because klimit might be zero!; hmmm not now but... */
 			if(asm->kbase <= offset && offset <= klimit-1){
-				if(offset+n >= klimit-1)
+				if(n > klimit - offset)
 					n = klimit - offset;
 				memmove(va, UINT2PTR(offset), n);
 				psdecref(p);
@@ -1322,9 +1322,13 @@ procctlclosefiles(Proc *p, int all, int fd)
 	lock(f);
 	f->ref++;
 	if(all)
-		for(i = 0; i < f->maxfd; i++)
+		for(i = 0; i <= f->maxfd; i++)
 			procctlcloseone(p, f, i);
-	else
+	else if(fd < 0 || fd >= f->nfd){
+		unlock(f);
+		closefgrp(f);
+		error(Ebadfd);
+	}else
 		procctlcloseone(p, f, fd);
 	unlock(f);
 	closefgrp(f);

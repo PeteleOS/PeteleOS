@@ -37,15 +37,7 @@ lex.$O: ../cc/lex.c ../cc/cc_parse.h
 	$CC -Dmain'='ccmain $CFLAGS ../cc/lex.c
 
 %.$O: ../cc/%.c
-	$CC ../cc/$stem.c
-
-$TARG.bin:	l.$O $OFILES $LIB
-	$LD -l -o $target -R4 l.$O $OFILES $LIB -lbio $home/lib9pclient/lib9pclient.a -lc $home/lib9pclient/lib9pclient.a 
-
-$TARG.hex: $TARG.bin
-	echo @1000 >$target
-	strip -o /fd/1 $prereq | xd -1x  | sed 's/^[^ ]+ +//' >>$target
-	dd -if /dev/zero -bs 1 -count 1 >>$target
+	$CC $CFLAGS ../cc/$stem.c
 
 install:V:	$BIN/$TARG
 

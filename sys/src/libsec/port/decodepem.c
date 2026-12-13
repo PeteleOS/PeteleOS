@@ -45,7 +45,7 @@ decodePEM(char *s, char *type, int *len, char **new_s)
 	}
 
 	if(new_s)
-		*new_s = tt+1;
+		*new_s = strchr(tt, '\n')+1;
 	n = ((tt - t) * 6 + 7) / 8;
 	d = malloc(n);
 	if(d == nil){

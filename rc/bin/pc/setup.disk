@@ -31,7 +31,6 @@ if(! test -f $disk/fs) {
 	exit nofs
 }
 
-disk/kfs -rb4096 -f $disk/fs
 pc/setup.9fat $disk/9fat $ini
 pc/update
 pc/personalize

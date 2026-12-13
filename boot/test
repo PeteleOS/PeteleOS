@@ -16,6 +16,7 @@ build)
 	;;
 smoke)
 	case ${1:-} in
+	'')		qemu=(-amd64) ;;
 	-amd64)	qemu=($1) ;;
 	*)		echo "usage: $prog smoke [-amd64]" >&2; exit 1 ;;
 	esac

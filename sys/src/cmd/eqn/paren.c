@@ -21,7 +21,8 @@ void paren(int leftc, int p1, int rightc)
 		n = 1;
 	m = n - 2;
 	if (leftc == '{' || rightc == '}') {
-		n = n%2 ? n : ++n;
+		if(n%2 == 0)
+			n++;
 		if (n < 3)
 			n = 3;
 		m = n-3;

@@ -5,7 +5,7 @@ cd $(dirname $0)/..
 
 mem=4G
 smp=4
-mac=mac=52:54:00:12:34:56
+mac=52:54:00:12:34:56
 pxe=boot/pxeboot.raw
 vgasize=1920x1080x32
 

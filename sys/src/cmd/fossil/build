@@ -7,13 +7,13 @@ fileserver=emelie
 objtype=arm64
 cd /sys/src/ape
 mk install # so awk can be cross-compiled (needs to run pcc for maketab)
-cd /sys/src/cmd/vc
+cd /sys/src/cmd/jc
 mk install
-cd /sys/src/cmd/vl
+cd /sys/src/cmd/jl
 mk install
-cd /sys/src/cmd/va
+cd /sys/src/cmd/ja
 mk install
-mkdir /arm64/bin/usb
+mkdir /amd64/bin/usb
 objtype=amd64
 cd /sys/src
 mk install

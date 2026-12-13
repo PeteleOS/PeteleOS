@@ -22,8 +22,10 @@ enum
 
 int	_is6(char*),
 	_is7(char*),
+	_isj(char*),
 	_read6(Biobuf*, Prog*),
-	_read7(Biobuf*, Prog*);
+	_read7(Biobuf*, Prog*),
+	_readj(Biobuf*, Prog*);
 
 typedef struct Obj	Obj;
 typedef struct Symtab	Symtab;
@@ -39,6 +41,7 @@ static Obj	obj[] =
 {			/* functions to identify and parse each type of obj */
 	[ObjAmd64]	"amd64 .6",	_is6, _read6,
 	[ObjArm64]	"arm64 .7",	_is7, _read7,
+	[ObjRiscv64]	"riscv64 .j",	_isj, _readj,
 	[Maxobjtype]	0, 0
 };
 

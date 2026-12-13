@@ -330,6 +330,12 @@ elf64dotout(int fd, Fhdr *fp, ExecHdr *hp)
 		fp->name = "amd64 ELF64 executable";
 		break;
 
+	case ARM64:
+		mach = &marm64;
+		fp->type = FARM64;
+		fp->name = "arm64 ELF64 executable";
+		break;
+
 	case RISCV:
 		mach = &mriscv64;
 		fp->type = FRISCV64;

@@ -57,7 +57,7 @@ strtoll(char *nptr, char **endptr, int base)
 		if(p[1]=='x' || p[1]=='X')
 			p += 2;
 	} else
-	if(base<0 || 36<base)
+	if(base<2 || 36<base)
 		goto Return;
 
 	/*

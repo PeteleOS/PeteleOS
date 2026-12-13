@@ -1,7 +1,7 @@
 #include <u.h>
 #include <libc.h>
 
-#define UVLONG_MAX	(1LL<<63)
+#define UVLONG_MAX	(~(uvlong)0)
 
 uvlong
 strtoull(char *nptr, char **endptr, int base)
@@ -56,7 +56,7 @@ strtoull(char *nptr, char **endptr, int base)
 		if(p[1] == 'x' || p[1] == 'X')
 			p += 2;
 	} else
-	if(base < 0 || 36 < base)
+	if(base < 2 || 36 < base)
 		goto Return;
 
 	/*

@@ -625,9 +625,10 @@ qpassnolim(Queue *q, Block *b)
 	ilock(q);
 
 	if(q->state & Qclosed){
-		freeblist(b);
+		len = BALLOC(b);
 		iunlock(q);
-		return BALLOC(b);
+		freeblist(b);
+		return len;
 	}
 
 	/* add buffer to queue */

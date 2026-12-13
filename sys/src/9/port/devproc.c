@@ -768,7 +768,7 @@ procread(Chan *c, void *va, long n, vlong off)
 			cm = &conf.mem[i];
 			/* klimit-1 because klimit might be zero! */
 			if(cm->kbase <= offset && offset <= cm->klimit-1){
-				if(offset+n >= cm->klimit-1)
+				if(n > cm->klimit - offset)
 					n = cm->klimit - offset;
 				memmove(a, (char*)offset, n);
 				return n;
@@ -1276,9 +1276,13 @@ procctlclosefiles(Proc *p, int all, int fd)
 	lock(f);
 	f->ref++;
 	if(all)
-		for(i = 0; i < f->maxfd; i++)
+		for(i = 0; i <= f->maxfd; i++)
 			procctlcloseone(p, f, i);
-	else
+	else if(fd < 0 || fd >= f->nfd){
+		unlock(f);
+		closefgrp(f);
+		error(Ebadfd);
+	}else
 		procctlcloseone(p, f, fd);
 	unlock(f);
 	closefgrp(f);

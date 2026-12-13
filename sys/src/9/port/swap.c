@@ -223,7 +223,7 @@ pageout(Proc *p, Segment *s)
 		l = s->map[i];
 		if(l == 0)
 			continue;
-		for(pg = l->first; pg < l->last; pg++) {
+		for(pg = l->first; pg <= l->last; pg++) {
 			entry = *pg;
 			if(pagedout(entry))
 				continue;

@@ -29,7 +29,7 @@ buildfmt(void)
 		return;
 	maxw = 0;
 	maxp = 0;
-	for(val = min; val <= max; val += incr){
+	for(val = min; incr > 0 ? val <= max : val >= max; val += incr){
 		sprint(buf, "%g", val);
 		if(strchr(buf, 'e')!=0)
 			return;
@@ -59,6 +59,8 @@ main(int argc, char *argv[]){
 		break;
 	case 'f':
 		format = EARGF(usage());
+		if(format[0] == '\0')
+			usage();
 		if(format[strlen(format)-1] != '\n'){
 			sprint(ffmt, "%s\n", format);
 			format = ffmt;

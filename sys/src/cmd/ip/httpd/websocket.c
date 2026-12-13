@@ -132,7 +132,7 @@ failhdr(HConnect *c, int code, const char *status, const char *message)
 	hprint(o, "<p>Failed to establish websocket connection: %s\n", message);
 	hprint(o, "</body></html>\n");
 	hflush(o);
-	return 0;
+	return -1;
 }
 
 void
@@ -480,12 +480,9 @@ wscheckhdr(HConnect *c)
 	sha1((uchar *)wscatkey, strlen(wscatkey), wshashedkey, nil);
 	enc64(wsencoded, 32, wshashedkey, SHA1dlen);
 
-	okhdr(c, wsencoded, proto);
-	hflush(&c->hout);
-
-	/* We should now have an open Websocket connection. */
-
-	return 1;
+	USED(wsencoded);
+	USED(proto);
+	return failhdr(c, 501, "Not Implemented", "websocket terminal not available.");
 }
 
 int

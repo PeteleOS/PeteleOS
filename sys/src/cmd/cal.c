@@ -189,11 +189,9 @@ pstr(char *str, int n)
 	while(i--)
 		if(*s++ == '\0')
 			s[-1] = ' ';
-	i = n+1;
-	while(i--)
-		if(*--s != ' ')
-			break;
-	s[1] = '\0';
+	while(s > str && s[-1] == ' ')
+		s--;
+	*s = '\0';
 	Bprint(&bout, "%s\n", str);
 }
 

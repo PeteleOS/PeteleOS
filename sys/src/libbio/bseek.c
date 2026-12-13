@@ -34,10 +34,12 @@ Bseek(Biobufhdr *bp, vlong offset, int base)
 			 * and points within the buffer's valid data.
 			 */
 			d = n - Boffset(bp);
-			bp->icount += d;
-			if(d <= bp->bsize && bp->icount <= 0 &&
-			    bp->ebuf - bp->gbuf >= -bp->icount)
-				return n;
+			if(d <= bp->bsize && d >= -bp->bsize){
+				bp->icount += d;
+				if(bp->icount <= 0 &&
+				    bp->ebuf - bp->gbuf >= -bp->icount)
+					return n;
+			}
 		}
 
 		/*

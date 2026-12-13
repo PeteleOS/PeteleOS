@@ -48,7 +48,7 @@ rregsub(Rune *sp,	/* source string */
 				break;
 			}
 		}else if(*sp == '&'){
-			if(mp[0].rsp != 0 && mp!=0 && ms>0)
+			if(mp!=0 && ms>0 && mp[0].rsp != 0)
 				for(ssp = mp[0].rsp;
 				     ssp < mp[0].rep; ssp++)
 					if(dp < ep)

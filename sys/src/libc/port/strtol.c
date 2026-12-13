@@ -1,8 +1,8 @@
 #include <u.h>
 #include <libc.h>
 
-#define LONG_MAX	2147483647L
-#define LONG_MIN	-2147483648L
+#define LONG_MAX	((long)(~0UL >> 1))
+#define LONG_MIN	(-LONG_MAX-1)
 
 long
 strtol(char *nptr, char **endptr, int base)
@@ -57,7 +57,7 @@ strtol(char *nptr, char **endptr, int base)
 		if(p[1]=='x' || p[1]=='X')
 			p += 2;
 	} else
-	if(base<0 || 36<base)
+	if(base<2 || 36<base)
 		goto Return;
 
 	/*

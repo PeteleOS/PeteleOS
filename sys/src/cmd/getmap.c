@@ -36,7 +36,7 @@ getcmap(int id, char *f, unsigned char *buf)
 	}
 
 	if(cmap == -1){
-		if(strcmp(name, "screen")==0 || strcmp(name, "display")==0 || strcmp(name, "vga")==0){
+		if(strcmp(f, "screen")==0 || strcmp(f, "display")==0 || strcmp(f, "vga")==0){
 			snprint(name, sizeof name, "/dev/draw/%d/colormap", id);
 			cmap = open(name, OREAD);
 			if(cmap < 0)

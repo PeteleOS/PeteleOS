@@ -4,4 +4,4 @@ switch($#*){
 case 1
 	user=$1
 }
-disk/mkfs -s /n/emelie /sys/lib/sysconfig/proto/usrproto
+disk/mkfs -d /n/emelie -s /n/emelie /sys/lib/sysconfig/proto/usrproto
