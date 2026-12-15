@@ -31,8 +31,6 @@ LIBS=\
 
 CMDS=cmd
 
-SUBSYS=ape
-
 none:VQ:
 	echo mk all, install, clean, nuke, release, kernels, or libs
 
@@ -49,7 +47,6 @@ installall:V:
 
 release:V:
 	mk nuke
-	rm -f /$objtype/lib/ape/*.a
 	rm -f /$objtype/lib/*.a
 	mk install
 	mk clean

@@ -185,7 +185,6 @@ ns ns
 p p
 netkey passwd
 passwd passwd
-pcc pcc
 tpic pic
 pipefile pipefile
 pr pr

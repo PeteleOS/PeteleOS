@@ -9,7 +9,6 @@ lst=( \
 	./acme/bin/riscv64 \
 	./amd64/bin \
 	./amd64/bin/9aux \
-	./amd64/bin/ape \
 	./amd64/bin/auth \
 	./amd64/bin/aux \
 	./amd64/bin/bitsy \
@@ -26,10 +25,8 @@ lst=( \
 	./amd64/bin/usb \
 	./amd64/bin/venti \
 	./amd64/lib \
-	./amd64/lib/ape \
 	./arm64/bin \
 	./arm64/bin/9aux \
-	./arm64/bin/ape \
 	./arm64/bin/auth \
 	./arm64/bin/aux \
 	./arm64/bin/bitsy \
@@ -46,7 +43,6 @@ lst=( \
 	./arm64/bin/usb \
 	./arm64/bin/venti \
 	./arm64/lib \
-	./arm64/lib/ape \
 	./dist/replica/client \
 	./env \
 	./fd \
@@ -155,7 +151,6 @@ lst=( \
 	./rc/bin/postscript \
 	./riscv64/bin \
 	./riscv64/bin/9aux \
-	./riscv64/bin/ape \
 	./riscv64/bin/auth \
 	./riscv64/bin/aux \
 	./riscv64/bin/bitsy \
@@ -172,7 +167,6 @@ lst=( \
 	./riscv64/bin/usb \
 	./riscv64/bin/venti \
 	./riscv64/lib \
-	./riscv64/lib/ape \
 	./sys/lib/backup/set1 \
 	./sys/lib/dist/bin/amd64 \
 	./sys/lib/dist/pc/empty \

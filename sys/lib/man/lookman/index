@@ -155,7 +155,6 @@
 1mb	/sys/man/1/syscall
 1mb	/sys/man/8/venti
 2.31.178.204.in	/sys/man/8/ndb
-2.out	/sys/man/1/pcc
 2.out	/sys/man/1/prof
 20gb	/sys/man/8/disksim
 20mb	/sys/man/8/disksim
@@ -410,7 +409,6 @@ a.se	/sys/man/1/pic
 a_magic	/sys/man/6/a.out
 aa	/sys/man/1/8c
 aa	/sys/man/1/marshal
-aa	/sys/man/1/pcc
 aa	/sys/man/8/6in4
 aaa.bbb.ccc.ddd	/sys/man/6/smtpd
 aaaa	/sys/man/6/ndb
@@ -566,7 +564,6 @@ accept	/sys/man/1/8c
 accept	/sys/man/1/ed
 accept	/sys/man/1/filter
 accept	/sys/man/1/jpg
-accept	/sys/man/1/pcc
 accept	/sys/man/1/ssh1
 accept	/sys/man/2/9p
 accept	/sys/man/2/atof
@@ -657,7 +654,6 @@ access	/sys/man/1/ls
 access	/sys/man/1/mail
 access	/sys/man/1/mk
 access	/sys/man/1/passwd
-access	/sys/man/1/pcc
 access	/sys/man/1/rio
 access	/sys/man/1/sam
 access	/sys/man/1/secstore
@@ -918,7 +914,6 @@ acid	/sys/man/1/db
 acid	/sys/man/1/ktrace
 acid	/sys/man/1/leak
 acid	/sys/man/1/nm
-acid	/sys/man/1/pcc
 acid	/sys/man/1/ps
 acid	/sys/man/1/ratrace
 acid	/sys/man/2/malloc
@@ -2640,7 +2635,6 @@ anonymous	/sys/man/8/ipserv
 ansi	/sys/man/1/8c
 ansi	/sys/man/1/cpp
 ansi	/sys/man/1/leak
-ansi	/sys/man/1/pcc
 ansi	/sys/man/1/vt
 ansi	/sys/man/2/0intro
 ansi	/sys/man/2/atof
@@ -2710,7 +2704,6 @@ ap	/sys/man/2/qball
 apc	/sys/man/1/0intro
 ape	/sys/man/1/calls
 ape	/sys/man/1/leak
-ape	/sys/man/1/pcc
 ape	/sys/man/2/notify
 ape	/sys/man/3/ip
 aperture	/sys/man/3/vga
@@ -3575,7 +3568,6 @@ assembles	/sys/man/8/scanmail
 assembling	/sys/man/2/control
 assembly	/sys/man/1/8c
 assembly	/sys/man/1/8l
-assembly	/sys/man/1/pcc
 assembly	/sys/man/2/memory
 assembly	/sys/man/2/segattach
 assembly	/sys/man/2/strcat
@@ -6743,7 +6735,6 @@ bugs	/sys/man/1/ms2html
 bugs	/sys/man/1/ns
 bugs	/sys/man/1/page
 bugs	/sys/man/1/passwd
-bugs	/sys/man/1/pcc
 bugs	/sys/man/1/pipefile
 bugs	/sys/man/1/pump
 bugs	/sys/man/1/ratrace
@@ -8392,7 +8383,6 @@ character	/sys/man/8/qer
 character	/sys/man/8/replica
 character	/sys/man/8/scanmail
 character's	/sys/man/1/tweak
-characteristic	/sys/man/1/pcc
 characteristics	/sys/man/2/getfcr
 characteristics	/sys/man/3/flash
 characters	/sys/man/1/0intro
@@ -8608,7 +8598,6 @@ checkindex	/sys/man/8/venti-fmt
 checking	/sys/man/1/8c
 checking	/sys/man/1/acme
 checking	/sys/man/1/ar
-checking	/sys/man/1/pcc
 checking	/sys/man/2/9pfile
 checking	/sys/man/2/fmtinstall
 checking	/sys/man/2/html
@@ -9394,7 +9383,6 @@ cmd	/sys/man/1/p
 cmd	/sys/man/1/page
 cmd	/sys/man/1/passwd
 cmd	/sys/man/1/patch
-cmd	/sys/man/1/pcc
 cmd	/sys/man/1/pic
 cmd	/sys/man/1/pipefile
 cmd	/sys/man/1/plot
@@ -9612,7 +9600,6 @@ code	/sys/man/1/lex
 code	/sys/man/1/ls
 code	/sys/man/1/page
 code	/sys/man/1/patch
-code	/sys/man/1/pcc
 code	/sys/man/1/pic
 code	/sys/man/1/prof
 code	/sys/man/1/src
@@ -9953,7 +9940,6 @@ comments	/sys/man/1/leak
 comments	/sys/man/1/mk
 comments	/sys/man/1/mlmgr
 comments	/sys/man/1/page
-comments	/sys/man/1/pcc
 comments	/sys/man/1/pic
 comments	/sys/man/1/sort
 comments	/sys/man/1/spin
@@ -10190,7 +10176,6 @@ compensate	/sys/man/1/awk
 compensate	/sys/man/4/cwfs
 compilation	/sys/man/1/8l
 compilation	/sys/man/1/mk
-compilation	/sys/man/1/pcc
 compilation	/sys/man/1/spin
 compilation	/sys/man/4/cwfs
 compilation	/sys/man/4/usbd
@@ -10205,7 +10190,6 @@ compile	/sys/man/1/yacc
 compile	/sys/man/4/namespace
 compile	/sys/man/4/u9fs
 compile	/sys/man/8/scanmail
-compiled	/sys/man/1/pcc
 compiled	/sys/man/1/spin
 compiled	/sys/man/1/yacc
 compiled	/sys/man/2/regexp
@@ -10218,7 +10202,6 @@ compiled	/sys/man/8/fs
 compiler	/sys/man/1/8c
 compiler	/sys/man/1/8l
 compiler	/sys/man/1/db
-compiler	/sys/man/1/pcc
 compiler	/sys/man/1/yacc
 compiler	/sys/man/2/debugger
 compiler	/sys/man/2/quote
@@ -10233,17 +10216,13 @@ compilers	/sys/man/1/8c
 compilers	/sys/man/1/acme
 compilers	/sys/man/1/cpp
 compilers	/sys/man/1/lex
-compilers	/sys/man/1/pcc
 compilers	/sys/man/1/vi
 compilers	/sys/man/6/a.out
-compiles	/sys/man/1/pcc
 compiles	/sys/man/2/regexp
 compiles	/sys/man/8/scanmail
 compiling	/sys/man/1/0intro
 compiling	/sys/man/1/8c
-compiling	/sys/man/1/pcc
 complain	/sys/man/1/mkdir
-complain	/sys/man/1/pcc
 complain	/sys/man/1/test
 complain	/sys/man/1/tweak
 complaints	/sys/man/4/srv
@@ -10568,7 +10547,6 @@ concentrating	/sys/man/6/color
 concentrator	/sys/man/8/ppp
 concentrators	/sys/man/8/plan9.ini
 concentric	/sys/man/7/map
-concept	/sys/man/1/pcc
 concept	/sys/man/4/dossrv
 concepts	/sys/man/1/tar
 concepts	/sys/man/6/venti
@@ -11283,7 +11261,6 @@ conspire	/sys/man/1/rwd
 constant	/sys/man/1/8c
 constant	/sys/man/1/awk
 constant	/sys/man/1/crop
-constant	/sys/man/1/pcc
 constant	/sys/man/1/syscall
 constant	/sys/man/2/atof
 constant	/sys/man/2/ctime
@@ -11469,7 +11446,6 @@ contains	/sys/man/1/mk
 contains	/sys/man/1/ms2html
 contains	/sys/man/1/nedmail
 contains	/sys/man/1/page
-contains	/sys/man/1/pcc
 contains	/sys/man/1/pic
 contains	/sys/man/1/rc
 contains	/sys/man/1/rio
@@ -11987,7 +11963,6 @@ conversion	/sys/man/1/dd
 conversion	/sys/man/1/doc2txt
 conversion	/sys/man/1/htmlroff
 conversion	/sys/man/1/page
-conversion	/sys/man/1/pcc
 conversion	/sys/man/1/tcs
 conversion	/sys/man/1/units
 conversion	/sys/man/2/dial
@@ -12752,7 +12727,6 @@ cpiofs	/sys/man/4/tapefs
 cpp	/sys/man/1/8c
 cpp	/sys/man/1/calls
 cpp	/sys/man/1/cpp
-cpp	/sys/man/1/pcc
 cpsacdfu	/sys/man/8/ppp
 cpu	/sys/man/1/0intro
 cpu	/sys/man/1/acid
@@ -13967,7 +13941,6 @@ db	/sys/man/1/8l
 db	/sys/man/1/acid
 db	/sys/man/1/db
 db	/sys/man/1/nm
-db	/sys/man/1/pcc
 db	/sys/man/1/ps
 db	/sys/man/1/ratrace
 db	/sys/man/1/src
@@ -14291,7 +14264,6 @@ declare	/sys/man/8/ndb
 declared	/sys/man/1/8c
 declared	/sys/man/1/acid
 declared	/sys/man/1/calls
-declared	/sys/man/1/pcc
 declared	/sys/man/1/spin
 declared	/sys/man/1/yacc
 declared	/sys/man/2/fmtinstall
@@ -14388,7 +14360,6 @@ deepthought's	/sys/man/4/srv
 def	/sys/man/1/8c
 def	/sys/man/1/calls
 def	/sys/man/1/cpp
-def	/sys/man/1/pcc
 default	/sys/man/1/0intro
 default	/sys/man/1/8a
 default	/sys/man/1/8c
@@ -14449,7 +14420,6 @@ default	/sys/man/1/nedmail
 default	/sys/man/1/netstat
 default	/sys/man/1/ns
 default	/sys/man/1/page
-default	/sys/man/1/pcc
 default	/sys/man/1/pic
 default	/sys/man/1/plot
 default	/sys/man/1/plumb
@@ -14700,7 +14670,6 @@ define	/sys/man/1/db
 define	/sys/man/1/eqn
 define	/sys/man/1/grap
 define	/sys/man/1/mk
-define	/sys/man/1/pcc
 define	/sys/man/1/pic
 define	/sys/man/1/replica
 define	/sys/man/1/rio
@@ -14741,7 +14710,6 @@ defined	/sys/man/1/kbmap
 defined	/sys/man/1/mk
 defined	/sys/man/1/ms2html
 defined	/sys/man/1/nm
-defined	/sys/man/1/pcc
 defined	/sys/man/1/src
 defined	/sys/man/1/ssh1
 defined	/sys/man/1/tweak
@@ -14865,7 +14833,6 @@ definition	/sys/man/1/bind
 definition	/sys/man/1/calls
 definition	/sys/man/1/deroff
 definition	/sys/man/1/man
-definition	/sys/man/1/pcc
 definition	/sys/man/1/pic
 definition	/sys/man/1/rc
 definition	/sys/man/1/src
@@ -14886,7 +14853,6 @@ definitions	/sys/man/1/bc
 definitions	/sys/man/1/deroff
 definitions	/sys/man/1/grap
 definitions	/sys/man/1/hoc
-definitions	/sys/man/1/pcc
 definitions	/sys/man/1/rc
 definitions	/sys/man/1/troff
 definitions	/sys/man/2/0intro
@@ -15212,7 +15178,6 @@ dependent	/sys/man/1/acid
 dependent	/sys/man/1/cpp
 dependent	/sys/man/1/cpu
 dependent	/sys/man/1/db
-dependent	/sys/man/1/pcc
 dependent	/sys/man/2/0intro
 dependent	/sys/man/2/dirread
 dependent	/sys/man/2/disk
@@ -15388,7 +15353,6 @@ described	/sys/man/1/filter
 described	/sys/man/1/history
 described	/sys/man/1/mk
 described	/sys/man/1/page
-described	/sys/man/1/pcc
 described	/sys/man/1/rc
 described	/sys/man/1/replica
 described	/sys/man/1/resample
@@ -16740,7 +16704,6 @@ dir	/sys/man/1/calls
 dir	/sys/man/1/cp
 dir	/sys/man/1/cpp
 dir	/sys/man/1/nedmail
-dir	/sys/man/1/pcc
 dir	/sys/man/1/proof
 dir	/sys/man/1/rc
 dir	/sys/man/1/replica
@@ -16905,7 +16868,6 @@ directories	/sys/man/1/mail
 directories	/sys/man/1/mkdir
 directories	/sys/man/1/mlmgr
 directories	/sys/man/1/nedmail
-directories	/sys/man/1/pcc
 directories	/sys/man/1/rc
 directories	/sys/man/1/rio
 directories	/sys/man/1/rm
@@ -16994,7 +16956,6 @@ directory	/sys/man/1/mlmgr
 directory	/sys/man/1/nedmail
 directory	/sys/man/1/ns
 directory	/sys/man/1/patch
-directory	/sys/man/1/pcc
 directory	/sys/man/1/plumb
 directory	/sys/man/1/pwd
 directory	/sys/man/1/rc
@@ -17928,7 +17889,6 @@ doesn't	/sys/man/1/lock
 doesn't	/sys/man/1/man
 doesn't	/sys/man/1/ms2html
 doesn't	/sys/man/1/nedmail
-doesn't	/sys/man/1/pcc
 doesn't	/sys/man/1/pipefile
 doesn't	/sys/man/1/rc
 doesn't	/sys/man/1/tar
@@ -18036,7 +17996,6 @@ don't	/sys/man/1/mk
 don't	/sys/man/1/nedmail
 don't	/sys/man/1/nm
 don't	/sys/man/1/patch
-don't	/sys/man/1/pcc
 don't	/sys/man/1/rc
 don't	/sys/man/1/rm
 don't	/sys/man/1/sed
@@ -18378,7 +18337,6 @@ drive	/sys/man/8/update
 driven	/sys/man/1/jpg
 driven	/sys/man/2/keyboard
 driven	/sys/man/2/mouse
-driver	/sys/man/1/pcc
 driver	/sys/man/2/9pcmdbuf
 driver	/sys/man/2/graphics
 driver	/sys/man/2/memdraw
@@ -18849,7 +18807,6 @@ echo	/sys/man/1/bitsyload
 echo	/sys/man/1/9con
 echo	/sys/man/1/echo
 echo	/sys/man/1/expect
-echo	/sys/man/1/pcc
 echo	/sys/man/1/pipefile
 echo	/sys/man/1/prof
 echo	/sys/man/1/rc
@@ -19030,7 +18987,6 @@ eduardo	/sys/man/8/nfsserver
 eduardo:pie	/sys/man/8/nfsserver
 eduardo:yoshimi	/sys/man/8/nfsserver
 ee	/sys/man/6/man
-effective	/sys/man/1/pcc
 effective	/sys/man/1/rc
 effective	/sys/man/1/seq
 effective	/sys/man/2/fcall
@@ -19298,7 +19254,6 @@ en.wikipedia.org	/sys/man/1/jpg
 en.wikipedia.org	/sys/man/8/wol
 en2216	/sys/man/8/plan9.ini
 enable	/sys/man/1/8c
-enable	/sys/man/1/pcc
 enable	/sys/man/1/prof
 enable	/sys/man/1/ssh1
 enable	/sys/man/1/vi
@@ -19618,7 +19573,6 @@ endian	/sys/man/8/fs
 endianness	/sys/man/8/fs
 ending	/sys/man/1/basename
 ending	/sys/man/1/mc
-ending	/sys/man/1/pcc
 ending	/sys/man/1/pic
 ending	/sys/man/1/sort
 ending	/sys/man/2/draw
@@ -20023,7 +19977,6 @@ environment	/sys/man/1/leak
 environment	/sys/man/1/lp
 environment	/sys/man/1/marshal
 environment	/sys/man/1/mk
-environment	/sys/man/1/pcc
 environment	/sys/man/1/prof
 environment	/sys/man/1/rc
 environment	/sys/man/1/rio
@@ -20738,7 +20691,6 @@ etc	/sys/man/1/deroff
 etc	/sys/man/1/eqn
 etc	/sys/man/1/grap
 etc	/sys/man/1/gview
-etc	/sys/man/1/pcc
 etc	/sys/man/1/pic
 etc	/sys/man/1/prof
 etc	/sys/man/1/sam
@@ -21083,7 +21035,6 @@ examining	/sys/man/1/8c
 examining	/sys/man/1/acid
 examining	/sys/man/1/db
 examining	/sys/man/1/ktrace
-examining	/sys/man/1/pcc
 examining	/sys/man/1/vac
 examining	/sys/man/2/control
 example.c	/sys/man/2/thread
@@ -21109,7 +21060,6 @@ except	/sys/man/1/diff
 except	/sys/man/1/ed
 except	/sys/man/1/man
 except	/sys/man/1/mk
-except	/sys/man/1/pcc
 except	/sys/man/1/pic
 except	/sys/man/1/rc
 except	/sys/man/1/replica
@@ -21346,7 +21296,6 @@ executable	/sys/man/1/filter
 executable	/sys/man/1/ls
 executable	/sys/man/1/mail
 executable	/sys/man/1/nm
-executable	/sys/man/1/pcc
 executable	/sys/man/1/rc
 executable	/sys/man/1/sam
 executable	/sys/man/1/size
@@ -21423,7 +21372,6 @@ executed	/sys/man/1/dc
 executed	/sys/man/1/ed
 executed	/sys/man/1/lex
 executed	/sys/man/1/mk
-executed	/sys/man/1/pcc
 executed	/sys/man/1/ratrace
 executed	/sys/man/1/rc
 executed	/sys/man/1/rwd
@@ -21573,7 +21521,6 @@ exist	/sys/man/1/grap
 exist	/sys/man/1/history
 exist	/sys/man/1/marshal
 exist	/sys/man/1/mk
-exist	/sys/man/1/pcc
 exist	/sys/man/1/resample
 exist	/sys/man/1/tar
 exist	/sys/man/1/touch
@@ -22483,7 +22430,6 @@ fails	/sys/man/1/bind
 fails	/sys/man/1/eqn
 fails	/sys/man/1/file
 fails	/sys/man/1/gzip
-fails	/sys/man/1/pcc
 fails	/sys/man/1/ssh2
 fails	/sys/man/2/9p
 fails	/sys/man/2/auth
@@ -23073,7 +23019,6 @@ file	/sys/man/1/ns
 file	/sys/man/1/p
 file	/sys/man/1/page
 file	/sys/man/1/patch
-file	/sys/man/1/pcc
 file	/sys/man/1/pic
 file	/sys/man/1/pipefile
 file	/sys/man/1/plot
@@ -23535,7 +23480,6 @@ files	/sys/man/1/ns
 files	/sys/man/1/p
 files	/sys/man/1/page
 files	/sys/man/1/patch
-files	/sys/man/1/pcc
 files	/sys/man/1/pic
 files	/sys/man/1/pipefile
 files	/sys/man/1/plot
@@ -26622,7 +26566,6 @@ handler	/sys/man/2/exec
 handler	/sys/man/2/fmtinstall
 handler	/sys/man/2/notify
 handler	/sys/man/2/setjmp
-handlers	/sys/man/1/pcc
 handlers	/sys/man/2/notify
 handles	/sys/man/1/8c
 handles	/sys/man/1/spin
@@ -26808,7 +26751,6 @@ header	/sys/man/1/marshal
 header	/sys/man/1/mlmgr
 header	/sys/man/1/nedmail
 header	/sys/man/1/news
-header	/sys/man/1/pcc
 header	/sys/man/1/pr
 header	/sys/man/1/tar
 header	/sys/man/2/0intro
@@ -27495,7 +27437,6 @@ housekeeping	/sys/man/8/aquarela
 hout	/sys/man/2/httpd
 how_to_contribute	/sys/man/1/patch
 howard	/sys/man/1/nedmail
-howard	/sys/man/1/pcc
 howard	/sys/man/6/authsrv
 howmany	/sys/man/8/scuzz
 hp	/sys/man/1/lp
@@ -28004,7 +27945,6 @@ idle	/sys/man/8/stats
 idprint	/sys/man/3/sdahci
 idr	/sys/man/6/authsrv
 ids	/sys/man/1/leak
-ids	/sys/man/1/pcc
 ids	/sys/man/2/auth
 ids	/sys/man/2/fork
 ids	/sys/man/2/getpid
@@ -28021,7 +27961,6 @@ ids	/sys/man/8/pci
 idstring	/sys/man/3/pnp
 ie	/sys/man/6/htmlroff
 ieee	/sys/man/1/gzip
-ieee	/sys/man/1/pcc
 ieee	/sys/man/1/spin
 ieee	/sys/man/2/getfcr
 ieee	/sys/man/2/nan
@@ -28517,7 +28456,6 @@ include	/sys/man/1/grap
 include	/sys/man/1/grep
 include	/sys/man/1/hoc
 include	/sys/man/1/lp
-include	/sys/man/1/pcc
 include	/sys/man/1/ratrace
 include	/sys/man/1/rwd
 include	/sys/man/1/spin
@@ -28725,7 +28663,6 @@ included	/sys/man/1/doc2txt
 included	/sys/man/1/ed
 included	/sys/man/1/grap
 included	/sys/man/1/nedmail
-included	/sys/man/1/pcc
 included	/sys/man/1/spin
 included	/sys/man/1/ssh2
 included	/sys/man/2/httpd
@@ -28935,7 +28872,6 @@ independence	/sys/man/5/0intro
 independent	/sys/man/1/8c
 independent	/sys/man/1/cpp
 independent	/sys/man/1/page
-independent	/sys/man/1/pcc
 independent	/sys/man/1/sam
 independent	/sys/man/1/tarsplit
 independent	/sys/man/1/tcs
@@ -29610,7 +29546,6 @@ insert	/sys/man/1/8l
 insert	/sys/man/1/ascii
 insert	/sys/man/1/cpp
 insert	/sys/man/1/ed
-insert	/sys/man/1/pcc
 insert	/sys/man/1/pipefile
 insert	/sys/man/1/rc
 insert	/sys/man/1/rio
@@ -30205,7 +30140,6 @@ interface	/sys/man/1/jpg
 interface	/sys/man/1/lens
 interface	/sys/man/1/netstat
 interface	/sys/man/1/page
-interface	/sys/man/1/pcc
 interface	/sys/man/1/replica
 interface	/sys/man/1/sam
 interface	/sys/man/1/vi
@@ -31078,7 +31012,6 @@ isn't	/sys/man/8/smtp
 isnan	/sys/man/2/nan
 iso	/sys/man/1/ascii
 iso	/sys/man/1/fmt
-iso	/sys/man/1/pcc
 iso	/sys/man/1/tcs
 iso	/sys/man/3/usb
 iso	/sys/man/4/httpfile
@@ -31996,7 +31929,6 @@ language	/sys/man/1/file
 language	/sys/man/1/grap
 language	/sys/man/1/hoc
 language	/sys/man/1/htmlroff
-language	/sys/man/1/pcc
 language	/sys/man/1/pic
 language	/sys/man/1/proof
 language	/sys/man/1/rc
@@ -32227,7 +32159,6 @@ lease	/sys/man/8/dhcpd
 lease	/sys/man/8/ipconfig
 leases	/sys/man/8/dhcpd
 leave	/sys/man/1/grap
-leave	/sys/man/1/pcc
 leave	/sys/man/1/tweak
 leave	/sys/man/1/vt
 leave	/sys/man/2/allocimage
@@ -32680,7 +32611,6 @@ lib	/sys/man/1/lp
 lib	/sys/man/1/mail
 lib	/sys/man/1/man
 lib	/sys/man/1/news
-lib	/sys/man/1/pcc
 lib	/sys/man/1/plumb
 lib	/sys/man/1/proof
 lib	/sys/man/1/rc
@@ -32785,7 +32715,6 @@ lib9p	/sys/man/2/9pcmdbuf
 lib9p	/sys/man/2/9pfid
 lib9p	/sys/man/2/9pfile
 lib9p	/sys/man/2/intmap
-libap.a	/sys/man/1/pcc
 libauth	/sys/man/2/auth
 libauthsrv	/sys/man/2/authsrv
 libavl	/sys/man/2/avl
@@ -33068,7 +32997,6 @@ libplumb	/sys/man/2/plumb
 libraries	/sys/man/1/8c
 libraries	/sys/man/1/8l
 libraries	/sys/man/1/acid
-libraries	/sys/man/1/pcc
 libraries	/sys/man/2/0intro
 libraries	/sys/man/2/errstr
 libraries	/sys/man/3/ip
@@ -33085,7 +33013,6 @@ library	/sys/man/1/bind
 library	/sys/man/1/games
 library	/sys/man/1/mk
 library	/sys/man/1/page
-library	/sys/man/1/pcc
 library	/sys/man/1/yesterday
 library	/sys/man/2/0intro
 library	/sys/man/2/9p
@@ -33234,7 +33161,6 @@ limitation	/sys/man/1/rio
 limitations	/sys/man/2/lock
 limitations	/sys/man/8/9boot
 limitations	/sys/man/8/mouse
-limited	/sys/man/1/pcc
 limited	/sys/man/1/pump
 limited	/sys/man/1/ratrace
 limited	/sys/man/1/tail
@@ -33408,7 +33334,6 @@ lingering	/sys/man/2/9pfid
 lingers	/sys/man/1/0intro
 link	/sys/man/1/abaco
 link	/sys/man/1/ktrace
-link	/sys/man/1/pcc
 link	/sys/man/2/9p
 link	/sys/man/2/9pfile
 link	/sys/man/2/debugger
@@ -33438,13 +33363,11 @@ linked	/sys/man/4/usbd
 linked	/sys/man/6/htmlroff
 linker	/sys/man/1/prof
 linking	/sys/man/1/doc2txt
-linking	/sys/man/1/pcc
 linklocal	/sys/man/8/6in4
 linklocal	/sys/man/8/ipconfig
 linklocal.c	/sys/man/8/ipconfig
 linkmtu	/sys/man/2/ip
 linkmtu	/sys/man/3/ip
-links	/sys/man/1/pcc
 links	/sys/man/1/tar
 links	/sys/man/2/usbfs
 links	/sys/man/3/loopback
@@ -33822,7 +33745,6 @@ loaded	/sys/man/1/acme
 loaded	/sys/man/1/bind
 loaded	/sys/man/1/db
 loaded	/sys/man/1/games
-loaded	/sys/man/1/pcc
 loaded	/sys/man/1/prof
 loaded	/sys/man/1/vnc
 loaded	/sys/man/1/yacc
@@ -33847,7 +33769,6 @@ loaded	/sys/man/8/vga
 loader	/sys/man/1/8c
 loader	/sys/man/1/8l
 loader	/sys/man/1/bitsyload
-loader	/sys/man/1/pcc
 loader	/sys/man/1/prof
 loader	/sys/man/2/0intro
 loader	/sys/man/2/object
@@ -33857,7 +33778,6 @@ loader	/sys/man/8/update
 loaders	/sys/man/1/8c
 loaders	/sys/man/1/8l
 loaders	/sys/man/1/ar
-loaders	/sys/man/1/pcc
 loaders	/sys/man/6/ar
 loaders	/sys/man/8/9boot
 loadfile	/sys/man/1/acme
@@ -33868,7 +33788,6 @@ loadfossil	/sys/man/8/mkusbboot
 loadimage	/sys/man/2/allocimage
 loadimage	/sys/man/6/image
 loading	/sys/man/1/8l
-loading	/sys/man/1/pcc
 loading	/sys/man/1/troff
 loading	/sys/man/2/cachechars
 loading	/sys/man/4/acme
@@ -33884,7 +33803,6 @@ loadmemimage	/sys/man/2/memlayer
 loads	/sys/man/1/0intro
 loads	/sys/man/1/acme
 loads	/sys/man/1/colors
-loads	/sys/man/1/pcc
 loads	/sys/man/1/secstore
 loads	/sys/man/2/cachechars
 loads	/sys/man/2/mach
@@ -33897,7 +33815,6 @@ loads	/sys/man/8/prep
 local6	/sys/man/8/6in4
 localaddr	/sys/man/2/debugger
 localclosed	/sys/man/3/tls
-locale	/sys/man/1/pcc
 locally	/sys/man/1/0intro
 locally	/sys/man/1/patch
 locally	/sys/man/1/replica
@@ -34605,7 +34522,6 @@ machine	/sys/man/1/lp
 machine	/sys/man/1/mail
 machine	/sys/man/1/mk
 machine	/sys/man/1/passwd
-machine	/sys/man/1/pcc
 machine	/sys/man/1/replica
 machine	/sys/man/1/rwd
 machine	/sys/man/1/sam
@@ -35183,7 +35099,6 @@ manipulating	/sys/man/2/ndb
 manipulating	/sys/man/2/venti
 manipulating	/sys/man/4/keyfs
 manipulating	/sys/man/6/venti
-manipulation	/sys/man/1/pcc
 manipulation	/sys/man/2/subfont
 manipulations	/sys/man/7/scat
 manner	/sys/man/1/bc
@@ -36385,7 +36300,6 @@ messages	/sys/man/1/mlmgr
 messages	/sys/man/1/nedmail
 messages	/sys/man/1/page
 messages	/sys/man/1/patch
-messages	/sys/man/1/pcc
 messages	/sys/man/1/rio
 messages	/sys/man/1/rwd
 messages	/sys/man/1/yacc
@@ -36677,14 +36591,12 @@ min.y	/sys/man/3/draw
 minarena	/sys/man/2/pool
 minblock	/sys/man/2/pool
 minimal	/sys/man/1/gzip
-minimal	/sys/man/1/pcc
 minimal	/sys/man/2/graphics
 minimal	/sys/man/4/cwfs
 minimal	/sys/man/4/fs
 minimal	/sys/man/7/juke
 minimal	/sys/man/8/fs
 minimal	/sys/man/8/update
-minimally	/sys/man/1/pcc
 minimize	/sys/man/1/tbl
 minimum	/sys/man/2/control
 minimum	/sys/man/2/fprintf
@@ -36875,7 +36787,6 @@ mk	/sys/man/1/bind
 mk	/sys/man/1/bundle
 mk	/sys/man/1/cpp
 mk	/sys/man/1/mk
-mk	/sys/man/1/pcc
 mk	/sys/man/1/yesterday
 mk	/sys/man/4/namespace
 mk	/sys/man/8/cpurc
@@ -38068,7 +37979,6 @@ names	/sys/man/1/nedmail
 names	/sys/man/1/netstat
 names	/sys/man/1/news
 names	/sys/man/1/ns
-names	/sys/man/1/pcc
 names	/sys/man/1/pic
 names	/sys/man/1/plot
 names	/sys/man/1/proof
@@ -39204,7 +39114,6 @@ nm	/sys/man/1/8c
 nm	/sys/man/1/8l
 nm	/sys/man/1/db
 nm	/sys/man/1/nm
-nm	/sys/man/1/pcc
 nm	/sys/man/1/strings
 nm	/sys/man/1/vi
 nm	/sys/man/2/0intro
@@ -40064,7 +39973,6 @@ object	/sys/man/1/bind
 object	/sys/man/1/doc2txt
 object	/sys/man/1/file
 object	/sys/man/1/nm
-object	/sys/man/1/pcc
 object	/sys/man/1/pic
 object	/sys/man/1/spin
 object	/sys/man/2/avl
@@ -40110,7 +40018,6 @@ objtype	/sys/man/1/acme
 objtype	/sys/man/1/cpp
 objtype	/sys/man/1/cpu
 objtype	/sys/man/1/mk
-objtype	/sys/man/1/pcc
 objtype	/sys/man/1/prof
 objtype	/sys/man/2/0intro
 objtype	/sys/man/2/exp
@@ -40483,7 +40390,6 @@ olefs	/sys/man/1/doc2txt
 omap	/sys/man/8/booting
 omap3	/sys/man/8/booting
 omit	/sys/man/1/gzip
-omit	/sys/man/1/pcc
 omit	/sys/man/2/venti-conn
 omit	/sys/man/6/ms
 omit	/sys/man/7/map
@@ -40501,7 +40407,6 @@ omitted	/sys/man/1/ed
 omitted	/sys/man/1/grap
 omitted	/sys/man/1/mk
 omitted	/sys/man/1/nedmail
-omitted	/sys/man/1/pcc
 omitted	/sys/man/1/rc
 omitted	/sys/man/1/sam
 omitted	/sys/man/1/sed
@@ -40781,7 +40686,6 @@ operates	/sys/man/8/replica
 operating	/sys/man/1/0intro
 operating	/sys/man/1/ecp
 operating	/sys/man/1/gzip
-operating	/sys/man/1/pcc
 operating	/sys/man/1/prof
 operating	/sys/man/1/rio
 operating	/sys/man/1/sam
@@ -40955,7 +40859,6 @@ optimization	/sys/man/1/vac
 optimization	/sys/man/1/vi
 optimization	/sys/man/8/scanmail
 optimizations	/sys/man/8/venti
-optimize	/sys/man/1/pcc
 optimize	/sys/man/6/style
 optimize	/sys/man/8/snoopy
 optimized	/sys/man/1/db
@@ -41018,7 +40921,6 @@ option	/sys/man/1/nedmail
 option	/sys/man/1/netstat
 option	/sys/man/1/p
 option	/sys/man/1/page
-option	/sys/man/1/pcc
 option	/sys/man/1/pipefile
 option	/sys/man/1/pr
 option	/sys/man/1/prof
@@ -41265,7 +41167,6 @@ options	/sys/man/1/nedmail
 options	/sys/man/1/netstat
 options	/sys/man/1/news
 options	/sys/man/1/nm
-options	/sys/man/1/pcc
 options	/sys/man/1/plot
 options	/sys/man/1/plumb
 options	/sys/man/1/pr
@@ -41651,7 +41552,6 @@ output	/sys/man/1/nm
 output	/sys/man/1/ns
 output	/sys/man/1/p
 output	/sys/man/1/page
-output	/sys/man/1/pcc
 output	/sys/man/1/pic
 output	/sys/man/1/pr
 output	/sys/man/1/prof
@@ -43090,10 +42990,8 @@ pcap	/sys/man/8/snoopy
 pcboot	/sys/man/8/9boot
 pcboot	/sys/man/8/booting
 pcc	/sys/man/1/8c
-pcc	/sys/man/1/pcc
 pcc	/sys/man/1/spin
 pcc	/sys/man/3/ip
-pcc.c	/sys/man/1/pcc
 pccard0	/sys/man/8/plan9.ini
 pcertlen	/sys/man/2/pushtls
 pcfile	/sys/man/1/acid
@@ -43528,12 +43426,10 @@ pg	/sys/man/6/keyboard
 pge	/sys/man/3/arch
 pgp	/sys/man/4/exportfs
 pgrpid	/sys/man/3/cons
-phase	/sys/man/1/pcc
 phase	/sys/man/2/auth
 phase	/sys/man/4/factotum
 phase	/sys/man/5/remove
 phase	/sys/man/7/scat
-phases	/sys/man/1/pcc
 phi	/sys/man/1/hoc
 phi	/sys/man/2/draw
 phi	/sys/man/2/memdraw
@@ -43900,7 +43796,6 @@ plan	/sys/man/1/mug
 plan	/sys/man/1/page
 plan	/sys/man/1/passwd
 plan	/sys/man/1/patch
-plan	/sys/man/1/pcc
 plan	/sys/man/1/rc
 plan	/sys/man/1/replica
 plan	/sys/man/1/resample
@@ -44684,7 +44579,6 @@ port	/sys/man/8/venti
 port's	/sys/man/4/usb
 portability	/sys/man/6/color
 portability	/sys/man/6/map
-portable	/sys/man/1/pcc
 portable	/sys/man/2/exp
 portable	/sys/man/2/getcallerpc
 portable	/sys/man/2/getfcr
@@ -44801,7 +44695,6 @@ positive	/sys/man/8/gpsfs
 positive	/sys/man/8/venti
 posix	/sys/man/1/join
 posix	/sys/man/1/leak
-posix	/sys/man/1/pcc
 posix	/sys/man/1/sort
 posix	/sys/man/1/tail
 posix	/sys/man/1/tar
@@ -44809,7 +44702,6 @@ posix	/sys/man/1/tarsplit
 posix	/sys/man/1/test
 posix	/sys/man/2/notify
 posix	/sys/man/8/mk9660
-posix_source	/sys/man/1/pcc
 posn	/sys/man/2/cachechars
 posname	/sys/man/1/ar
 possessing	/sys/man/2/sechash
@@ -45002,7 +44894,6 @@ practice	/sys/man/2/0intro
 practice	/sys/man/4/cwfs
 practice	/sys/man/4/fs
 pragma	/sys/man/1/8c
-pragma	/sys/man/1/pcc
 pragma	/sys/man/2/0intro
 pragma	/sys/man/2/fmtinstall
 pragma	/sys/man/2/mp
@@ -45237,10 +45128,8 @@ preparing	/sys/man/1/patch
 prepended	/sys/man/7/juke
 prepends	/sys/man/7/juke
 preprocess	/sys/man/1/soelim
-preprocessed	/sys/man/1/pcc
 preprocessed	/sys/man/6/a.out
 preprocessing	/sys/man/1/8c
-preprocessing	/sys/man/1/pcc
 preprocessing	/sys/man/1/spin
 preprocessing	/sys/man/1/troff
 preprocessor	/sys/man/1/8a
@@ -45249,7 +45138,6 @@ preprocessor	/sys/man/1/bc
 preprocessor	/sys/man/1/cpp
 preprocessor	/sys/man/1/eqn
 preprocessor	/sys/man/1/grap
-preprocessor	/sys/man/1/pcc
 preprocessor	/sys/man/1/pic
 preprocessor	/sys/man/1/spin
 preprocessor	/sys/man/1/tbl
@@ -45551,7 +45439,6 @@ print	/sys/man/1/netstat
 print	/sys/man/1/news
 print	/sys/man/1/nm
 print	/sys/man/1/patch
-print	/sys/man/1/pcc
 print	/sys/man/1/pic
 print	/sys/man/1/pr
 print	/sys/man/1/proof
@@ -46435,7 +46322,6 @@ production	/sys/man/2/venti-client
 production	/sys/man/8/kfscmd
 products	/sys/man/2/quaternion
 prof	/sys/man/1/8l
-prof	/sys/man/1/pcc
 prof	/sys/man/1/prof
 prof	/sys/man/1/time
 prof	/sys/man/2/exec
@@ -46467,7 +46353,6 @@ profiler	/sys/man/2/exec
 profiles	/sys/man/4/webcookies
 profiles	/sys/man/4/webfs
 profiling	/sys/man/1/8l
-profiling	/sys/man/1/pcc
 profiling	/sys/man/1/prof
 profiling	/sys/man/2/exec
 profiling	/sys/man/3/kprof
@@ -46541,7 +46426,6 @@ programs	/sys/man/1/leak
 programs	/sys/man/1/lex
 programs	/sys/man/1/mlmgr
 programs	/sys/man/1/page
-programs	/sys/man/1/pcc
 programs	/sys/man/1/pipefile
 programs	/sys/man/1/prof
 programs	/sys/man/1/replica
@@ -46974,7 +46858,6 @@ prototype	/sys/man/2/proto
 prototype	/sys/man/8/loadfossil
 prototype	/sys/man/8/mkusbboot
 prototype	/sys/man/8/update
-prototypes	/sys/man/1/pcc
 prototypical	/sys/man/5/0intro
 protowarn	/sys/man/2/proto
 prove	/sys/man/4/factotum
@@ -49730,7 +49613,6 @@ related	/sys/man/1/acme
 related	/sys/man/1/bundle
 related	/sys/man/1/doctype
 related	/sys/man/1/mk
-related	/sys/man/1/pcc
 related	/sys/man/2/0intro
 related	/sys/man/2/9pfile
 related	/sys/man/2/bio
@@ -52539,7 +52421,6 @@ routine.name	/sys/man/1/db
 routinely	/sys/man/8/0intro
 routines	/sys/man/1/8c
 routines	/sys/man/1/8l
-routines	/sys/man/1/pcc
 routines	/sys/man/1/yacc
 routines	/sys/man/2/0intro
 routines	/sys/man/2/9pfid
@@ -54434,7 +54315,6 @@ send	/sys/man/1/mail
 send	/sys/man/1/man
 send	/sys/man/1/marshal
 send	/sys/man/1/mlmgr
-send	/sys/man/1/pcc
 send	/sys/man/1/plumb
 send	/sys/man/1/rio
 send	/sys/man/1/sam
@@ -55217,7 +55097,6 @@ settable	/sys/man/1/awk
 settable	/sys/man/4/usb
 setting	/sys/man/1/0intro
 setting	/sys/man/1/acid
-setting	/sys/man/1/pcc
 setting	/sys/man/1/prof
 setting	/sys/man/1/sam
 setting	/sys/man/1/vt
@@ -55687,7 +55566,6 @@ sign	/sys/man/8/fs
 sign	/sys/man/8/plan9.ini
 signal	/sys/man/1/9con
 signal	/sys/man/1/ed
-signal	/sys/man/1/pcc
 signal	/sys/man/1/rc
 signal	/sys/man/2/9p
 signal	/sys/man/3/uart
@@ -56585,7 +56463,6 @@ sorts	/sys/man/2/qsort
 sorts	/sys/man/7/juke
 sorts	/sys/man/8/fs
 sought	/sys/man/1/8c
-sought	/sys/man/1/pcc
 sound	/sys/man/3/audio
 sound	/sys/man/8/plan9.ini
 soundblaster	/sys/man/3/audio
@@ -56686,7 +56563,6 @@ source	/sys/man/1/p
 source	/sys/man/1/page
 source	/sys/man/1/passwd
 source	/sys/man/1/patch
-source	/sys/man/1/pcc
 source	/sys/man/1/pic
 source	/sys/man/1/pipefile
 source	/sys/man/1/plot
@@ -57884,7 +57760,6 @@ src	/sys/man/1/p
 src	/sys/man/1/page
 src	/sys/man/1/passwd
 src	/sys/man/1/patch
-src	/sys/man/1/pcc
 src	/sys/man/1/pic
 src	/sys/man/1/pipefile
 src	/sys/man/1/plot
@@ -58561,7 +58436,6 @@ standard	/sys/man/1/nedmail
 standard	/sys/man/1/p
 standard	/sys/man/1/page
 standard	/sys/man/1/patch
-standard	/sys/man/1/pcc
 standard	/sys/man/1/plot
 standard	/sys/man/1/plumb
 standard	/sys/man/1/pr
@@ -59975,7 +59849,6 @@ structures	/sys/man/1/8c
 structures	/sys/man/1/acid
 structures	/sys/man/1/doc2txt
 structures	/sys/man/1/nedmail
-structures	/sys/man/1/pcc
 structures	/sys/man/1/trace
 structures	/sys/man/2/0intro
 structures	/sys/man/2/9p
@@ -60691,7 +60564,6 @@ supplying	/sys/man/8/mkflashfs
 supplymask	/sys/man/8/ipconfig
 support	/sys/man/1/8c
 support	/sys/man/1/acme
-support	/sys/man/1/pcc
 support	/sys/man/1/spin
 support	/sys/man/1/ssh1
 support	/sys/man/1/vi
@@ -61226,7 +61098,6 @@ sys	/sys/man/1/p
 sys	/sys/man/1/page
 sys	/sys/man/1/passwd
 sys	/sys/man/1/patch
-sys	/sys/man/1/pcc
 sys	/sys/man/1/pic
 sys	/sys/man/1/pipefile
 sys	/sys/man/1/plot
@@ -62392,7 +62263,6 @@ terminal	/sys/man/1/db
 terminal	/sys/man/1/dc
 terminal	/sys/man/1/ed
 terminal	/sys/man/1/passwd
-terminal	/sys/man/1/pcc
 terminal	/sys/man/1/pipefile
 terminal	/sys/man/1/rc
 terminal	/sys/man/1/rio
@@ -63983,7 +63853,6 @@ tremove	/sys/man/8/9pcon
 triangle	/sys/man/7/map
 triangle	/sys/man/7/scat
 triangles	/sys/man/7/map
-trickey	/sys/man/1/pcc
 trickey	/sys/man/6/authsrv
 tried	/sys/man/2/mktemp
 tried	/sys/man/4/usb
@@ -64353,7 +64222,6 @@ type	/sys/man/1/marshal
 type	/sys/man/1/nedmail
 type	/sys/man/1/nm
 type	/sys/man/1/page
-type	/sys/man/1/pcc
 type	/sys/man/1/plumb
 type	/sys/man/1/rc
 type	/sys/man/1/rio
@@ -65210,9 +65078,7 @@ uncovered	/sys/man/2/memlayer
 uncovered	/sys/man/3/draw
 undecoded	/sys/man/4/upasfs
 undef	/sys/man/1/8c
-undef	/sys/man/1/pcc
 undef	/sys/man/1/pic
-undefine	/sys/man/1/pcc
 undefined	/sys/man/1/8l
 undefined	/sys/man/1/db
 undefined	/sys/man/1/nm
@@ -66140,7 +66006,6 @@ user	/sys/man/1/p
 user	/sys/man/1/page
 user	/sys/man/1/passwd
 user	/sys/man/1/patch
-user	/sys/man/1/pcc
 user	/sys/man/1/pipefile
 user	/sys/man/1/plumb
 user	/sys/man/1/prof
@@ -66431,7 +66296,6 @@ using	/sys/man/1/marshal
 using	/sys/man/1/mk
 using	/sys/man/1/mlmgr
 using	/sys/man/1/nedmail
-using	/sys/man/1/pcc
 using	/sys/man/1/pipefile
 using	/sys/man/1/pr
 using	/sys/man/1/prof
@@ -66752,7 +66616,6 @@ uvlong	/sys/man/2/venti-file
 uvtomp	/sys/man/2/mp
 ux	/sys/man/6/ms
 v's	/sys/man/1/sum
-v.out	/sys/man/1/pcc
 v.out	/sys/man/1/size
 v.out	/sys/man/1/yesterday
 v10fs	/sys/man/4/tapefs
@@ -67209,7 +67072,6 @@ var	/sys/man/2/debugger
 var	/sys/man/2/symbol
 var1	/sys/man/3/env
 var2	/sys/man/3/env
-vararg	/sys/man/1/pcc
 varargck	/sys/man/1/8c
 varargck	/sys/man/2/fmtinstall
 varfont	/sys/man/1/acme
@@ -67232,7 +67094,6 @@ variable	/sys/man/1/lp
 variable	/sys/man/1/marshal
 variable	/sys/man/1/mk
 variable	/sys/man/1/nm
-variable	/sys/man/1/pcc
 variable	/sys/man/1/pic
 variable	/sys/man/1/prof
 variable	/sys/man/1/rc
@@ -67625,7 +67486,6 @@ version	/sys/man/1/doc2txt
 version	/sys/man/1/ls
 version	/sys/man/1/mug
 version	/sys/man/1/page
-version	/sys/man/1/pcc
 version	/sys/man/1/spin
 version	/sys/man/1/tcs
 version	/sys/man/1/vnc
@@ -68007,7 +67867,6 @@ vocal	/sys/man/4/telco
 voff	/sys/man/2/html
 voffbias	/sys/man/2/html
 void	/sys/man/1/8c
-void	/sys/man/1/pcc
 void	/sys/man/1/yacc
 void	/sys/man/2/9p
 void	/sys/man/2/9pcmdbuf
@@ -68439,7 +68298,6 @@ warn	/sys/man/4/keyfs
 warning	/sys/man/1/8c
 warning	/sys/man/1/acme
 warning	/sys/man/1/du
-warning	/sys/man/1/pcc
 warning	/sys/man/2/html
 warning	/sys/man/2/proto
 warning	/sys/man/4/cwfs
@@ -68451,7 +68309,6 @@ warning's	/sys/man/4/keyfs
 warning.c	/sys/man/4/keyfs
 warnings	/sys/man/1/htmlroff
 warnings	/sys/man/1/ms2html
-warnings	/sys/man/1/pcc
 warnings	/sys/man/1/spin
 warnings	/sys/man/4/keyfs
 warnings	/sys/man/6/keys.who

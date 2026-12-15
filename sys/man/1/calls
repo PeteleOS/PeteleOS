@@ -67,7 +67,7 @@ as a root of a call graph to be printed.
 .B -p
 Make
 .I cpp
-search the APE
+search the native Plan 9
 .I include
 directories.
 .TP
