@@ -955,7 +955,7 @@ sysrendezvous(Ar0* ar0, va_list list)
  * acquirer must pass the wakeup call along.
  *
  * This is all rather subtle.  The code below has been verified
- * with the spin model /sys/src/9/port/semaphore.p.  The
+ * with a spin model.  The
  * original code anticipated the second race but not the first
  * or third, which were caught only with spin.  The first race
  * is mentioned in /sys/doc/sleep.ps, but I'd forgotten about it.
