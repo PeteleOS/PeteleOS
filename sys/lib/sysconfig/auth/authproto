@@ -117,11 +117,9 @@ rc		d775 sys sys
 			tcp567		775 sys sys
 			tcp79		775 sys sys
 		service.alt.auth d775 sys sys
-			il566		775 sys sys	files/il566
 			tcp567		775 sys sys	files/tcp567
 		service.auth	d775 sys sys
 			il565		775 sys sys
-			il566		775 sys sys	files/il566
 			tcp22		775 sys sys
 			tcp566		775 sys sys	files/tcp566
 			tcp567		775 sys sys	files/tcp567

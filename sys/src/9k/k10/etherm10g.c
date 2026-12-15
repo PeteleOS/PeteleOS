@@ -29,9 +29,6 @@
 #define	pcicapdbg(...)
 #define malign(n)	mallocalign((n), 4*KiB, 0, 0)
 
-#include "etherm10g2k.i"
-#include "etherm10g4k.i"
-
 static int 	debug		= 0;
 static char	Etimeout[]	= "timeout";
 
@@ -574,21 +571,13 @@ rdmacmd(Ctlr *c, int on)
 static int
 loadfw(Ctlr *c, int *align)
 {
-	uint *f, *s, sz;
-	int i;
-
-	if((*align = whichfw(c->pcidev)) == 4*KiB){
-		f = (u32int*)fw4k;
-		sz = sizeof fw4k;
-	}else{
-		f = (u32int*)fw2k;
-		sz = sizeof fw2k;
-	}
-
-	s = (u32int*)(c->ram + Fwoffset);
-	for(i = 0; i < sz / 4; i++)
-		s[i] = f[i];
-	return sz & ~3;
+	/*
+	 * The embedded firmware images (etherm10g2k.i, etherm10g4k.i)
+	 * have been removed; do not copy anything into the card's RAM.
+	 * chkfw() will check for firmware already present in the card.
+	 */
+	*align = whichfw(c->pcidev);
+	return 0;
 }
 
 static int

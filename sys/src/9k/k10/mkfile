@@ -67,7 +67,6 @@ etherigbe.$O:	../port/error.h ../port/ethermii.h ../port/netif.h
 etherigbe.$O:	etherif.h io.h
 etherm10g.$O:	../port/error.h ../port/netif.h
 etherm10g.$O:	etherif.h io.h
-etherm10g.$O:	etherm10g2k.i etherm10g4k.i
 i8259.$O:	io.h
 kbd.$O:		../port/error.h io.h
 pci.$O:		io.h
