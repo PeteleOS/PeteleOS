@@ -9,8 +9,12 @@ LDFLAGS=
 NOTSYS=sml|dup|.+\..+
 BUGGERED=unix|jtagfs
 OUTOFDATE=old
+# pcc-based tools: /sys/include/ape was removed, so they can no longer
+# build from source.  Use the prebuilt binaries that boot/getbin imports
+# from the 9legacy ISO instead (mk skips these directories).
+APEBASED=awk|compress|eqn|troff
 
-NOMK=$NOTSYS|$BUGGERED|$OUTOFDATE
+NOMK=$NOTSYS|$BUGGERED|$OUTOFDATE|$APEBASED
 
 cpuobjtype=`{sed -n 's/^O=//p' /$cputype/mkfile}
 DIRS=`{ls -l | sed '/^d/!d; s/.* //; /^('$NOMK')$/d'}
