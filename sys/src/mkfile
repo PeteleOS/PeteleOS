@@ -4,7 +4,6 @@ LIBS=\
 	lib9p\
 	libString\
 	libauth\
-	libauthsrv\
 	libavl\
 	libbin\
 	libbio\

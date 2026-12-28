@@ -25,10 +25,6 @@ Model License 1.0.0.
 `boot/qemu` runs Plan 9 under QEMU with this tree as the guest's root file
 system. An edit on the host is an edit in the running system. By default it
 serves the tree over a virtio-9p device and boots an ELF kernel with multiboot.
-`-9fat` boots the virtio-9p root from a 9fat menu disk instead. `-u9fs` serves
-the tree with u9fs over 9P-over-TCP and boots `boot/pxeboot.raw` over tftp
-through the PXE loader. That last path is slower, but doesn't depend on the
-multiboot ELF or the virtio-9p driver.
 
 Quit QEMU with `Ctrl-a x`.
 
@@ -48,10 +44,7 @@ expects, matching the original CD image.
 2. Install the binaries
 
 `boot/getbin` downloads the latest 9legacy CD image and copies the amd64
-binaries, libraries and kernels into the tree, plus the BIOS boot loaders
-(`mbr`, `pbs*`, `9load`, `9bootpbs`, `9loadusb`) vendored from the image's
-`386/` directory (32-bit support was removed; these real-mode loaders have
-no amd64 equivalent). It reads the image with
+binaries, libraries and kernels into the tree. It reads the image with
 `9660srv` and `9p` from [plan9port](https://github.com/9fans/plan9port), which
 must be installed.
 
@@ -81,56 +74,6 @@ as the user's own key store.
 
 ```
 ./boot/qemu -vga
-```
-
-#### 1.2.2. Boot from the 9fat disk
-
-`boot/qemu -9fat` boots a small 9fat disk that holds every kernel behind a boot
-menu. Build the disk once inside a guest with `mk9fat`, then pick a kernel at
-the `Selection:` prompt.
-
-```
-mk9fat                      ## in the guest, writes boot/9fat.raw
-./boot/qemu -9fat
-```
-
-### 1.3. u9fs mode
-
-`boot/qemu -u9fs` is the original mode. It builds u9fs from
-[sys/src/cmd/unix/u9fs](https://github.com/0intro/9legacy/tree/main/sys/src/cmd/unix/u9fs),
-boots `boot/pxeboot.raw` over tftp, and serves the tree with u9fs over
-9P-over-TCP. It boots the stock kernel through the PXE loader.
-
-```
-./boot/qemu -u9fs
-```
-
-### 1.4. Rebuild the boot images
-
-`boot/pxeboot.raw`, the PXE loader for `-u9fs`, is committed. `boot/9fat.raw`,
-the menu disk for `-9fat`, is built on demand. `boot/regen` rebuilds both from
-the host. It boots a guest and runs `mkpxeboot` and `mk9fat`
-(`mkbootpbs` is a no-op: the 32-bit `pcboot` sources were removed, so the
-BIOS loaders come prebuilt from `boot/getbin` instead).
-
-```
-./boot/regen
-```
-
-To rebuild `boot/pxeboot.raw` by hand, run `mkpxeboot` in a guest:
-
-```
-mkpxeboot   ## writes boot/pxeboot.raw
-```
-
-Test the new loader with `./boot/qemu -u9fs`.
-
-To rebuild `boot/9fat.raw` by hand, run `mk9fat` in a guest. It lays 9load,
-every installed kernel and a plan9.ini boot menu onto the disk, with the root
-over virtio-9p.
-
-```
-mk9fat
 ```
 
 ## 2. Test

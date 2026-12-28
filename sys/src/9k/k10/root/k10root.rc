@@ -103,7 +103,6 @@ cd /
 #
 sysname=cpu-$ip(1)
 prompt=($sysname'# ' '	') 
-bind /boot/rc/bin/service /bin/service
 if(test -d /mnt/factotum)
 	9aux/listen -q tcp
 if not

@@ -2,6 +2,8 @@
 
 LIB=/$objtype/lib/libauth.a
 OFILES=\
+	_asgetticket.$O\
+	_asrdresp.$O\
 	amount.$O\
 	amount_getkey.$O\
 	attr.$O\
@@ -15,9 +17,21 @@ OFILES=\
 	auth_rpc.$O\
 	auth_userpasswd.$O\
 	auth_wep.$O\
+	convA2M.$O\
+	convM2A.$O\
+	convM2PR.$O\
+	convM2T.$O\
+	convM2TR.$O\
+	convPR2M.$O\
+	convT2M.$O\
+	convTR2M.$O\
 	login.$O\
 	newns.$O\
+	nvcsum.$O\
 	noworld.$O\
+	opasstokey.$O\
+	passtokey.$O\
+	readnvram.$O\
 
 HFILES=\
 	/sys/include/auth.h\

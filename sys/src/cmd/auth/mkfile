@@ -7,23 +7,6 @@
 #	here is the local factotum (the user's own key store) and the
 #	key-conversion tools it works with.
 #
-TARG=\
-	acmed\
-	asn12dsa\
-	asn12rsa\
-	dsa2pub\
-	dsa2ssh\
-	dsagen\
-	pemdecode\
-	pemencode\
-	rsa2csr\
-	rsa2jwk\
-	rsa2pub\
-	rsa2ssh\
-	rsa2x509\
-	rsafill\
-	rsagen\
-
 DIRS=lib\
 	factotum\
 
@@ -41,7 +24,6 @@ UPDATE=\
 	$HFILES\
 	rsa2any.h\
 	${OTHEROFILES:%.$O=%.c}\
-	${TARG:%=%.c}\
 
 </sys/src/cmd/mkmany
 
@@ -96,9 +78,3 @@ nuke:V:
 lib.$O.a:
 	cd lib
 	mk
-
-$O.%: lib.$O.a
-$O.dsa2ssh $O.dsa2x509 $O.dsa2pub $O.dsa2csr: rsa2any.$O
-$O.rsa2ssh $O.rsafill $O.rsa2x509 $O.rsa2pub $O.rsa2csr $O.rsa2jwk: rsa2any.$O
-
-rsa2ssh.$O rsafill.$O rsa2x509.$O rsa2pub.$O rsa2csr.$O rsa2jwk.$O: rsa2any.h

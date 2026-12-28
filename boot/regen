@@ -10,15 +10,15 @@ mac=52:54:00:12:34:56
 
 fatal() { echo "boot/regen: $*" >&2; exit 1; }
 
-for f in amd64/9k10f amd64/9load amd64/mbr amd64/pbslba; do
+for f in amd64/9k10f; do
 	[ -f $f ] || fatal "$f missing, run ./boot/mkdirs and ./boot/getbin first"
 done
 
 if [ -f amd64/9k10f.elf ]; then
 	mode=()
 else
-	echo 'boot/regen: amd64/9k10f.elf not installed, booting -u9fs' >&2
-	mode=(-u9fs)
+	echo 'boot/regen: amd64/9k10f.elf not installed, booting default kernel' >&2
+	mode=()
 fi
 
 cleanup() {
@@ -79,10 +79,7 @@ proc step {cmd mark} {
 }
 atprompt
 waitready
-step {rc /usr/glenda/bin/rc/mkbootpbs} PBS
-step {rc /usr/glenda/bin/rc/mkpxeboot} PXE
-step {rc /usr/glenda/bin/rc/mk9fat} FAT
 bail 0
 EXPECT
 
-echo 'boot/regen: rebuilt boot/pxeboot.raw and boot/9fat.raw'
+echo 'boot/regen: rebuild check done'

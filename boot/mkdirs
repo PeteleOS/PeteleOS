@@ -43,7 +43,6 @@ lst=( \
 	./arm64/bin/usb \
 	./arm64/bin/venti \
 	./arm64/lib \
-	./dist/replica/client \
 	./env \
 	./fd \
 	./lib/audio \
