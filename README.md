@@ -66,9 +66,13 @@ the serial console, with four CPUs and QEMU's slirp networking.
 
 ```
 ./boot/qemu                 ## amd64 terminal (default)
-./boot/qemu -cpu            ## amd64 cpu server
 ./boot/qemu -smp 8          ## eight CPUs
 ```
+
+PeteleOS is a single-user personal system: it boots as a terminal
+only. There is no CPU server or auth server role, and the one user
+is `glenda`. The local factotum still runs (with `-n`, no secstore)
+as the user's own key store.
 
 #### 1.2.1. Graphics
 

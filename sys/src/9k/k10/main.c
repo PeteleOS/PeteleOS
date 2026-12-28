@@ -391,7 +391,6 @@ userinit(void)
 	p->rgrp = newrgrp();
 	p->procmode = 0640;
 
-	kstrdup(&eve, "");
 	kstrdup(&p->text, "*init*");
 	kstrdup(&p->user, eve);
 

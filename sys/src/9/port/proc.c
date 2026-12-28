@@ -1594,21 +1594,6 @@ killbig(char *why)
 }
 
 /*
- *  change ownership to 'new' of all processes owned by 'old'.  Used when
- *  eve changes.
- */
-void
-renameuser(char *old, char *new)
-{
-	Proc *p, *ep;
-
-	ep = procalloc.arena+conf.nproc;
-	for(p = procalloc.arena; p < ep; p++)
-		if(p->user!=nil && strcmp(old, p->user)==0)
-			kstrdup(&p->user, new);
-}
-
-/*
  *  time accounting called by clock() splhi'd
  */
 void

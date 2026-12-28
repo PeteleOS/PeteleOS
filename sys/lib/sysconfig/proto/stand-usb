@@ -7,16 +7,16 @@
 adm	- adm adm
 	+	- adm adm
 
-# upas owns mail
-mail	- upas upas
-	box	- upas upas
+# mail belongs to the single user
+mail	- glenda glenda
+	box	- glenda glenda
 		glenda	- glenda glenda
 			+	- glenda glenda
-	fs	- upas upas
-	lib	- upas upas
-		+	- upas upas
-	queue	- upas upas
-	tmp	- upas upas
+	fs	- glenda glenda
+	lib	- glenda glenda
+		+	- glenda glenda
+	queue	- glenda glenda
+	tmp	- glenda glenda
 
 # glenda owns her home directory
 usr	- sys sys
@@ -161,8 +161,8 @@ arm	- sys sys
 acme	- sys sys
 	+	- sys sys
 cron	- sys sys
-	upas	- upas sys
-		+	- upas sys
+	upas	- glenda sys
+		+	- glenda sys
 # these are in #/
 #fd	- sys sys
 #	+	- sys sys
@@ -207,11 +207,7 @@ rc	- sys sys
 			+	- sys sys
 		service	- sys sys
 			+	- sys sys
-		service.alt.auth	- sys sys
-			+	- sys sys
 		service.alt.standalone	- sys sys
-			+	- sys sys
-		service.auth	- sys sys
 			+	- sys sys
 		service.fs	- sys sys
 			+	- sys sys

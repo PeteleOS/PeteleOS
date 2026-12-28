@@ -70,7 +70,7 @@ disk/prep -bw -a^(9fat nvram fscfg fossil) plan9 >/dev/null
 echo -n 9fat... >[1=2]
 switch ($objtype) {
 case amd64
-	k=/$objtype/9k10cpuf
+	k=/$objtype/9k10f
 case *
 	echo $0: 'can''t cope with architecture' $objtype >[1=2]
 	exit unknown-arch

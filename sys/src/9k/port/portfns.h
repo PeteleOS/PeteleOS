@@ -288,7 +288,6 @@ void		ready(Proc*);
 void		rebootcmd(int, char**);
 void		reboot(void*, void*, long);
 void		relocateseg(Segment*, uintptr);
-void		renameuser(char*, char*);
 void		resched(char*);
 void		resrcwait(char*);
 int		return0(void*);

@@ -341,13 +341,12 @@ devpermcheck(char *fileuid, ulong perm, int omode)
 	ulong t;
 	static int access[] = { 0400, 0200, 0600, 0100 };
 
-	if(strcmp(up->user, fileuid) == 0)
-		perm <<= 0;
-	else
-	if(strcmp(up->user, eve) == 0)
-		perm <<= 3;
-	else
-		perm <<= 6;
+	/*
+	 *  single-user system: the one user always gets the
+	 *  owner permission bits, whatever the file's uid says.
+	 */
+	USED(fileuid);
+	perm <<= 0;
 
 	t = access[omode&3];
 	if((t&perm) != t)

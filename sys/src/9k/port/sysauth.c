@@ -7,16 +7,18 @@
 
 #include	<authsrv.h>
 
-char	*eve;
+/*
+ *  PeteleOS is a single-user system: the one user is glenda.
+ *  eve is a constant, iseve() is always true, and the user
+ *  cannot be changed at run time (see userwrite/hostownerwrite).
+ */
+char	*eve = "glenda";
 char	hostdomain[DOMLEN];
 
-/*
- *  return true if current user is eve
- */
 int
 iseve(void)
 {
-	return strcmp(eve, up->user) == 0;
+	return 1;
 }
 
 void
@@ -126,17 +128,15 @@ sysfauth(Ar0* ar0, va_list list)
 /*
  *  called by devcons() for user device
  *
- *  anyone can become none
+ *  single-user system: the user cannot be changed, not even to none
  */
 long
 userwrite(char* a, long n)
 {
-	if(n != 4 || strncmp(a, "none", 4) != 0)
-		error(Eperm);
-	kstrdup(&up->user, "none");
-	up->basepri = PriNormal;
-
-	return n;
+	USED(a);
+	USED(n);
+	error(Eperm);
+	return 0;
 }
 
 /*
@@ -156,8 +156,8 @@ hostownerwrite(char* a, long n)
 	memmove(buf, a, n);
 	buf[n] = 0;
 
-	renameuser(eve, buf);
-	kstrdup(&eve, buf);
+	if(strcmp(buf, eve) != 0)
+		error(Eperm);
 	kstrdup(&up->user, buf);
 	up->basepri = PriNormal;
 

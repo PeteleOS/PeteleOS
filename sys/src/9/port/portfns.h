@@ -305,7 +305,6 @@ void*		realloc(void *v, uintptr size);
 void		rebootcmd(int, char**);
 void		reboot(void*, void*, ulong);
 void		relocateseg(Segment*, ulong);
-void		renameuser(char*, char*);
 void		resched(char*);
 void		resrcwait(char*);
 int		return0(void*);

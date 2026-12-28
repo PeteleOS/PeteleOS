@@ -2,31 +2,20 @@
 #
 #		programs
 #
+#	PeteleOS is a single-user personal system: the auth/CPU server
+#	daemons (authsrv, secstore, keyfs, ...) are gone.  What remains
+#	here is the local factotum (the user's own key store) and the
+#	key-conversion tools it works with.
+#
 TARG=\
 	acmed\
-	as\
 	asn12dsa\
 	asn12rsa\
-	authsrv\
-	changeuser\
-	convkeys2\
-	convkeys\
-	cron\
-	debug\
 	dsa2pub\
 	dsa2ssh\
 	dsagen\
-	guard.srv\
-	keyfs\
-	login\
-	netkey\
-	newns\
-	none\
-	passwd\
 	pemdecode\
 	pemencode\
-	printnetkey\
-	readnvram\
 	rsa2csr\
 	rsa2jwk\
 	rsa2pub\
@@ -34,26 +23,15 @@ TARG=\
 	rsa2x509\
 	rsafill\
 	rsagen\
-	uniq\
-	wrkey\
 
-DIRS=lib\
-	factotum\
-	secstore\
+DIRS=factotum\
 
 OTHEROFILES=\
-	challenge.$O\
-	convbio.$O\
-	respond.$O\
 	rsa2any.$O\
-	secureidcheck.$O\
-	userpasswd.$O\
 
-HFILES=/sys/include/auth.h /sys/include/authsrv.h authcmdlib.h
+HFILES=/sys/include/auth.h /sys/include/authsrv.h
 
-LIB=lib.$O.a
 BIN=/$objtype/bin/auth
-CLIB=`{ls lib/*.c}
 
 UPDATE=\
 	mkfile\
@@ -73,11 +51,7 @@ $DIRS:V:
 		mk all
 	}
 
-lib.$O.a:
-	cd lib
-	mk
-
-install:V:	installdirs $BIN/status $BIN/enable $BIN/disable
+install:V:	installdirs
 
 installdirs:V:
 	for (i in $DIRS) @{
@@ -116,25 +90,7 @@ nuke:V:
 	mk nukedirs
 	rm -f *.[$OS] *.[$OS].a [$OS].* y.debug y.output $TARG *.acid
 
-$O.%: lib.$O.a
 $O.dsa2ssh $O.dsafill $O.dsa2x509 $O.dsa2pub $O.dsa2csr: rsa2any.$O
 $O.rsa2ssh $O.rsafill $O.rsa2x509 $O.rsa2pub $O.rsa2csr $O.rsa2jwk: rsa2any.$O
-$O.authsrv $O.guard.srv: secureidcheck.$O
 
 rsa2ssh.$O rsafill.$O rsa2x509.$O rsa2pub.$O rsa2csr.$O rsa2jwk.$O: rsa2any.h
-
-$BIN/netkey:V:	$O.netkey
-	cp $O.netkey /$objtype/bin/netkey
-
-$BIN/passwd:V:	$O.passwd
-	cp $O.passwd /$objtype/bin/passwd
-
-$BIN/status:V:
-	cp status $target
-
-$BIN/enable:V:
-	cp enable $target
-
-$BIN/disable:V:
-	cp disable $target
-

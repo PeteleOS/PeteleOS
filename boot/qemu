@@ -11,7 +11,6 @@ vgasize=1920x1080x32
 
 u9fs=false
 arch=amd64
-kind=term
 boot=multiboot
 vga=false
 
@@ -19,19 +18,18 @@ while [ $# -gt 0 ]; do
 	case "$1" in
 	-u9fs)		u9fs=true ;;
 	-amd64)		arch=amd64 ;;
-	-cpu)		kind=cpu ;;
 	-smp)		smp=$2; shift; case $smp in ''|*[!0-9]*) echo 'boot/qemu: -smp needs a number' >&2; exit 1 ;; esac ;;
 	-9fat)		boot=9fat ;;
 	-vga)		vga=true ;;
 	*)
-		echo 'usage: boot/qemu [-amd64] [-cpu | -vga] [-smp n] [-9fat] [-u9fs]' >&2
+		echo 'usage: boot/qemu [-amd64] [-vga] [-smp n] [-9fat] [-u9fs]' >&2
 		exit 1
 	esac
 	shift
 done
 
-if [ $vga = true ] && { [ $kind = cpu ] || [ $boot = 9fat ] || [ $u9fs = true ]; }; then
-	echo 'boot/qemu: -vga is for the default terminal kernel (no -cpu/-9fat/-u9fs)' >&2
+if [ $vga = true ] && { [ $boot = 9fat ] || [ $u9fs = true ]; }; then
+	echo 'boot/qemu: -vga is for the default terminal kernel (no -9fat/-u9fs)' >&2
 	exit 1
 fi
 
@@ -72,7 +70,7 @@ fi
 case $arch in
 amd64)	base=9k10 ;;
 esac
-if [ $kind = cpu ]; then base=${base}cpuf; else base=${base}f; fi
+base=${base}f
 elf=$arch/$base.elf
 if [ ! -f $elf ]; then
 	echo "boot/qemu: $elf missing" >&2
@@ -81,7 +79,7 @@ if [ ! -f $elf ]; then
 	echo '# or boot the menu disk instead: boot/qemu -9fat' >&2
 	exit 1
 fi
-append="nobootprompt=virtio9p sysname=9legacy-$arch user=glenda factotumopts=-n"
+append="nobootprompt=virtio9p sysname=9legacy-$arch factotumopts=-n"
 if [ $vga = true ]; then
 	append="$append monitor=vesa vgasize=$vgasize mouseport=ps2intellimouse"
 else

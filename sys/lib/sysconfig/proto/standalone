@@ -1,8 +1,6 @@
 adm
 	keys
-	keys.who
 	netkeys
-	netkeys.who
 	warn.keys
 	warn.netkeys
 	whois

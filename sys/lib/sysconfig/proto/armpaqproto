@@ -228,7 +228,6 @@ rc
 		rcmain
 	bin
 		bundle
-		cpurc 775 sys sys /sys/src/9/bitsy/paqfiles/cpurc
 		kill
 		lc
 		reboot

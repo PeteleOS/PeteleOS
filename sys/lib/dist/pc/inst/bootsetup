@@ -50,7 +50,6 @@ case go
 			echo 'mouseport='^$mouseport
 			echo 'monitor='^$monitor
 			echo 'vgasize='^$vgasize
-			echo 'user=glenda'
 		} >/tmp/plan9.ini
 	}
 	if(! test -f /tmp/plan9ini.bak)

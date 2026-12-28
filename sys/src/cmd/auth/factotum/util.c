@@ -673,21 +673,8 @@ outin(char *prompt, char *def, int len)
 void
 promptforhostowner(void)
 {
-	char owner[64], *p;
-
-	/* hack for bitsy; can't prompt during boot */
-	if(p = getenv("user")){
-		writehostowner(p);
-		free(p);
-		return;
-	}
-	free(p);
-
-	strcpy(owner, "none");
-	do{
-		outin("user", owner, sizeof(owner));
-	} while(*owner == 0);
-	writehostowner(owner);
+	/* PeteleOS is single-user: never prompt for a user name. */
+	writehostowner("glenda");
 }
 
 char*

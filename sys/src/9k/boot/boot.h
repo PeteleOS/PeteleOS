@@ -36,7 +36,6 @@ extern int	cache(int);
 extern char*	checkkey(Method*, char*, char*);
 extern int	chmod(char *file, int mode);
 extern void	fatal(char*);
-extern void	getpasswd(char*, int);
 extern void	key(int, Method*);
 extern int	mountusbparts(void);
 extern int	outin(char*, char*, int);
@@ -54,7 +53,6 @@ extern void	usbinit(int post);
 extern void	warning(char*);
 extern int	writefile(char*, char*, int);
 extern void	boot(int, char **);
-extern void	doauthenticate(int, Method*);
 extern int	old9p(int);
 extern int	parsefields(char*, char**, int, char*);
 

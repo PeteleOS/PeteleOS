@@ -30,10 +30,8 @@ authentication(int cpuflag)
 		av[ac++] = s;
 //	av[ac++] = "-d";		/* debug traces */
 //	av[ac++] = "-D";		/* 9p messages */
-	if(cpuflag)
-		av[ac++] = "-S";
-	else
-		av[ac++] = "-u";
+	USED(cpuflag);	/* terminal only: no CPU server role */
+	av[ac++] = "-u";
 	av[ac++] = "-sfactotum";
 	if(authaddr != nil){
 		av[ac++] = "-a";
@@ -59,9 +57,8 @@ glenda(void)
 	int fd;
 	char *s;
 
-	s = getenv("user");
-	if(s == nil)
-		s = "glenda";
+	/* single-user system: the user is always glenda */
+	s = "glenda";
 
 	fd = open("#c/hostowner", OWRITE);
 	if(fd >= 0){
