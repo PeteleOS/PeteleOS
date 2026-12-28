@@ -10,6 +10,7 @@ OFILES=\
 	auth_attr.$O\
 	auth_challenge.$O\
 	auth_chuid.$O\
+	authdial.$O\
 	auth_getkey.$O\
 	auth_getuserpasswd.$O\
 	auth_proxy.$O\
