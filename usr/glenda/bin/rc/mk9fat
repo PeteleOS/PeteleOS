@@ -39,6 +39,7 @@ cp /amd64/9load /tmp/9load
 	echo nobootprompt'='virtio9p
 	echo '*'nobiosload'='1
 	echo factotumopts'='-n
+	echo user'='glenda
 	echo console'='0 b115200
 } >/tmp/plan9.ini
 disk/format -b /amd64/pbslba -d -r 2 9fat /tmp/9load $files /tmp/plan9.ini

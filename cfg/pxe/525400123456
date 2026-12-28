@@ -25,6 +25,7 @@ sysname=gnot
 *nobiosload=1
 partition=new
 factotumopts=-n
+user=glenda
 console=0 b115200
 mouseport=ps2intellimouse
 monitor=vesa

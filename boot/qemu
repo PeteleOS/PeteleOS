@@ -79,7 +79,7 @@ if [ ! -f $elf ]; then
 	echo '# or boot the menu disk instead: boot/qemu -9fat' >&2
 	exit 1
 fi
-append="nobootprompt=virtio9p sysname=9legacy-$arch factotumopts=-n"
+append="nobootprompt=virtio9p sysname=9legacy-$arch user=glenda factotumopts=-n"
 if [ $vga = true ]; then
 	append="$append monitor=vesa vgasize=$vgasize mouseport=ps2intellimouse"
 else
