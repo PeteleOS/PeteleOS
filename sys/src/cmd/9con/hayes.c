@@ -217,7 +217,7 @@ setspeed(int ctl, int baud)
 
 	if(ctl < 0)
 		return;
-	sprint(buf, "b%d", baud);
+	snprint(buf, sizeof(buf), "b%d", baud);
 	write(ctl, buf, strlen(buf));
 	write(ctl, "m1", 2);
 }

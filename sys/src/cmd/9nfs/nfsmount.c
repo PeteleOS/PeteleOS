@@ -104,7 +104,7 @@ srvinit(int fd, char *file, char *addr)
 	s->fd = -1;
 	if(fd >= 0){
 		s->fd = fd;
-		sprint(fdservice, "/fd/%d", s->fd);
+		snprint(fdservice, sizeof(fdservice), "/fd/%d", s->fd);
 		s->service = strstore(fdservice);
 		chat("fd = %d\n", s->fd);
 	}else if(file){

@@ -236,7 +236,7 @@ dump(Vga*, Ctlr* ctlr)
 		lastx = -2;
 		for(xp = g->x; *xp >= 0; xp++){
 			if(*xp != lastx+1){
-				sprint(item, "%s %2.2ux:", g->name, *xp);
+				snprint(item, sizeof(item), "%s %2.2ux:", g->name, *xp);
 				printitem(name, item);
 			}
 			lastx = *xp;

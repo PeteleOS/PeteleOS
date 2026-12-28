@@ -27,7 +27,7 @@ Bconv(Fmt *fp)
 		if(str[0])
 			strcat(str, " ");
 		if(var[i].sym == S) {
-			sprint(ss, "$%lld", var[i].offset);
+			snprint(ss, sizeof(ss), "$%lld", var[i].offset);
 			s = ss;
 		} else
 			s = var[i].sym->name;

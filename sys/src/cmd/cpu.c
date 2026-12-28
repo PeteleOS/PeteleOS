@@ -814,7 +814,7 @@ loghex(uchar *p, int n)
 	if (n > sizeof buf / 2 - 1)
 		n = sizeof buf / 2 - 1;
 	for(i = 0; i < n; i++)
-		sprint(buf+2*i, "%2.2ux", p[i]);
+		snprint(buf+2*i, sizeof(buf)-(2*i), "%2.2ux", p[i]);
 	syslog(0, "cpu", buf);
 }
 

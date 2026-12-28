@@ -130,7 +130,7 @@ main(int argc, char **argv)
 		open("/dev/null", OWRITE);
 		if(pipe(pipefd) < 0)
 			panic(1, "pipe");
-		sprint(srvfile, "/srv/%s", srvname);
+		snprint(srvfile, sizeof(srvfile), "/srv/%s", srvname);
 		srvfd = create(srvfile, OWRITE|ORCLOSE, 0600);
 		if(srvfd < 0)
 			panic(1, srvfile);
@@ -571,7 +571,7 @@ panic(int rflag, char *fmt, ...)
 	va_list arg;
 	char buf[SIZE]; int n;
 
-	n = sprint(buf, "%s %d: ", argv0, getpid());
+	n = snprint(buf, sizeof(buf), "%s %d: ", argv0, getpid());
 	va_start(arg, fmt);
 	vseprint(buf+n, buf+SIZE, fmt, arg);
 	va_end(arg);

@@ -17,7 +17,7 @@ recursesubnet(Ndb *db, uchar *addr, uchar *mask, char *attr, char *name, char *n
 	int found;
 
 	maskip(addr, mask, net);
-	sprint(ip, "%I", net);
+	snprint(ip, sizeof(ip), "%I", net);
 	t = ndbsearch(db, &s, "ip", ip);
 	if(t == 0)
 		return;
@@ -57,7 +57,7 @@ static int
 getipaddr(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 {
 	Ndbtuple *t, *nt;
-	char buf[Ndbvlen];
+	char *buf;
 	uchar subnet[IPaddrlen];
 	Ndbs s;
 	char *attr;
@@ -68,7 +68,7 @@ getipaddr(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 		return 1;
 	}
 
-	t = ndbgetval(db, &s, attr, name, "ip", buf);
+	buf = ndbgetvalue(db, &s, attr, name, "ip", &t);
 	if(t){
 		/* first look for match on same subnet */
 		for(nt = t; nt; nt = nt->entry){
@@ -76,13 +76,17 @@ getipaddr(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 				continue;
 			parseip(to, nt->val);
 			maskip(to, iip->ipmask, subnet);
-			if(memcmp(subnet, iip->ipnet, sizeof(subnet)) == 0)
+			if(memcmp(subnet, iip->ipnet, sizeof(subnet)) == 0){
+				free(buf);
+				ndbfree(t);
 				return 1;
+			}
 		}
 
 		/* otherwise, just take what we have */
 		ndbfree(t);
 		parseip(to, buf);
+		free(buf);
 		return 1;
 	}
 	return 0;

@@ -114,7 +114,7 @@ linear(Vga* vga)
 		 */
 		vgactlr("addr", buf);
 		if(atoi(buf)==0 && (buf[0]!='p' || buf[1]!=' ' || atoi(buf+2)==0)){
-			sprint(buf, "0x%lux 0x%lux", vga->apz ? vga->apz : vga->vmz, vga->vma);
+			snprint(buf, sizeof(buf), "0x%lux 0x%lux", vga->apz ? vga->apz : vga->vmz, vga->vma);
 			vgactlw("linear", buf);
 			vgactlr("addr", buf);
 		}
@@ -416,7 +416,7 @@ main(int argc, char** argv)
 			if(vga->vesa)
 				vgactlw("type", vtype);
 
-			sprint(buf, "%ludx%ludx%d %s",
+			snprint(buf, sizeof(buf), "%ludx%ludx%d %s",
 				vga->virtx, vga->virty,
 				vga->mode->z, vga->mode->chan);
 			if(rflag){
@@ -462,7 +462,7 @@ main(int argc, char** argv)
 			}
 
 			if(vga->virtx != vga->mode->x || vga->virty != vga->mode->y){
-				sprint(buf, "%dx%d", vga->mode->x, vga->mode->y);
+				snprint(buf, sizeof(buf), "%dx%d", vga->mode->x, vga->mode->y);
 				vgactlw("actualsize", buf);
 				if(vga->panning)
 					vgactlw("panning", "on");

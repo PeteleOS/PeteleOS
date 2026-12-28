@@ -729,7 +729,7 @@ Ufmt(Fmt *fp)
 	int f, i, d;
 
 	n = va_arg(fp->args, Node*);
-	sprint(str, "%g", n->val);
+	snprint(str, sizeof(str), "%g", n->val);
 
 	f = 0;
 	for(i=1; i<Ndim; i++) {

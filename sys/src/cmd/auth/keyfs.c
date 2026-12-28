@@ -462,9 +462,9 @@ Read(Fid *f)
 			return 0;
 		}
 		if(f->user->status == Sok && f->user->expire && f->user->expire < time(0))
-			sprint(thdr.data, "expired\n");
+			snprint(thdr.data, sizeof(thdr.data), "expired\n");
 		else
-			sprint(thdr.data, "%s\n", status[f->user->status]);
+			snprint(thdr.data, sizeof(thdr.data), "%s\n", status[f->user->status]);
 		thdr.count = strlen(thdr.data);
 		return 0;
 	case Qexpire:

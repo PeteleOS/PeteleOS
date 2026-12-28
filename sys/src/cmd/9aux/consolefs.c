@@ -365,7 +365,7 @@ fsmount(char *mntpt)
 		if(srv < 0)
 			fatal("post: %r");
 
-		n = sprint(buf, "%d", pfd[1]);
+		n = snprint(buf, sizeof(buf), "%d", pfd[1]);
 		if(write(srv, buf, n) < 0)
 			fatal("write srv: %r");
 
@@ -558,7 +558,7 @@ bcastmembers(Fs *fs, Console *c, char *msg, Fid *f)
 	Fid *fl;
 	char buf[512];
 
-	sprint(buf, "[%s%s", msg, f->user);
+	snprint(buf, sizeof(buf), "[%s%s", msg, f->user);
 	for(fl = c->flist; fl != nil && strlen(buf) + 64 < sizeof(buf); fl = fl->cnext){
 		if(f == fl)
 			continue;
@@ -973,7 +973,7 @@ fsopen(Fs *fs, Request *r, Fid *f)
 		f->wp = f->buf;
 		f->c = c;
 		lock(c);
-		sprint(f->mbuf, "[%s] ", f->user);
+		snprint(f->mbuf, sizeof(f->mbuf), "[%s] ", f->user);
 		f->bufn = strlen(f->mbuf);
 		f->used = 0;
 		f->cnext = c->flist;
@@ -1127,7 +1127,7 @@ fswrite(Fs *fs, Request *r, Fid *f)
 			f->bufn += r->f.count;
 			if(eol){
 				bcastmsg(fs, f->c, f->mbuf, f->bufn);
-				sprint(f->mbuf, "[%s] ", f->user);
+				snprint(f->mbuf, sizeof(f->mbuf), "[%s] ", f->user);
 				f->bufn = strlen(f->mbuf);
 				f->used = 0;
 			}

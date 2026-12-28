@@ -489,17 +489,17 @@ fsysSnapTime(Fsys* fsys, int argc, char* argv[])
 	}
 	snapGetTimes(fsys->fs->snap, &arch, &snap, &life);
 	if(arch != ~(u32int)0)
-		sprint(buf, "-a %02d%02d", arch/60, arch%60);
+		snprint(buf, sizeof(buf), "-a %02d%02d", arch/60, arch%60);
 	else
-		sprint(buf, "-a none");
+		snprint(buf, sizeof(buf), "-a none");
 	if(snap != ~(u32int)0)
-		sprint(buf+strlen(buf), " -s %d", snap);
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " -s %d", snap);
 	else
-		sprint(buf+strlen(buf), " -s none");
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " -s none");
 	if(life != ~(u32int)0)
-		sprint(buf+strlen(buf), " -t %ud", life);
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " -t %ud", life);
 	else
-		sprint(buf+strlen(buf), " -t none");
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " -t none");
 	consPrint("\tsnaptime %s\n", buf);
 	return 1;
 }

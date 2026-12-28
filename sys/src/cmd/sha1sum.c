@@ -34,7 +34,7 @@ digestfmt(Fmt *fmt)
 
 	p = va_arg(fmt->args, uchar*);
 	for(i = 0; i < shadlen; i++)
-		sprint(buf + 2*i, "%.2ux", p[i]);
+		snprint(buf + 2*i, sizeof(buf)-(2*i), "%.2ux", p[i]);
 	return fmtstrcpy(fmt, buf);
 }
 

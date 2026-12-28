@@ -221,10 +221,10 @@ post(char *srv, int fd)
 	fprint(2, "post...\n");
 	f = create(srv, OWRITE, 0666);
 	if(f < 0){
-		sprint(buf, "create(%s)", srv);
+		snprint(buf, sizeof(buf), "create(%s)", srv);
 		error(buf);
 	}
-	sprint(buf, "%d", fd);
+	snprint(buf, sizeof(buf), "%d", fd);
 	if(write(f, buf, strlen(buf)) != strlen(buf))
 		error("write");
 }

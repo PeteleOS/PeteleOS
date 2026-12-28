@@ -372,7 +372,7 @@ tempfile(int n)
 		}
 	}
 
-	sprint(file, "%s/sort.%.4d.%.4d", dir, pid%10000, n);
+	snprint(file, sizeof(file), "%s/sort.%.4d.%.4d", dir, pid%10000, n);
 	return file;
 }
 

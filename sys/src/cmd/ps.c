@@ -74,7 +74,7 @@ ps(char *s)
 	int argc, basepri, fd, i, n, pri;
 	char args[256], *argv[16], buf[64], pbuf[8], rbuf[20], rbuf1[20], status[4096];
 
-	sprint(buf, "%s/status", s);
+	snprint(buf, sizeof(buf), "%s/status", s);
 	fd = open(buf, OREAD);
 	if(fd<0)
 		return;
@@ -104,18 +104,18 @@ ps(char *s)
 	if(pflag){
 		basepri = strtoul(argv[10], 0, 0);
 		pri = strtoul(argv[11], 0, 0);
-		sprint(pbuf, " %2d %2d", basepri, pri);
+		snprint(pbuf, sizeof(pbuf), " %2d %2d", basepri, pri);
 	} else
 		pbuf[0] = 0;
 
 	if(rflag){
 		if(rtime >= 86400)
-			sprint(rbuf, " %lud:%02lud:%02lud:%02lud", rtime/86400, (rtime/3600)%24, (rtime/60)%60, rtime%60);
+			snprint(rbuf, sizeof(rbuf), " %lud:%02lud:%02lud:%02lud", rtime/86400, (rtime/3600)%24, (rtime/60)%60, rtime%60);
 		else if(rtime >= 3600)
-			sprint(rbuf, " %lud:%02lud:%02lud", rtime/3600, (rtime/60)%60, rtime%60);
+			snprint(rbuf, sizeof(rbuf), " %lud:%02lud:%02lud", rtime/3600, (rtime/60)%60, rtime%60);
 		else
-			sprint(rbuf, " %lud:%02lud", rtime/60, rtime%60);
-		sprint(rbuf1, "%12s", rbuf);
+			snprint(rbuf, sizeof(rbuf), " %lud:%02lud", rtime/60, rtime%60);
+		snprint(rbuf1, sizeof(rbuf1), "%12s", rbuf);
 	}else
 		rbuf1[0] = 0;
 
@@ -135,7 +135,7 @@ ps(char *s)
 		return;
 	}
 
-	sprint(buf, "%s/args", s);
+	snprint(buf, sizeof(buf), "%s/args", s);
 	fd = open(buf, OREAD);
 	if(fd < 0)
 		goto Badargs;

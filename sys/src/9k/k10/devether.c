@@ -426,20 +426,20 @@ etherprobe(int cardno, int ctlrno)
 	if(ether->irq >= 0)
 		ether->vector = intrenable(ether->irq, ether->interrupt, ether, ether->tbdf, name);
 
-	i = sprint(buf, "#l%d: %s: ", ctlrno, cards[cardno].type);
+	i = snprint(buf, sizeof(buf), "#l%d: %s: ", ctlrno, cards[cardno].type);
 	if(ether->mbps >= 1000)
-		i += sprint(buf+i, "%dGbps", ether->mbps/1000);
+		i += snprint(buf+i, sizeof(buf)-(i), "%dGbps", ether->mbps/1000);
 	else
-		i += sprint(buf+i, "%dMbps", ether->mbps);
-	i += sprint(buf+i, " port %#p irq %d", ether->port, ether->irq);
+		i += snprint(buf+i, sizeof(buf)-(i), "%dMbps", ether->mbps);
+	i += snprint(buf+i, sizeof(buf)-(i), " port %#p irq %d", ether->port, ether->irq);
 	if(ether->mem)
-		i += sprint(buf+i, " addr %#p", ether->mem);
+		i += snprint(buf+i, sizeof(buf)-(i), " addr %#p", ether->mem);
 	if(ether->size)
-		i += sprint(buf+i, " size %ld", ether->size);
-	i += sprint(buf+i, ": %2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
+		i += snprint(buf+i, sizeof(buf)-(i), " size %ld", ether->size);
+	i += snprint(buf+i, sizeof(buf)-(i), ": %2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
 		ether->ea[0], ether->ea[1], ether->ea[2],
 		ether->ea[3], ether->ea[4], ether->ea[5]);
-	sprint(buf+i, "\n");
+	snprint(buf+i, sizeof(buf)-(i), "\n");
 	print(buf);
 
 	if(ether->mbps >= 1000){

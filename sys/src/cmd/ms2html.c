@@ -790,7 +790,7 @@ getnext(void)
 		for(e = entity; e->name; e++)
 			if(e->value == r)
 				return e->name;
-		sprint(buf, "&#%d;", r);
+		snprint(buf, sizeof(buf), "&#%d;", r);
 		return buf;
 	}
 

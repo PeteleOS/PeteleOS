@@ -68,9 +68,9 @@ printbuf(uchar *p, int n)
 	i = 0;
 	for(e = p + n; p < e; p++){
 		if(isprint(*p))
-			i += sprint(buf+i, "%c ", *p);
+			i += snprint(buf+i, sizeof(buf)-(i), "%c ", *p);
 		else
-			i += sprint(buf+i, "%2.2ux ", *p);
+			i += snprint(buf+i, sizeof(buf)-(i), "%2.2ux ", *p);
 	}
 	fprint(2, "%s\n", buf);
 }

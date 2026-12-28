@@ -323,7 +323,7 @@ flagfmt(Fmt *fmt)
 	ulong f;
 
 	f = va_arg(fmt->args, ulong);
-	sprint(buf, "%c%c%c%c%c%c%c",
+	snprint(buf, sizeof(buf), "%c%c%c%c%c%c%c",
 		(f & CF) ? 'C' : 'c',
 		(f & SF) ? 'S' : 's',
 		(f & ZF) ? 'Z' : 'z',

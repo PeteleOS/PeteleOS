@@ -70,7 +70,7 @@ post(char *name, char *envname, int srvfd)
 	fd = create(name, OWRITE, 0600);
 	if(fd < 0)
 		return;
-	sprint(buf, "%d",srvfd);
+	snprint(buf, sizeof(buf), "%d",srvfd);
 	if(write(fd, buf, strlen(buf)) != strlen(buf))
 		sysfatal("srv write: %r");
 	close(fd);
@@ -230,7 +230,7 @@ main(int argc, char **argv)
 		fd = filter(fd, filterp, argv[0]);
 
 	if(srvpost){
-		sprint(srvfile, "/srv/%s", srvpost);
+		snprint(srvfile, sizeof(srvfile), "/srv/%s", srvpost);
 		remove(srvfile);
 		post(srvfile, srvpost, fd);
 	}

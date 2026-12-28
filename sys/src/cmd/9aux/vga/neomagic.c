@@ -310,7 +310,7 @@ dump(Vga* vga, Ctlr* ctlr)
 	generic.dump(vga, ctlr);
 
 	for(i = 0; crts[i] >= 0; i++){
-		sprint(buf, "Crt%2.2uX", crts[i]);
+		snprint(buf, sizeof(buf), "Crt%2.2uX", crts[i]);
 		printitem(ctlr->name, buf);
 		printreg(vga->crt[crts[i]]);
 	}

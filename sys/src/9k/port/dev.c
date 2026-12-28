@@ -132,7 +132,7 @@ devattach(int dc, char *spec)
 	if(spec == nil)
 		spec = "";
 	buf = smalloc(4+strlen(spec)+1);
-	sprint(buf, "#%C%s", dc, spec);
+	snprint(buf, 4+strlen(spec)+1, "#%C%s", dc, spec);
 	c->path = newpath(buf);
 	free(buf);
 	return c;

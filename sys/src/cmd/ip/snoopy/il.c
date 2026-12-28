@@ -105,7 +105,7 @@ pkttype(int t)
 	static char b[10];
 	
 	if(t > 6){
-		sprint(b, "%d", t);
+		snprint(b, sizeof(b), "%d", t);
 		return b;
 	}
 	return pktnames[t];

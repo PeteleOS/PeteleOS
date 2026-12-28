@@ -419,7 +419,7 @@ update1(Graph *g, long v, long vmax, long mark)
 	g->data[0] = v;
 	if(v>vmax){
 		g->overflow = 1;
-		sprint(buf, "%ld", v);
+		snprint(buf, sizeof(buf), "%ld", v);
 		drawmsg(g, buf);
 	} else if(*g->msg)
 		drawmsg(g, g->msg);

@@ -178,7 +178,7 @@ post(char *srvname, int pfd)
 	fd = create(name, OWRITE, 0666);
 	if(fd < 0)
 		sysfatal("create of %s failed: %r", srvname);
-	sprint(name, "%d", pfd);
+	snprint(name, sizeof(name), "%d", pfd);
 	if(write(fd, name, strlen(name)) < 0)
 		sysfatal("writing %s: %r", srvname);
 }

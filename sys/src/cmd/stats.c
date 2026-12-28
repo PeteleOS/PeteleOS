@@ -425,7 +425,7 @@ update1(Graph *g, uvlong v, uvlong vmax)
 	if(overflow && g->overtmp!=nil){
 		g->overflow = 1;
 		draw(g->overtmp, g->overtmp->r, screen, nil, g->overtmp->r.min);
-		sprint(buf, "%llud", v);
+		snprint(buf, sizeof(buf), "%llud", v);
 		string(screen, g->overtmp->r.min, display->black, ZP, mediumfont, buf);
 	}
 }
@@ -1099,11 +1099,11 @@ labelstrs(Graph *g, char strs[Nlab][Lablen], int *np)
 	g->newvalue(g->mach, &v, &vmax, 1);
 	if(logscale){
 		for(j=1; j<=2; j++)
-			sprint(strs[j-1], "%g", scale*pow(10., j)*(double)vmax/100.);
+			snprint(strs[j-1], sizeof(strs[j-1]), "%g", scale*pow(10., j)*(double)vmax/100.);
 		*np = 2;
 	}else{
 		for(j=1; j<=3; j++)
-			sprint(strs[j-1], "%g", scale*(double)j*(double)vmax/4.0);
+			snprint(strs[j-1], sizeof(strs[j-1]), "%g", scale*(double)j*(double)vmax/4.0);
 		*np = 3;
 	}
 }

@@ -1077,7 +1077,7 @@ logon(int ctl)
 	}
 
 	/* send user id as password */
-	sprint(msg, "%s@closedmind.org", getuser());
+	snprint(msg, sizeof(msg), "%s@closedmind.org", getuser());
 	ftpcmd(ctl, "PASS %s", msg);
 	if(ftprcode(ctl, msg, sizeof(msg)) != Success){
 		werrstr("PASS: %s", msg);
@@ -1131,7 +1131,7 @@ passive(int ctl, URL *u)
 	snprint(ipaddr, sizeof(ipaddr), "%s.%s.%s.%s",
 		f[0], f[1], f[2], f[3]);
 	port = ((atoi(f[4])&0xff)<<8) + (atoi(f[5])&0xff);
-	sprint(aport, "%d", port);
+	snprint(aport, sizeof(aport), "%d", port);
 
 	/* open data connection */
 	fd = dial(netmkaddr(ipaddr, tcpdir, aport), 0, 0, 0);

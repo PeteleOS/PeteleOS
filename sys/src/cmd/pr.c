@@ -609,7 +609,8 @@ mustopen(char *s, Fils *f)
 	if(f->f_f != 0) {
 		if((f->f_nextc = Bgetrune(f->f_f)) >= 0 || Multi == 'm')
 			return f->f_f;
-		sprint(s = (char*)getspace(strlen(f->f_name) + 1 + EMPTY),
+		snprint(s = (char*)getspace(strlen(f->f_name) + 1 + EMPTY),
+			strlen(f->f_name) + 1 + EMPTY,
 			"%s -- empty file\n", f->f_name);
 		Bterm(f->f_f);
 	}

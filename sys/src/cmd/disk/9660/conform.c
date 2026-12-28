@@ -73,7 +73,7 @@ conform(char *s, int isdir)
 			return t->good;
 	}
 
-	sprint(buf, "%c%.6d", isdir ? 'D' : 'F', c ? c->nt : 0);
+	snprint(buf, sizeof(buf), "%c%.6d", isdir ? 'D' : 'F', c ? c->nt : 0);
 	g = atom(buf);
 	addtx(s, g);
 	return g;

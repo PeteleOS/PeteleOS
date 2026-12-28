@@ -30,7 +30,7 @@ buildfmt(void)
 	maxw = 0;
 	maxp = 0;
 	for(val = min; incr > 0 ? val <= max : val >= max; val += incr){
-		sprint(buf, "%g", val);
+		snprint(buf, sizeof(buf), "%g", val);
 		if(strchr(buf, 'e')!=0)
 			return;
 		dp = strchr(buf,'.');
@@ -43,7 +43,7 @@ buildfmt(void)
 	}
 	if(maxp > 0)
 		maxw += maxp+1;
-	sprint(fmt,"%%%d.%df\n", maxw, maxp);
+	snprint(fmt, sizeof(fmt),"%%%d.%df\n", maxw, maxp);
 	format = fmt;
 }
 
@@ -62,7 +62,7 @@ main(int argc, char *argv[]){
 		if(format[0] == '\0')
 			usage();
 		if(format[strlen(format)-1] != '\n'){
-			sprint(ffmt, "%s\n", format);
+			snprint(ffmt, sizeof(ffmt), "%s\n", format);
 			format = ffmt;
 		}
 		break;
@@ -85,7 +85,7 @@ main(int argc, char *argv[]){
 		buildfmt();
 	if(incr > 0){
 		for(val = min; val <= max; val += incr){
-			n = sprint(buf, format, val);
+			n = snprint(buf, sizeof(buf), format, val);
 			if(constant)
 				for(j=0; buf[j]==' '; j++)
 					buf[j] ='0';
@@ -93,7 +93,7 @@ main(int argc, char *argv[]){
 		}
 	}else{
 		for(val = min; val >= max; val += incr){
-			n = sprint(buf, format, val);
+			n = snprint(buf, sizeof(buf), format, val);
 			if(constant)
 				for(j=0; buf[j]==' '; j++)
 					buf[j] ='0';

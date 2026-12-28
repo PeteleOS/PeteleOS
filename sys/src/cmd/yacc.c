@@ -1437,7 +1437,7 @@ setup(int argc, char *argv[])
 			if((t=gettok()) == IDENTIFIER) {
 
 				/* action within rule... */
-				sprint(actnm, "$$%d", nprod);
+				snprint(actnm, sizeof(actnm), "$$%d", nprod);
 
 				/* make it a nonterminal */
 				j = chfind(1, actnm);

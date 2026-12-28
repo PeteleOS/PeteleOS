@@ -338,11 +338,11 @@ stext(Thing *t, char *l0, char *l1)
 	char buf[256];
 
 	l1[0] = 0;
-	sprint(buf, "depth:%d r:%d %d  %d %d ", 
+	snprint(buf, sizeof(buf), "depth:%d r:%d %d  %d %d ",
 		t->b->depth, t->b->r.min.x, t->b->r.min.y,
 		t->b->r.max.x, t->b->r.max.y);
 	if(t->parent)
-		sprint(buf+strlen(buf), "mag: %d ", t->mag);
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), "mag: %d ", t->mag);
 	sprint(l0, "%s file: %s", buf, t->name);
 	if(t->c >= 0){
 		fc = &t->parent->s->info[t->c];

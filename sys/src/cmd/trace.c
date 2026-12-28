@@ -748,13 +748,13 @@ timeconv(Fmt *f)
 		sign = "";
 	if (t > S(1)){
 		t += OneRound;
-		sprint(buf, "%s%d.%.3ds", sign, (int)(t / S(1)), (int)(t % S(1))/1000000);
+		snprint(buf, sizeof(buf), "%s%d.%.3ds", sign, (int)(t / S(1)), (int)(t % S(1))/1000000);
 	}else if (t > MS(1)){
 		t += MilliRound;
-		sprint(buf, "%s%d.%.3dms", sign, (int)(t / MS(1)), (int)(t % MS(1))/1000);
+		snprint(buf, sizeof(buf), "%s%d.%.3dms", sign, (int)(t / MS(1)), (int)(t % MS(1))/1000);
 	}else if (t > US(1))
-		sprint(buf, "%s%d.%.3dµs", sign, (int)(t / US(1)), (int)(t % US(1)));
+		snprint(buf, sizeof(buf), "%s%d.%.3dµs", sign, (int)(t / US(1)), (int)(t % US(1)));
 	else
-		sprint(buf, "%s%dns", sign, (int)t);
+		snprint(buf, sizeof(buf), "%s%dns", sign, (int)t);
 	return fmtstrcpy(f, buf);
 }

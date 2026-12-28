@@ -1550,7 +1550,7 @@ cmdprobe(ScsiReq *rp, int argc, char *argv[])
 			unit = "01234567";
 
 		for(; *unit; unit++){
-			sprint(buf, "/dev/sd%c%c", *ctlr, *unit);
+			snprint(buf, sizeof(buf), "/dev/sd%c%c", *ctlr, *unit);
 			if(SRopenraw(&scsireq, buf) == -1)
 				continue;
 			SRreqsense(&scsireq);

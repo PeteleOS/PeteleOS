@@ -778,7 +778,7 @@ nstr(uchar *p, int n)
 		if(' ' <= *p && *p <= '~')
 			*q++ = *p++;
 		else
-			q += sprint(q, "\\%2.2ux", *p++);
+			q += snprint(q, sizeof(buf)-(q-buf), "\\%2.2ux", *p++);
 	}
 	*q = 0;
 	return buf;
@@ -790,7 +790,7 @@ rdate(uchar *p, int fmt)
 	static char buf[64];
 	int htz, s, n;
 
-	n = sprint(buf, "%2.2d.%2.2d.%2.2d %2.2d:%2.2d:%2.2d",
+	n = snprint(buf, sizeof(buf), "%2.2d.%2.2d.%2.2d %2.2d:%2.2d:%2.2d",
 		p[0], p[1], p[2], p[3], p[4], p[5]);
 	if(fmt == 'z'){
 		htz = p[6];
@@ -799,7 +799,7 @@ rdate(uchar *p, int fmt)
 			s = '-';
 		}else
 			s = '+';
-		sprint(&buf[n], " (%c%.1f)", s, (float)htz/2);
+		snprint(&buf[n], sizeof(buf)-(n), " (%c%.1f)", s, (float)htz/2);
 	}
 	return buf;
 }

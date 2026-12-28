@@ -51,7 +51,7 @@ main(int argc, char **argv)
 		fprint(2, "can't set header mode: %r\n");
 		exits("headers");
 	}
-	sprint(name, "%s/remote", dir);
+	snprint(name, sizeof(name), "%s/remote", dir);
 	fd = open(name, OREAD);
 	if(fd < 0){
 		fprint(2, "can't open %s: %r\n", name);

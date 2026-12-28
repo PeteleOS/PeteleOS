@@ -270,7 +270,7 @@ dump(Vga*, Ctlr* ctlr)
 		for(i = 0; i < maxf; i++){
 			if((r = x[0x20+i]) == 0)
 				continue;
-			sprint(buf, "direct F%X", i);
+			snprint(buf, sizeof(buf), "direct F%X", i);
 			printitem(ctlr->name, buf);
 			df = (r>>6) & 0x03;
 			vcodc = r & 0x3F;

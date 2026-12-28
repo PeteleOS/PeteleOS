@@ -39,7 +39,7 @@ format(uchar *buf, int n, int t)
 		r = (i + t) % Perline;
 		if(r == 0 && i + t > 0)
 			fprint(2, "%s\n", line);
-		sprint(line + r*Perch, "%.2x ", buf[i]);
+		snprint(line + r*Perch, sizeof(line)-(r*Perch), "%.2x ", buf[i]);
 	}
 }
 

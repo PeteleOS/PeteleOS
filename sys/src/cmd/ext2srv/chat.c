@@ -44,7 +44,7 @@ panic(char *fmt, ...)
 	va_list arg;
 	int n;
 
-	n = sprint(buf, "%s %d: panic ", argv0, getpid());
+	n = snprint(buf, sizeof(buf), "%s %d: panic ", argv0, getpid());
 	va_start(arg, fmt);
 	vseprint(buf+n, buf+sizeof(buf)-n, fmt, arg);
 	va_end(arg);

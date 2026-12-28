@@ -892,7 +892,7 @@ procread(Chan *c, void *va, long n, vlong off)
 		if(sps == 0)
 			sps = statename[p->state];
 		memset(statbuf, ' ', sizeof statbuf);
-		sprint(statbuf, "%-*.*s%-*.*s%-12.11s",
+		snprint(statbuf, sizeof(statbuf), "%-*.*s%-*.*s%-12.11s",
 			KNAMELEN, KNAMELEN-1, p->text,
 			KNAMELEN, KNAMELEN-1, p->user,
 			sps);

@@ -204,7 +204,7 @@ main(int argc, char *argv[])
 			fd = create(buf, OWRITE|ORCLOSE, 0666);
 			if(fd < 0)
 				error("create failed");
-			sprint(buf, "%d", p[1]);
+			snprint(buf, sizeof(buf), "%d", p[1]);
 			if(write(fd, buf, strlen(buf)) < 0)
 				error("writing service file");
 		}

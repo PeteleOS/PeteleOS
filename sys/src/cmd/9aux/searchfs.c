@@ -207,7 +207,7 @@ main(int argc, char **argv)
 				fatal("create of %s failed", srv);
 			}
 		}
-		sprint(buf, "%d", p[1]);
+		snprint(buf, sizeof(buf), "%d", p[1]);
 		if(write(fd, buf, strlen(buf)) < 0){
 			close(p[1]);
 			fatal("writing %s", srv);

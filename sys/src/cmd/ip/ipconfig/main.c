@@ -737,7 +737,7 @@ addroute(char *mpoint, char *addr, char *mask, char *gaddr)
 	char buf[256];
 	int cfd;
 
-	sprint(buf, "%s/iproute", mpoint);
+	snprint(buf, sizeof(buf), "%s/iproute", mpoint);
 	cfd = open(buf, ORDWR);
 	if(cfd < 0)
 		return;
@@ -842,7 +842,7 @@ ip4cfg(void)
 	if(!validip(conf.laddr))
 		return -1;
 
-	n = sprint(buf, "add");
+	n = snprint(buf, sizeof(buf), "add");
 	n += snprint(buf+n, sizeof buf-n, " %I", conf.laddr);
 
 	if(!validip(conf.mask))
@@ -894,7 +894,7 @@ ipunconfig(void)
 	if(!validip(conf.laddr))
 		return;
 	DEBUG("couldn't renew IP lease, releasing %I", conf.laddr);
-	n = sprint(buf, "remove");
+	n = snprint(buf, sizeof(buf), "remove");
 	n += snprint(buf+n, sizeof buf-n, " %I", conf.laddr);
 
 	if(!validip(conf.mask))
@@ -1391,9 +1391,9 @@ openlisten(void)
 
 	if (validip(conf.laddr) &&
 	    (conf.state == Srenewing || conf.state == Srebinding))
-		sprint(data, "%s/udp!%I!68", conf.mpoint, conf.laddr);
+		snprint(data, sizeof(data), "%s/udp!%I!68", conf.mpoint, conf.laddr);
 	else
-		sprint(data, "%s/udp!*!68", conf.mpoint);
+		snprint(data, sizeof(data), "%s/udp!*!68", conf.mpoint);
 	for (n = 0; (cfd = announce(data, devdir)) < 0; n++) {
 		if(!noconfig)
 			sysfatal("can't announce for dhcp: %r");
@@ -1408,7 +1408,7 @@ openlisten(void)
 	if(fprint(cfd, "headers") < 0)
 		sysfatal("can't set header mode: %r");
 
-	sprint(data, "%s/data", devdir);
+	snprint(data, sizeof(data), "%s/data", devdir);
 	fd = open(data, ORDWR);
 	if(fd < 0)
 		sysfatal("open %s: %r", data);
@@ -1935,7 +1935,7 @@ ndbconfig(void)
 	if (strcmp(conf.type, "ether") != 0 && strcmp(conf.type, "gbe") != 0 ||
 	    myetheraddr(conf.hwa, conf.dev) != 0)
 		sysfatal("can't read hardware address");
-	sprint(etheraddr, "%E", conf.hwa);
+	snprint(etheraddr, sizeof(etheraddr), "%E", conf.hwa);
 	nattr = 0;
 	attrs[nattr++] = "ip";
 	attrs[nattr++] = "ipmask";

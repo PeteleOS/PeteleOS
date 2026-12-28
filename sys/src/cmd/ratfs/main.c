@@ -171,7 +171,7 @@ post(int fd, char *mountpoint)
 	if(f < 0)
 		fatal("can't create %s", SRVFILE);
 
-	sprint(buf, "%d", fd);
+	snprint(buf, sizeof(buf), "%d", fd);
 	if(write(f, buf, strlen(buf)) != strlen(buf))
 		fatal("can't write %s", SRVFILE);
 

@@ -834,7 +834,7 @@ sbinit(Ctlr *ctl)
 	sbwindow(Enumbase);
 	r = cfgreadl(Fn1, Enumbase);
 	chipid = r & 0xFFFF;
-	sprint(buf, chipid > 43000 ? "%d" : "%#x", chipid);
+	snprint(buf, sizeof(buf), chipid > 43000 ? "%d" : "%#x", chipid);
 	print("ether4330: chip %s rev %ld type %ld\n", buf, (r>>16)&0xF, (r>>28)&0xF);
 	switch(chipid){
 		case 0x4330:

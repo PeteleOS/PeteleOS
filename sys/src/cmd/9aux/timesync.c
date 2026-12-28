@@ -821,7 +821,7 @@ setpriority(void)
 	int fd;
 	char buf[32];
 
-	sprint(buf, "/proc/%d/ctl", getpid());
+	snprint(buf, sizeof(buf), "/proc/%d/ctl", getpid());
 	fd = open(buf, ORDWR);
 	if(fd < 0){
 		fprint(2, "can't set priority\n");
@@ -1113,14 +1113,14 @@ openlisten(char *net)
 	int fd, cfd;
 	char data[128], devdir[40];
 
-	sprint(data, "%s/udp!*!ntp", net);
+	snprint(data, sizeof(data), "%s/udp!*!ntp", net);
 	cfd = announce(data, devdir);
 	if(cfd < 0)
 		sysfatal("can't announce");
 	if(fprint(cfd, "headers") < 0)
 		sysfatal("can't set header mode");
 
-	sprint(data, "%s/data", devdir);
+	snprint(data, sizeof(data), "%s/data", devdir);
 	fd = open(data, ORDWR);
 	if(fd < 0)
 		sysfatal("open %s: %r", data);

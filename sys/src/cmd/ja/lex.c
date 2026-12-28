@@ -131,7 +131,7 @@ assemble(char *file)
 		setinclude(p);
 	} else {
 		if(systemtype(Plan9)) {
-			sprint(incfile,"/%s/include", thestring);
+			snprint(incfile, sizeof(incfile),"/%s/include", thestring);
 			setinclude(strdup(incfile));
 		}
 	}

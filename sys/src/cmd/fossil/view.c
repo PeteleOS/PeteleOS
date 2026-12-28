@@ -72,7 +72,7 @@ bsStr(int state)
 	if(state == BsBad)
 		return "Bad";
 
-	sprint(s, "%x", state);
+	snprint(s, sizeof(s), "%x", state);
 	if(!(state&BsAlloc))
 		strcat(s, ",Free");	/* should not happen */
 	if(state&BsVenti)

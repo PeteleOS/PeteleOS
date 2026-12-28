@@ -163,18 +163,18 @@ snarf(Vga* vga, Ctlr* ctlr)
 	extra = vm->r[Rbpp] - vm->r[Rdepth];
 	if(vm->r[Rrmask] > vm->r[Rgmask] && vm->r[Rgmask] > vm->r[Rbmask]){
 		if(extra)
-			sprint(vm->chan, "x%d", extra);
+			snprint(vm->chan, sizeof(vm->chan), "x%d", extra);
 		else
 			vm->chan[0] = '\0';
-		sprint(vm->chan+strlen(vm->chan), "r%dg%db%d", bits(vm->r[Rrmask]),
+		snprint(vm->chan+strlen(vm->chan), sizeof(vm->chan)-(strlen(vm->chan)), "r%dg%db%d", bits(vm->r[Rrmask]),
 			bits(vm->r[Rgmask]), bits(vm->r[Rbmask]));
 	}else if(vm->r[Rbmask] > vm->r[Rgmask] && vm->r[Rgmask] > vm->r[Rrmask]){
-		sprint(vm->chan, "b%dg%dr%d", bits(vm->r[Rbmask]),
+		snprint(vm->chan, sizeof(vm->chan), "b%dg%dr%d", bits(vm->r[Rbmask]),
 			bits(vm->r[Rgmask]), bits(vm->r[Rrmask]));
 		if(extra)
-			sprint(vm->chan+strlen(vm->chan), "x%d", extra);
+			snprint(vm->chan+strlen(vm->chan), sizeof(vm->chan)-(strlen(vm->chan)), "x%d", extra);
 	}else
-		sprint(vm->chan, "unknown");
+		snprint(vm->chan, sizeof(vm->chan), "unknown");
 
 	/* Record the frame buffer start, size */
 	vga->vmb = vm->r[Rfbstart];
@@ -247,7 +247,7 @@ load(Vga* vga, Ctlr *ctlr)
 	x = vmrd(vm, Rbpl)/(vm->depth/8);
 	if(x != vga->mode->x){
 		vga->virtx = x;
-		sprint(buf, "%ludx%ludx%d %s", vga->virtx, vga->virty,
+		snprint(buf, sizeof(buf), "%ludx%ludx%d %s", vga->virtx, vga->virty,
 			vga->mode->z, vga->mode->chan);
 		vgactlw("size", buf);
 	}

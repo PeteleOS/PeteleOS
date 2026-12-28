@@ -117,7 +117,7 @@ putcmap(int id, uchar cmap[256*3])
 	s = malloc(20000);
 	t = s;
 	for(i = 0; i<256; i++)
-		t += sprint(t, "%d %d %d %d\n", i, cmap[3*i+0], cmap[3*i+1], cmap[3*i+2]);
+		t += snprint(t, sizeof(t), "%d %d %d %d\n", i, cmap[3*i+0], cmap[3*i+1], cmap[3*i+2]);
 	if(write(fd, s, t-s) != t-s)
 		sysfatal("writing color map: %r");
 	close(fd);

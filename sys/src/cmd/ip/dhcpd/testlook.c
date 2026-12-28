@@ -41,7 +41,7 @@ static uchar*
 lookupip(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 {
 	Ndbtuple *t, *nt;
-	char buf[Ndbvlen];
+	char *buf;
 	uchar subnet[IPaddrlen];
 	Ndbs s;
 	char *attr;
@@ -52,7 +52,7 @@ lookupip(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 		return to;
 	}
 
-	t = ndbgetval(db, &s, attr, name, "ip", buf);
+	buf = ndbgetvalue(db, &s, attr, name, "ip", &t);
 	if(t){
 		/* first look for match on same subnet */
 		for(nt = t; nt; nt = nt->entry){
@@ -60,13 +60,17 @@ lookupip(Ndb *db, char *name, uchar *to, Ipinfo *iip)
 				continue;
 			parseip(to, nt->val);
 			maskip(to, iip->ipmask, subnet);
-			if(memcmp(subnet, iip->ipnet, sizeof(subnet)) == 0)
+			if(memcmp(subnet, iip->ipnet, sizeof(subnet)) == 0){
+				free(buf);
+				ndbfree(t);
 				return to;
+			}
 		}
 
 		/* otherwise, just take what we have */
 		ndbfree(t);
 		parseip(to, buf);
+		free(buf);
 		return to;
 	}
 	return 0;
@@ -85,7 +89,7 @@ recursesubnet(Ndb *db, uchar *mask, Ipinfo *iip, char *fs, char *gw, char *au)
 
 	memmove(iip->ipmask, mask, 4);
 	maskip(iip->ipaddr, iip->ipmask, iip->ipnet);
-	sprint(ip, "%I", iip->ipnet);
+	snprint(ip, sizeof(ip), "%I", iip->ipnet);
 	t = ndbsearch(db, &s, "ip", ip);
 print("%s->", ip);
 	if(t){
@@ -136,11 +140,11 @@ ipinfo(Ndb *db, char *etherin, char *ipin, char *name, Ipinfo *iip)
 	 */
 	t = 0;
 	if(etherin)
-		t = ndbgetval(db, &s, "ether", etherin, "ip", ip);
+		free(ndbgetvalue(db, &s, "ether", etherin, "ip", &t));
 	if(t == 0 && ipin)
 		t = ndbsearch(db, &s, "ip", ipin);
 	if(t == 0 && name)
-		t = ndbgetval(db, &s, ipattr(name), name, "ip", ip);
+		free(ndbgetvalue(db, &s, ipattr(name), name, "ip", &t));
 	if(t){
 		/*
 		 *  copy in addresses and name

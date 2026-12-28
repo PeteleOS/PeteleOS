@@ -117,7 +117,7 @@ no:
 		m1 = mulcon0(v);
 		if(m1) {
 			strcpy(m->code, m1->code);
-			sprint(strchr(m->code, 0), "%c0", g+'a');
+			snprint(strchr(m->code, 0), sizeof(m->code)-strlen(m->code), "%c0", g+'a');
 			return m;
 		}
 	}

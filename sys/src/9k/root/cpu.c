@@ -185,7 +185,7 @@ main(int argc, char **argv)
 	dup(data, 0);
 	close(data);
 
-	sprint(buf, "%d", msgsize);
+	snprint(buf, sizeof(buf), "%d", msgsize);
 	ac = 0;
 	av[ac++] = exportfs;
 	av[ac++] = "-m";
@@ -290,7 +290,7 @@ remoteside(int old)
 
 	/* Set environment values for the user */
 	putenv("user", user);
-	sprint(home, "/usr/%s", user);
+	snprint(home, sizeof(home), "/usr/%s", user);
 	putenv("home", home);
 
 	/* Now collect invoking cpu's current directory or possibly a command */
@@ -504,9 +504,9 @@ netkeysrvauth(int fd, char *user)
 }
 
 static void
-mksecret(char *t, uchar *f)
+mksecret(char *t, int n, uchar *f)
 {
-	sprint(t, "%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
+	snprint(t, n, "%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
 		f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9]);
 }
 
@@ -541,8 +541,8 @@ p9auth(int fd)
 
 	/* scramble into two secrets */
 	sha1(key, sizeof(key), digest, nil);
-	mksecret(fromclientsecret, digest);
-	mksecret(fromserversecret, digest+10);
+	mksecret(fromclientsecret, sizeof(fromclientsecret), digest);
+	mksecret(fromserversecret, sizeof(fromserversecret), digest+10);
 
 	/* set up encryption */
 	i = pushssl(fd, ealgs, fromclientsecret, fromserversecret, nil);
@@ -573,7 +573,7 @@ loghex(uchar *p, int n)
 	int i;
 
 	for(i = 0; i < n; i++)
-		sprint(buf+2*i, "%2.2ux", p[i]);
+		snprint(buf+2*i, sizeof(buf)-(2*i), "%2.2ux", p[i]);
 	syslog(0, "cpu", buf);
 }
 
@@ -609,8 +609,8 @@ srvp9auth(int fd, char *user)
 
 	/* scramble into two secrets */
 	sha1(key, sizeof(key), digest, nil);
-	mksecret(fromclientsecret, digest);
-	mksecret(fromserversecret, digest+10);
+	mksecret(fromclientsecret, sizeof(fromclientsecret), digest);
+	mksecret(fromserversecret, sizeof(fromserversecret), digest+10);
 
 	/* set up encryption */
 	i = pushssl(fd, ealgs, fromserversecret, fromclientsecret, nil);

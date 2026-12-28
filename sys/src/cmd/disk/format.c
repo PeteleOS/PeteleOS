@@ -560,7 +560,7 @@ if(chatty) print("driveno = %ux\n", b->driveno);
 		PUTLONG(b->volid, x);
 if(chatty) print("volid = %lux %lux\n", x, GETLONG(b->volid));
 		memmove(b->label, label, sizeof(b->label));
-		sprint(r, "FAT%d    ", fatbits);
+		snprint(r, sizeof(r), "FAT%d    ", fatbits);
 		memmove(b->type, r, sizeof(b->type));
 	}
 

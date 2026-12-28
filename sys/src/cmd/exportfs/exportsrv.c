@@ -111,11 +111,11 @@ Xattach(Fsrpc *t)
 				break;
 		if(i >= Npsmpt)
 			goto Nomount;
-		sprint(buf, "%d", i);
+		snprint(buf, sizeof(buf), "%d", i);
 		f->f = file(psmpt, buf);
 		if(f->f == nil)
 			goto Nomount;
-		sprint(buf, "/mnt/exportfs/%d", i);
+		snprint(buf, sizeof(buf), "/mnt/exportfs/%d", i);
 		nfd = dup(srvfd, -1);
 		if(amount(nfd, buf, MREPL|MCREATE, t->work.aname) < 0){
 			errstr(buf, sizeof buf);

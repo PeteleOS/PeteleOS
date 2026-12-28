@@ -49,7 +49,7 @@ ospfpkttype(int x)
 
 	if(x > 0 && x <= OSPFlsack)
 		return ospftype[x];
-	sprint(type, "type %d", x);
+	snprint(type, sizeof(type), "type %d", x);
 	return type;
 }
 
@@ -62,15 +62,15 @@ ospfauth(Ospfpkt *ospf)
 	case 0:
 		return "no authentication";
 	case 1:
-		sprint(auth, "password(%8.8ux %8.8ux)", NetL(ospf->auth),	
+		snprint(auth, sizeof(auth), "password(%8.8ux %8.8ux)", NetL(ospf->auth),
 			NetL(ospf->auth+4));
 		break;
 	case 2:
-		sprint(auth, "crypto(plen %d id %d dlen %d)", NetS(ospf->auth),	
+		snprint(auth, sizeof(auth), "crypto(plen %d id %d dlen %d)", NetS(ospf->auth),
 			ospf->auth[2], ospf->auth[3]);
 		break;
 	default:
-		sprint(auth, "auth%d(%8.8ux %8.8ux)", NetS(ospf->autype), NetL(ospf->auth),	
+		snprint(auth, sizeof(auth), "auth%d(%8.8ux %8.8ux)", NetS(ospf->autype), NetL(ospf->auth),
 			NetL(ospf->auth+4));
 	}
 	return auth;
@@ -125,7 +125,7 @@ lsapkttype(int x)
 
 	if(x > 0 && x <= LSAASext)
 		return lsatype[x];
-	sprint(type, "type %d", x);
+	snprint(type, sizeof(type), "type %d", x);
 	return type;
 }
 

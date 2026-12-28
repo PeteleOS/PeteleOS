@@ -87,7 +87,7 @@ copy(char *from, char *to, int todir)
 		while(*s++)
 			if(s[-1]=='/')
 				elem=s;
-		sprint(name, "%s/%s", to, elem);
+		snprint(name, sizeof(name), "%s/%s", to, elem);
 		to=name;
 	}
 

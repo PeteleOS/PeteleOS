@@ -181,7 +181,7 @@ havemode:
 	m->attr = alloc(sizeof(Attr));
 	m->attr->attr = "id";
 	m->attr->val = alloc(32);
-	sprint(m->attr->val, "0x%x", vm.id);
+	snprint(m->attr->val, sizeof(m->attr->val), "0x%x", vm.id);
 	return m;
 }
 
@@ -872,7 +872,7 @@ decodesti(Mode *m, uchar *p)
 	}
 	rr = (p[1] & 0x1F) + 60;
 
-	sprint(str, "%dx%d@%dHz", x, y, rr);
+	snprint(str, sizeof(str), "%dx%d@%dHz", x, y, rr);
 	return vesalookup(m, str);
 }
 

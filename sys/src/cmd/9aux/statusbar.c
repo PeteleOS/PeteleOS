@@ -61,7 +61,7 @@ drawbar(void)
 			bar[j+1] = '-';
 		bar[j++] = '|';
 		bar[j++] = ' ';
-		sprint(bar+j, "%3d%% ", p);
+		snprint(bar+j, sizeof(bar)-(j), "%3d%% ", p);
 		for(i=0; bar[i]==lastbar[i] && bar[i]; i++)
 			;
 		memset(buf, '\b', strlen(lastbar)-i);
@@ -76,7 +76,7 @@ drawbar(void)
 		return;
 
 	if(lastp != p){
-		sprint(buf, "%d%%", p);
+		snprint(buf, sizeof(buf), "%d%%", p);
 		
 		stringbg(screen, addpt(screen->r.min, Pt(Dx(rbar)-30, 4)), text, ZP, display->defaultfont, buf, light, ZP);
 		lastp = p;
@@ -276,7 +276,7 @@ newwin(char *win)
 		fprint(2, "statusbar: can't open %s: %r\n", srv);
 		return -1;
 	}
-	sprint(spec, "new -r %s", win);
+	snprint(spec, sizeof(spec), "new -r %s", win);
 	if(mount(srvfd, -1, "/mnt/wsys", 0, spec) == -1){
 		fprint(2, "statusbar: can't mount /mnt/wsys: %r (spec=%s)\n", spec);
 		return -1;
@@ -331,13 +331,13 @@ postnote(int group, int pid, char *note)
 
 	switch(group) {
 	case PNPROC:
-		sprint(file, "/proc/%d/note", pid);
+		snprint(file, sizeof(file), "/proc/%d/note", pid);
 		break;
 	case PNGROUP:
-		sprint(file, "/proc/%d/notepg", pid);
+		snprint(file, sizeof(file), "/proc/%d/notepg", pid);
 		break;
 	case PNCTL:
-		sprint(file, "/proc/%d/ctl", pid);
+		snprint(file, sizeof(file), "/proc/%d/ctl", pid);
 		break;
 	default:
 		return -1;

@@ -233,7 +233,7 @@ dump(Vga* vga, Ctlr* ctlr)
 
 	outportb(PaddrR, 0x00);
 	for(i = 0; i < 0x0E; i++){
-		sprint(buf, "f%X m n", i);
+		snprint(buf, sizeof(buf), "f%X m n", i);
 		printitem(ctlr->name, buf);
 		m = inportb(Pdata);
 		printreg(m);

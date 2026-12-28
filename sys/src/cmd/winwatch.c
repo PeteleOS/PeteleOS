@@ -80,7 +80,7 @@ refreshwin(void)
 	while((nr=dirread(fd, &pd)) > 0){
 		for(i=0; i<nr; i++){
 			n = atoi(pd[i].name);
-			sprint(label, "/dev/wsys/%d/label", n);
+			snprint(label, sizeof(label), "/dev/wsys/%d/label", n);
 			if((lfd = open(label, OREAD)) < 0)
 				continue;
 			m = read(lfd, label, sizeof(label)-1);
@@ -224,7 +224,7 @@ click(Mouse m)
 	if(j != i)
 		return;
 
-	sprint(buf, "/dev/wsys/%d/wctl", win[i].n);
+	snprint(buf, sizeof(buf), "/dev/wsys/%d/wctl", win[i].n);
 	if((fd = open(buf, OWRITE)) < 0)
 		return;
 	write(fd, "unhide\n", 7);

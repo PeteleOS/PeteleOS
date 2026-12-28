@@ -504,14 +504,14 @@ strdup(char *s)
 void
 setnames(File *f)
 {
-	sprint(newfile, "%s%s", newroot, f->new);
+	snprint(newfile, sizeof(newfile), "%s%s", newroot, f->new);
 	if(f->old){
 		if(f->old[0] == '/')
-			sprint(oldfile, "%s%s", oldroot, f->old);
+			snprint(oldfile, sizeof(oldfile), "%s%s", oldroot, f->old);
 		else
 			strcpy(oldfile, f->old);
 	}else
-		sprint(oldfile, "%s%s", oldroot, f->new);
+		snprint(oldfile, sizeof(oldfile), "%s%s", oldroot, f->new);
 	if(strlen(newfile) >= sizeof newfile 
 	|| strlen(oldfile) >= sizeof oldfile)
 		error("name overfile");
@@ -820,7 +820,7 @@ error(char *fmt, ...)
 	char buf[1024];
 	va_list arg;
 
-	sprint(buf, "%q: %q:%d: ", prog, proto, lineno);
+	snprint(buf, sizeof(buf), "%q: %q:%d: ", prog, proto, lineno);
 	va_start(arg, fmt);
 	vseprint(buf+strlen(buf), buf+sizeof(buf), fmt, arg);
 	va_end(arg);
@@ -836,7 +836,7 @@ warn(char *fmt, ...)
 	char buf[1024];
 	va_list arg;
 
-	sprint(buf, "%q: %q:%d: ", prog, proto, lineno);
+	snprint(buf, sizeof(buf), "%q: %q:%d: ", prog, proto, lineno);
 	va_start(arg, fmt);
 	vseprint(buf+strlen(buf), buf+sizeof(buf), fmt, arg);
 	va_end(arg);

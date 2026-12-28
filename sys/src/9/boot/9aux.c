@@ -138,7 +138,7 @@ srvcreate(char *name, int fd)
 	f = create(buf, 1, 0666);
 	if(f < 0)
 		fatal(buf);
-	sprint(buf, "%d", fd);
+	snprint(buf, sizeof(buf), "%d", fd);
 	if(write(f, buf, strlen(buf)) != strlen(buf))
 		fatal("write");
 	close(f);

@@ -58,7 +58,7 @@ okname(Edit *edit, char *name)
 //
 	for(i=0; i<edit->npart; i++) {
 		if(strcmp(name, edit->part[i]->name) == 0) {
-			sprint(msg, "already have partition with name \"%s\"", name);
+			snprint(msg, sizeof(msg), "already have partition with name \"%s\"", name);
 			return msg;
 		}
 	}
@@ -77,7 +77,7 @@ addpart(Edit *edit, Part *p)
 
 	for(i=0; i<edit->npart; i++) {
 		if(p->start < edit->part[i]->end && edit->part[i]->start < p->end) {
-			sprint(msg, "\"%s\" %lld-%lld overlaps with \"%s\" %lld-%lld",
+			snprint(msg, sizeof(msg), "\"%s\" %lld-%lld overlaps with \"%s\" %lld-%lld",
 				p->name, p->start, p->end,
 				edit->part[i]->name, edit->part[i]->start, edit->part[i]->end);
 		//	return msg;
@@ -165,7 +165,7 @@ editadd(Edit *edit, int argc, char **argv)
 
 	for(i=0; i < edit->npart; i++) {
 		if(edit->part[i]->start <= start && start < edit->part[i]->end) {
-			sprint(msg, "start %s in partition \"%s\"", edit->unit, edit->part[i]->name);
+			snprint(msg, sizeof(msg), "start %s in partition \"%s\"", edit->unit, edit->part[i]->name);
 			return msg;
 		}
 	}

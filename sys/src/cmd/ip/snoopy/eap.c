@@ -133,7 +133,7 @@ op(int i)
 	case Fail:
 		return "Fail";
 	default:
-		sprint(x, "%1d", i);
+		snprint(x, sizeof(x), "%1d", i);
 		return x;
 	}
 }
@@ -147,7 +147,7 @@ subop(uchar val)
 	if(p != nil)
 		return p;
 	else {
-		sprint(x, "%1d", val);
+		snprint(x, sizeof(x), "%1d", val);
 		return x;
 	}
 }

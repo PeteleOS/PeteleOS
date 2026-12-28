@@ -143,7 +143,7 @@ main(int argc, char *argv[])
 	default:
 		close(p[0]);	/* don't deadlock if child fails */
 		if(mount(p[1], -1, defmnt, MREPL|MCREATE, "") < 0) {
-			sprint(buf, "mount on `%s' failed", defmnt);
+			snprint(buf, sizeof(buf), "mount on `%s' failed", defmnt);
 			error(buf);
 		}
 	}

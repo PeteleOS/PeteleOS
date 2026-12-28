@@ -27,7 +27,7 @@ main(int argc, char *argv[])
 		exec(argv[1], &argv[1]);
 		if(argv[1][0] != '/' && strncmp(argv[1], "./", 2) &&
 		   strncmp(argv[1], "../", 3)){
-			sprint(output, "/bin/%s", argv[1]);
+			snprint(output, sizeof(output), "/bin/%s", argv[1]);
 			exec(output, &argv[1]);
 		}
 		error(argv[1]);

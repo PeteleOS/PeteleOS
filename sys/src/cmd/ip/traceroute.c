@@ -60,7 +60,7 @@ csquery(DS *ds, char *clone, char *dest)
 	/*
 	 *  ask connection server to translate
 	 */
-	sprint(buf, "%s!%s", ds->proto, ds->rem);
+	snprint(buf, sizeof(buf), "%s!%s", ds->proto, ds->rem);
 	if(write(fd, buf, strlen(buf)) < 0){
 		close(fd);
 		return -1;
@@ -269,7 +269,7 @@ call(DS *ds, char *clone, char *dest, int ttl, long *interval)
 	msg[n] = 0;
 
 	/* open data file */
-	sprint(file, "%s/%s/%s/data", ds->netdir, ds->proto, msg);
+	snprint(file, sizeof(file), "%s/%s/%s/data", ds->netdir, ds->proto, msg);
 	dfd = open(file, ORDWR);
 	if(dfd < 0)
 		goto out;

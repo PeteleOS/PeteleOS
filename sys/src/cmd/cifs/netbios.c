@@ -269,7 +269,7 @@ Reread:
 			werrstr("nbdial: bad redirect pkt");
 			goto Error;
 		}
-		sprint(redir, "%d.%d.%d.%d", p[0], p[1], p[2], p[3]);
+		snprint(redir, sizeof(redir), "%d.%d.%d.%d", p[0], p[1], p[2], p[3]);
 		addr = redir;
 		goto Redial;
 

@@ -148,7 +148,7 @@ main(int argc, char *argv[])
 							rgb = grey(i);
 						else
 							rgb = cmap2rgb(i);
-						sprint(buf, fmt,
+						snprint(buf, sizeof(buf), fmt,
 							i,
 							(rgb>>16)&0xFF,
 							(rgb>>8)&0xFF,

@@ -377,7 +377,7 @@ main(int argc, char *argv[])
 		fd = create("/srv/telco", OWRITE, 0666);
 		if(fd < 0)
 			error("create of /srv/telco failed");
-		sprint(buf, "%d", p[1]);
+		snprint(buf, sizeof(buf), "%d", p[1]);
 		if(write(fd, buf, strlen(buf)) < 0)
 			error("writing /srv/telco");
 		close(fd);
@@ -416,7 +416,7 @@ devstat(Dir *dir, uchar *buf, int nbuf)
 		dir->name = names[t];
 	else{
 		dir->name = tmp[ntmp % nelem(tmp)];
-		sprint(dir->name, "%lud", DEV(dir->qid));
+		snprint(dir->name, sizeof(dir->name), "%lud", DEV(dir->qid));
 		ntmp++;
 	}
 	dir->mode = 0755;
@@ -731,7 +731,7 @@ rread(Fid *f)
 		}
 		break;
 	case Qctl:
-		i = sprint(num, "%lud", DEV(f->qid));
+		i = snprint(num, sizeof(num), "%lud", DEV(f->qid));
 		if(off < i){
 			n = cnt;
 			if(off + n > i)
@@ -1150,7 +1150,7 @@ modemtype(Dev *d, int limit,  int fax)
 
 		/* setup a source id */
 		if(srcid){
-			sprint(buf, "AT+FLID=\"%s\"", srcid);
+			snprint(buf, sizeof(buf), "AT+FLID=\"%s\"", srcid);
 			apply(d, buf, 0, 2);
 		}
 
@@ -1177,7 +1177,7 @@ monitor(Dev *d)
 
 	for(;;){
 		lock(d);
-		sprint(file, "%sctl", d->path);
+		snprint(file, sizeof(file), "%sctl", d->path);
 		d->ctl = open(file, ORDWR);
 		if(d->ctl < 0)
 			error("opening ctl");
@@ -1367,7 +1367,7 @@ dialout(Dev *d, char *number)
 	applyspecial(d, Cflowctl);
 
 	/* dialout */
-	sprint(dialstr, "ATD%c%s\r", pulsed ? 'P' : 'T', number);
+	snprint(dialstr, sizeof(dialstr), "ATD%c%s\r", pulsed ? 'P' : 'T', number);
 	if(send(d, dialstr) < 0)
 		return Edial;
 
@@ -1418,7 +1418,7 @@ receiver(Dev *d)
 		close(fd);
 
 		/* open connection through the file system interface */
-		sprint(file, "/net/telco/%ld/data", (long)(d - dev));
+		snprint(file, sizeof(file), "/net/telco/%ld/data", (long)(d - dev));
 		fd = open(file, ORDWR);
 		if(fd < 0){
 			syslog(0, LOGFILE, "can't open %s: %r", file);
@@ -1549,7 +1549,7 @@ setspeed(Dev *d, int baud)
 
 	if(d->ctl < 0)
 		return;
-	sprint(buf, "b%d", baud);
+	snprint(buf, sizeof(buf), "b%d", baud);
 	write(d->ctl, buf, strlen(buf));
 	write(d->ctl, "m1", 2);
 }

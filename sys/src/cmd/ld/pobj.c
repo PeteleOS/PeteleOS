@@ -129,7 +129,7 @@ objfile(char *file)
 			s = lookup(e+5, 0);
 			if(s->type != SXREF)
 				continue;
-			sprint(pname, "%s(%s)", file, s->name);
+			snprint(pname, sizeof(pname), "%s(%s)", file, s->name);
 			if(debug['v'])
 				Bprint(&bso, "%5.2f library: %s\n", cputime(), pname);
 			Bflush(&bso);
@@ -227,13 +227,13 @@ addlib(char *obj)
 	name = fn1;
 	search = 0;
 	if(histfrog[0]->name[1] == '/') {
-		sprint(name, "");
+		snprint(name, sizeof(name), "");
 		i = 1;
 	} else if(histfrog[0]->name[1] == '.') {
-		sprint(name, ".");
+		snprint(name, sizeof(name), ".");
 		i = 0;
 	} else {
-		sprint(name, "");
+		snprint(name, sizeof(name), "");
 		i = 0;
 		search = 1;
 	}

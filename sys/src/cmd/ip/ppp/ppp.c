@@ -738,7 +738,7 @@ getipinfo(PPP *ppp)
 
 	av[0] = "dns";
 	av[1] = "wins";
-	sprint(ip, "%I", ppp->local);
+	snprint(ip, sizeof(ip), "%I", ppp->local);
 	t = csipinfo(ppp->net, "ip", ip, av, 2);
 	ndns = nwins = 0;
 	for(nt = t; nt != nil; nt = nt->entry){
@@ -1813,17 +1813,17 @@ hexdump(uchar *a, int na)
 	fprint(2, "dump %p %d\n", a, na);
 	buf[0] = '\0';
 	for(i=0; i<na; i++){
-		sprint(buf+strlen(buf), " %.2ux", a[i]);
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " %.2ux", a[i]);
 		if(i%16 == 7)
-			sprint(buf+strlen(buf), " --");
+			snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " --");
 		if(i%16==15){
-			sprint(buf+strlen(buf), "\n");
+			snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), "\n");
 			write(2, buf, strlen(buf));
 			buf[0] = '\0';
 		}
 	}
 	if(i%16){
-		sprint(buf+strlen(buf), "\n");
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), "\n");
 		write(2, buf, strlen(buf));
 	}
 }

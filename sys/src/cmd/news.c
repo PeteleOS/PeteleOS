@@ -101,7 +101,7 @@ read_dir(int update)
 	na = NINC;
 	home = getenv("home");
 	if(home) {
-		sprint(newstime, TFILE, home);
+		snprint(newstime, sizeof(newstime), TFILE, home);
 		d = dirstat(newstime);
 		if(d != nil) {
 			n_list[n_count].name = strdup("");
@@ -152,7 +152,7 @@ print_item(char *file)
 	int f, c;
 	int bol, bop;
 
-	sprint(name, "%s/%s", NEWS, file);
+	snprint(name, sizeof(name), "%s/%s", NEWS, file);
 	f = open(name, OREAD);
 	if(f < 0) {
 		fprint(2, "news: ");

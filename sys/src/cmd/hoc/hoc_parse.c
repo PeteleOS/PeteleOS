@@ -854,7 +854,7 @@ moreinput(void)
 			expr = *gargv++;
 		}else
 			expr = infile+2;
-		sprint(buf, "/tmp/hocXXXXXXX");
+		snprint(buf, sizeof(buf), "/tmp/hocXXXXXXX");
 		infile = mktemp(buf);
 		fd = create(infile, ORDWR|ORCLOSE, 0600);
 		if(fd < 0){

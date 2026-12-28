@@ -349,14 +349,14 @@ adddumpdir(Direc *root, ulong now, XDir *dir)
 
 	tm = *localtime(now);
 	
-	sprint(buf, "%d", tm.year+1900);
+	snprint(buf, sizeof(buf), "%d", tm.year+1900);
 	if((dyear = walkdirec(root, buf)) == nil) {
 		dyear = adddirec(root, buf, dir);
 		assert(dyear != nil);
 	}
 
 	n = 0;
-	sprint(buf, "%.2d%.2d", tm.mon+1, tm.mday);
+	snprint(buf, sizeof(buf), "%.2d%.2d", tm.mon+1, tm.mday);
 	p = buf+strlen(buf);
 	while(walkdirec(dyear, buf))
 		sprint(p, "%d", ++n);
@@ -364,7 +364,7 @@ adddumpdir(Direc *root, ulong now, XDir *dir)
 	dday = adddirec(dyear, buf, dir);
 	assert(dday != nil);
 
-	sprint(buf, "%s/%s", dyear->name, dday->name);
+	snprint(buf, sizeof(buf), "%s/%s", dyear->name, dday->name);
 assert(walkdirec(root, buf)==dday);
 	return atom(buf);
 }

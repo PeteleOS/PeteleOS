@@ -450,7 +450,7 @@ filldir(Usbfs *fs, Dir *d, Dirtab *tab, int i, void *v)
 		d->qid.type = QTDIR;
 	else
 		d->qid.type = QTFILE;
-	sprint(d->name, tab->name, p->name);	/* hope it fits */
+	snprint(d->name, sizeof(d->name), tab->name, p->name);	/* hope it fits */
 }
 
 static int

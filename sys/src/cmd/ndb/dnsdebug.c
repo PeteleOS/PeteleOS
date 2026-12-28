@@ -115,13 +115,13 @@ longtime(long t)
 		m++;
 	n = 0;
 	if(d)
-		n += sprint(x, "%d day ", d);
+		n += snprint(x, sizeof(x), "%d day ", d);
 	if(h)
-		n += sprint(x+n, "%d hr ", h);
+		n += snprint(x+n, sizeof(x)-(n), "%d hr ", h);
 	if(m)
-		n += sprint(x+n, "%d min ", m);
+		n += snprint(x+n, sizeof(x)-(n), "%d min ", m);
 	if(t || n == 0)
-		sprint(x+n, "%ld sec", t);
+		snprint(x+n, sizeof(x)-(n), "%ld sec", t);
 	return x;
 }
 
@@ -256,7 +256,7 @@ logreply(int id, uchar *addr, DNSmsg *mp)
 		strcpy(resp, "Refused");
 		break;
 	default:
-		sprint(resp, "%d", mp->flags & Rmask);
+		snprint(resp, sizeof(resp), "%d", mp->flags & Rmask);
 		break;
 	}
 

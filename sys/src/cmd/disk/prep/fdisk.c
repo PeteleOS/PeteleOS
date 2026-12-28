@@ -338,7 +338,7 @@ typestr0(int type)
 {
 	static char buf[100];
 
-	sprint(buf, "type %d", type);
+	snprint(buf, sizeof(buf), "type %d", type);
 	if(type < 0 || type >= 256)
 		return buf;
 	if(types[type].desc == nil)
@@ -402,7 +402,7 @@ mkpart(char *name, int primary, vlong lba, vlong size, Tentry *t)
 		p->name = estrdup(name);
 	else{
 		p->name = emalloc(20);
-		sprint(p->name, "%c%d", primary ? 'p' : 's', ++n);
+		snprint(p->name, sizeof(p->name), "%c%d", primary ? 'p' : 's', ++n);
 	}
 
 	if(t)
@@ -971,7 +971,7 @@ Dfmt(Fmt *f)
 	c |= (p[1]&0xC0)<<2;
 	s = (p[1] & 0x3F);
 
-	sprint(buf, "%d/%d/%d", c, h, s);
+	snprint(buf, sizeof(buf), "%d/%d/%d", c, h, s);
 	return fmtstrcpy(f, buf);
 }
 

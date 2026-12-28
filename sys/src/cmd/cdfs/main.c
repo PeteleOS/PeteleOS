@@ -633,7 +633,7 @@ checktoc(Drive *drive)
 			t->mode = 0;
 		else
 			t->mode = 0444;
-		sprint(t->name, "?%.3d", i);
+		snprint(t->name, sizeof(t->name), "?%.3d", i);
 		switch(t->type){
 		case TypeNone:
 			t->name[0] = 'u';

@@ -282,7 +282,7 @@ lookupinfo(uchar *ipaddr, char **attr, int n)
 {
 	char ip[32];
 
-	sprint(ip, "%I", ipaddr);
+	snprint(ip, sizeof(ip), "%I", ipaddr);
 	return ndbipinfo(db, "ip", ip, attr, n);
 }
 

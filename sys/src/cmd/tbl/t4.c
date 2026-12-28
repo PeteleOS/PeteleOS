@@ -47,7 +47,7 @@ readspec(void)
 		default:
 			if (c != tab) {
 				char buf[64];
-				sprint(buf, "bad table specification character %c", c);
+				snprint(buf, sizeof(buf), "bad table specification character %c", c);
 				error(buf);
 			}
 		case ' ': /* note this is also case tab */

@@ -684,17 +684,17 @@ hexdump(uchar *a, int na)
 
 	buf[0] = '\0';
 	for(i=0; i<na; i++){
-		sprint(buf+strlen(buf), " %.2ux", a[i]);
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " %.2ux", a[i]);
 		if(i%16 == 7)
-			sprint(buf+strlen(buf), " --");
+			snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), " --");
 		if(i%16==15){
-			sprint(buf+strlen(buf), "\n");
+			snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), "\n");
 			write(2, buf, strlen(buf));
 			buf[0] = 0;
 		}
 	}
 	if(i%16){
-		sprint(buf+strlen(buf), "\n");
+		snprint(buf+strlen(buf), sizeof(buf)-(strlen(buf)), "\n");
 		write(2, buf, strlen(buf));
 	}
 }

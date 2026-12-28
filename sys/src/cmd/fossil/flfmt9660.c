@@ -197,7 +197,7 @@ BLfmt(Fmt *fmt)
 	else
 		v = little(p, fmt->prec);
 
-	sprint(buf, "0x%.*lux", fmt->prec*2, v);
+	snprint(buf, sizeof(buf), "0x%.*lux", fmt->prec*2, v);
 	fmt->flags &= ~FmtPrec;
 	fmtstrcpy(fmt, buf);
 	return 0;
@@ -212,7 +212,7 @@ Nfmt(Fmt *fmt)
 
 	p = va_arg(fmt->args, uchar*);
 
-	sprint(buf, "%.*L %.*B", fmt->prec, p, fmt->prec, p+fmt->prec);
+	snprint(buf, sizeof(buf), "%.*L %.*B", fmt->prec, p, fmt->prec, p+fmt->prec);
 	fmt->flags &= ~FmtPrec;
 	fmtstrcpy(fmt, buf);
 	return 0;

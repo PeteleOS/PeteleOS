@@ -398,9 +398,9 @@ ip6cfg(int autoconf)
 	}
 
 	if (dupl_disc)
-		n = sprint(buf, "try");
+		n = snprint(buf, sizeof(buf), "try");
 	else
-		n = sprint(buf, "add");
+		n = snprint(buf, sizeof(buf), "add");
 
 	n += snprint(buf+n, sizeof buf-n, " %I", conf.laddr);
 	if(!validip(conf.mask))
@@ -445,7 +445,7 @@ ip6cfg(int autoconf)
 	if (dupfound)
 		doremove();
 	else {
-		n = sprint(buf, "add %I %M", conf.laddr, conf.mask);
+		n = snprint(buf, sizeof(buf), "add %I %M", conf.laddr, conf.mask);
 		if(validip(conf.raddr)){
 			n += snprint(buf+n, sizeof buf-n, " %I", conf.raddr);
 			if(conf.mtu != 0)

@@ -1088,7 +1088,7 @@ okayname(char *name, int n)
 	
 	if(nameok(name) < 0)
 		return 0;
-	sprint(buf, "%d", n);
+	snprint(buf, sizeof(buf), "%d", n);
 	if(n == 0)
 		buf[0] = 0;
 	if(strlen(name) < strlen(buf) 
@@ -1226,7 +1226,7 @@ print("old arena: sealed=%d\n", oarena.diskstats.sealed);
 	else if(arena->name[0] == 0)
 		sysfatal("cannot determine base name for arena; use -n");
 	strcpy(lastbase, arena->name);
-	sprint(dname, "%d", anum);
+	snprint(dname, sizeof(dname), "%d", anum);
 	lastbase[strlen(lastbase)-strlen(dname)] = 0;
 	
 	/* Was working in arena, now copy to head. */

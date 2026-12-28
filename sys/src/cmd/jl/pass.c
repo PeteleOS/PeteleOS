@@ -146,9 +146,9 @@ dodata(void)
 				continue;
 			/* size should be 19 max */
 			if(strlen(s->name) >= 10)	/* has loader address */ 
-				sprint(literal, "$%p.%lux", s, p->from.offset);
+				snprint(literal, sizeof(literal), "$%p.%lux", s, p->from.offset);
 			else
-				sprint(literal, "$%s.%d.%lux", s->name, s->version, p->from.offset);
+				snprint(literal, sizeof(literal), "$%s.%d.%lux", s->name, s->version, p->from.offset);
 		} else {
 			if(p->from.type == D_VCONST){
 				vv = *p->from.vval;
@@ -174,7 +174,7 @@ dodata(void)
 					p->link = p1;
 					continue;
 				}
-				sprint(literal, "$%llux", vv);
+				snprint(literal, sizeof(literal), "$%llux", vv);
 			} else {
 				if(!debug['r'])
 					continue;
@@ -188,7 +188,7 @@ dodata(void)
 				if((v & (BIG-1)) == 0)
 					continue;
 				/* size should be 9 max */
-				sprint(literal, "$%lux", v);
+				snprint(literal, sizeof(literal), "$%lux", v);
 			}
 		}
 		s = lookup(literal, 0);

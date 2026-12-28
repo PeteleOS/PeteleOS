@@ -59,7 +59,7 @@ main(int argc, char **argv)
 
 	Binit(&stdout, 1, OWRITE);
 
-	sprint(buf, "/proc/%d/ns", pid);
+	snprint(buf, sizeof(buf), "/proc/%d/ns", pid);
 	fd = open(buf, OREAD);
 	if(fd < 0) {
 		fprint(2, "ns: open %s: %r\n", buf);
@@ -182,7 +182,7 @@ xlatemnt(Mount *m)
 	t = malloc(strlen(net)+1+n+1);
 	if(t == nil)
 		goto Return;
-	sprint(t, "%s!%s", net, buf);
+	snprint(t, sizeof(t), "%s!%s", net, buf);
 	free(m->new);
 	m->new = t;
 

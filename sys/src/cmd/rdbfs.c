@@ -242,7 +242,7 @@ attachremote(char* name)
 	if(rfd < 0)
 		sysfatal("can't open remote %s", name);
 
-	sprint(buf, "%sctl", name);
+	snprint(buf, sizeof(buf), "%sctl", name);
 	fd = open(buf, OWRITE);
 	if(fd < 0)
 		sysfatal("can't set baud rate on %s", buf);
@@ -301,9 +301,9 @@ fsread(Req *r)
 		respond(r, nil);
 		break;
 	case Xstatus:
-		n = sprint(buf, "%-28s%-28s%-28s", "remote", "system", "New");
+		n = snprint(buf, sizeof(buf), "%-28s%-28s%-28s", "remote", "system", "New");
 		for(i = 0; i < 9; i++)
-			n += sprint(buf+n, "%-12d", 0);
+			n += snprint(buf+n, sizeof(buf)-(n), "%-12d", 0);
 		readstr(r, buf);
 		respond(r, nil);
 		break;

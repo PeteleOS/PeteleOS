@@ -194,7 +194,7 @@ opt_seprint(Msg *m)
 		otype = *a;
 		opt = icmp6opts[otype];
 		if(opt == nil){
-			sprint(optbuf, "0x%ux", otype);
+			snprint(optbuf, sizeof(optbuf), "0x%ux", otype);
 			opt = optbuf;
 		}
 		osz = (*(a+1)) * 8;

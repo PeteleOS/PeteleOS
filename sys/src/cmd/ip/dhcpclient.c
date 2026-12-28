@@ -213,7 +213,7 @@ dhcpinit(void)
 		dhcp.xid = time(0)*getpid();
 	srand(dhcp.xid);
 
-	sprint(dhcp.cid, "%s.%d", getenv("sysname"), getpid());
+	snprint(dhcp.cid, sizeof(dhcp.cid), "%s.%d", getenv("sysname"), getpid());
 }
 
 void
@@ -353,7 +353,7 @@ openlisten(char *net)
 	char data[128], devdir[40];
 
 //	sprint(data, "%s/udp!*!bootpc", net);
-	sprint(data, "%s/udp!*!68", net);
+	snprint(data, sizeof(data), "%s/udp!*!68", net);
 	for(n = 0; ; n++) {
 		cfd = announce(data, devdir);
 		if(cfd >= 0)
@@ -368,7 +368,7 @@ openlisten(char *net)
 	if(fprint(cfd, "headers") < 0)
 		myfatal("can't set header mode: %r");
 
-	sprint(data, "%s/data", devdir);
+	snprint(data, sizeof(data), "%s/data", devdir);
 	fd = open(data, ORDWR);
 	if(fd < 0)
 		myfatal("open %s: %r", data);

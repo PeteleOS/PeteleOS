@@ -363,7 +363,7 @@ mbrpart(SDunit *unit)
 				if(nplan9 == 0)
 					strcpy(name, "plan9");
 				else
-					sprint(name, "plan9.%d", nplan9);
+					snprint(name, sizeof(name), "plan9.%d", nplan9);
 				sdaddpart(unit, name, start, end);
 				p9part(unit, name);
 				nplan9++;

@@ -111,7 +111,7 @@ apmevent(int e)
 	if(0 <= e && e < nelem(eventstr) && eventstr[e])
 		return eventstr[e];
 	
-	sprint(buf, "event 0x%ux", (uint)e);
+	snprint(buf, sizeof(buf), "event 0x%ux", (uint)e);
 	return buf;
 }
 
@@ -142,7 +142,7 @@ apmerror(int id)
 	if(e = error[id&0xFF])
 		return e;
 
-	sprint(buf, "unknown error %x", id);
+	snprint(buf, sizeof(buf), "unknown error %x", id);
 	return buf;
 }
 

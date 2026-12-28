@@ -72,7 +72,7 @@ mapuid(int id)
 
 	if (uidmap && (p = lookupkey(uidmap, id)) != 0)
 		return p;
-	sprint(s, "%d", id);
+	snprint(s, sizeof(s), "%d", id);
 	return s;
 }
 
@@ -84,7 +84,7 @@ mapgid(int id)
 
 	if (gidmap && (p = lookupkey(gidmap, id)) != 0)
 		return p;
-	sprint(s, "%d", id);
+	snprint(s, sizeof(s), "%d", id);
 	return s;
 }
 

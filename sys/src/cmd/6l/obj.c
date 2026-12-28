@@ -536,7 +536,7 @@ objfile(char *file)
 			s = lookup(e+5, 0);
 			if(s->type != SXREF)
 				continue;
-			sprint(pname, "%s(%s)", file, s->name);
+			snprint(pname, sizeof(pname), "%s(%s)", file, s->name);
 			if(debug['v'])
 				Bprint(&bso, "%5.2f library: %s\n", cputime(), pname);
 			Bflush(&bso);
@@ -662,13 +662,13 @@ addlib(char *obj)
 	name = fn1;
 	search = 0;
 	if(histfrog[0]->name[1] == '/') {
-		sprint(name, "");
+		snprint(name, sizeof(name), "");
 		i = 1;
 	} else if(histfrog[0]->name[1] == '.') {
-		sprint(name, ".");
+		snprint(name, sizeof(name), ".");
 		i = 0;
 	} else {
-		sprint(name, "");
+		snprint(name, sizeof(name), "");
 		i = 0;
 		search = 1;
 	}
@@ -1121,7 +1121,7 @@ loop:
 			goto casdef;
 		if(p->from.type == D_FCONST) {
 			/* size sb 9 max */
-			sprint(literal, "$%lux", ieeedtof(&p->from.ieee));
+			snprint(literal, sizeof(literal), "$%lux", ieeedtof(&p->from.ieee));
 			s = lookup(literal, 0);
 			if(s->type == 0) {
 				s->type = SBSS;
@@ -1166,7 +1166,7 @@ loop:
 			goto casdef;
 		if(p->from.type == D_FCONST) {
 			/* size sb 18 max */
-			sprint(literal, "$%lux.%lux",
+			snprint(literal, sizeof(literal), "$%lux.%lux",
 				p->from.ieee.l, p->from.ieee.h);
 			s = lookup(literal, 0);
 			if(s->type == 0) {

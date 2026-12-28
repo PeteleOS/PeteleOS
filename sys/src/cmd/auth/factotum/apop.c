@@ -125,7 +125,7 @@ apopwrite(Fsstate *fss, void *va, uint n)
 			ds = md5((uchar*)a, n, nil, nil);
 			md5((uchar*)v, strlen(v), digest, ds);
 			for(i=0; i<MD5dlen; i++)
-				sprint(&s->resp[2*i], "%2.2x", digest[i]);
+				snprint(&s->resp[2*i], sizeof(s->resp)-(2*i), "%2.2x", digest[i]);
 			break;
 		}
 		closekey(k);

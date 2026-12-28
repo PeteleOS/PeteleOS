@@ -125,7 +125,7 @@ op(int i)
 	case Bootreply:
 		return "Rep";
 	default:
-		sprint(x, "%d", i);
+		snprint(x, sizeof(x), "%d", i);
 		return x;
 	}
 }

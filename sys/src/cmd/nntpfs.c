@@ -502,7 +502,7 @@ nntpget(Netbuf *n, Group *g, int msg, char *retr)
 
 	if(nntpcurrentgroup(n, g) < 0)
 		return nil;
-	sprint(cmd, "%s %d", retr, msg);
+	snprint(cmd, sizeof(cmd), "%s %d", retr, msg);
 	nntpcmd(n, cmd, 0);
 	if(n->code/10 != 22)
 		return nil;
@@ -822,7 +822,7 @@ fillstat(Dir *d, Aux *a)
 	}
 
 	if(a->n != -1){	/* article directory */
-		sprint(buf, "%d", a->n);
+		snprint(buf, sizeof(buf), "%d", a->n);
 		d->name = estrdup(buf);
 		d->mode = DMDIR|0555;
 		d->qid = (Qid){PATH(g->num, a->n+1-g->lo), 0, QTDIR};
@@ -885,7 +885,7 @@ dirfillstat(Dir *d, Aux *a, int i)
 	/* group directory: child articles */
 	ndir = g->hi - g->lo;
 	if(i < ndir){
-		sprint(buf, "%d", g->lo+i);
+		snprint(buf, sizeof(buf), "%d", g->lo+i);
 		d->name = estrdup(buf);
 		d->mode = DMDIR|0555;
 		d->qid = (Qid){PATH(g->num, i+1), 0, QTDIR};

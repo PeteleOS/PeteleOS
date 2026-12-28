@@ -579,7 +579,7 @@ tentry(int ttype, int len)
 		tname = intrname[i & 0xf];
 		if(tname == 0){
 			tname = buf;
-			sprint(buf, "type %d", i & 0xf);
+			snprint(buf, sizeof(buf), "type %d", i & 0xf);
 		}
 		print("\t%s device, %s%s%s%s\n", tname,
 			(i&0x10)?" Battery status active":"",

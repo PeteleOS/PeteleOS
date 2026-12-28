@@ -19,7 +19,7 @@ snapnow(void)
 
 	t = *localtime(time(0)-5*60*60);	/* take dumps at 5:00 am */
 
-	sprint(buf, "archive/%d/%02d%02d", t.year+1900, t.mon+1, t.mday);
+	snprint(buf, sizeof(buf), "archive/%d/%02d%02d", t.year+1900, t.mon+1, t.mday);
 	return buf;
 }
 

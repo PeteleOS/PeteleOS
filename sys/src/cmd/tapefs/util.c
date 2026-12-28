@@ -51,7 +51,7 @@ mapid(Idmap *up, int id)
 				return strdup(up->name);
 			up++;
 		}
-	sprint(buf, "%d", id);
+	snprint(buf, sizeof(buf), "%d", id);
 	return strdup(buf);
 }
 

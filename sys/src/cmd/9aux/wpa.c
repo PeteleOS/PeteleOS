@@ -1241,7 +1241,7 @@ Connect:
 		 * we use write() instead of fprint so the message gets written
 		 * at once and not chunked up on fprint buffer.
 		 */
-		n = sprint((char*)buf, "auth %.*H", rsnelen, rsne);
+		n = snprint((char*)buf, sizeof(buf), "auth %.*H", rsnelen, rsne);
 		if(write(cfd, buf, n) != n)
 			sysfatal("write auth: %r");
 	} else {

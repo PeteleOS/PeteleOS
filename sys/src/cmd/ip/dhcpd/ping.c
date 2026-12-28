@@ -30,7 +30,7 @@ icmpecho(uchar *a)
 	rv = 0;
 	if (!isv4(a))
 		return 0;
-	sprint(buf, "%I", a);
+	snprint(buf, sizeof(buf), "%I", a);
 	fd = dial(netmkaddr(buf, "icmp", "1"), 0, 0, 0);
 	if(fd < 0){
 		return 0;

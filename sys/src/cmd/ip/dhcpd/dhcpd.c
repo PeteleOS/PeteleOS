@@ -385,7 +385,7 @@ proto(Req *rp, int n)
 			warning(0, "no chaddr");
 			return;
 		}
-		sprint(buf, "hwa%2.2ux_", rp->bp->htype);
+		snprint(buf, sizeof(buf), "hwa%2.2ux_", rp->bp->htype);
 		rp->id = tohex(buf, rp->bp->chaddr, rp->bp->hlen);
 	}
 
@@ -966,9 +966,9 @@ bootp(Req *rp)
 		memmove(bp->optmagic, plan9opt, 4);
 		if(iip->gwip == 0)
 			v4tov6(iip->gwip, bp->giaddr);
-		rp->p += sprint((char*)rp->p, "%V %I %I %I", iip->ipmask+IPv4off, iip->fsip,
+		rp->p += snprint((char*)rp->p, sizeof(rp->buf)-(rp->p-rp->buf), "%V %I %I %I", iip->ipmask+IPv4off, iip->fsip,
 				iip->auip, iip->gwip);
-		sprint(optbuf, "%s", (char*)(bp->optmagic));
+		snprint(optbuf, sizeof(optbuf), "%s", (char*)(bp->optmagic));
 	} else if(rp->genrequest){
 		warning(0, "genericbootp: %I", iip->ipaddr);
 		memmove(bp->optmagic, genericopt, 4);
@@ -1297,14 +1297,14 @@ openlisten(char *net)
 	int fd, cfd;
 	char data[128], devdir[40];
 
-	sprint(data, "%s/udp!*!bootp", net);
+	snprint(data, sizeof(data), "%s/udp!*!bootp", net);
 	cfd = announce(data, devdir);
 	if(cfd < 0)
 		fatal(1, "can't announce");
 	if(fprint(cfd, "headers") < 0)
 		fatal(1, "can't set header mode");
 
-	sprint(data, "%s/data", devdir);
+	snprint(data, sizeof(data), "%s/data", devdir);
 	fd = open(data, ORDWR);
 	if(fd < 0)
 		fatal(1, "open udp data");
@@ -1590,7 +1590,7 @@ arpenter(uchar *ip, uchar *ether)
 	int f;
 	char buf[256];
 
-	sprint(buf, "%s/arp", net);
+	snprint(buf, sizeof(buf), "%s/arp", net);
 	f = open(buf, OWRITE);
 	if(f < 0){
 		syslog(debug, blog, "open %s: %r", buf);

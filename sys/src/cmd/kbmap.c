@@ -72,7 +72,7 @@ init(void)
 	nmap = nr = dirreadall(fd, &pd);
 	map = emalloc(nr * sizeof(KbMap));
 	for(i=0; i<nr; i++){
-		sprint(buf, "%s/%s", dir, pd[i].name);
+		snprint(buf, sizeof(buf), "%s/%s", dir, pd[i].name);
 		map[i].file = estrdup(buf);
 		map[i].name = estrdup(pd[i].name);
 		map[i].current = 0;

@@ -198,7 +198,7 @@ main(int argc, char *argv[])
 //	close(fd);
 //
 
-	sprint(fn, "/lib/ndb/db.%-.24s", domname);
+	snprint(fn, sizeof(fn), "/lib/ndb/db.%-.24s", domname);
 	fd = create(fn, OWRITE, 0664);
 	if(fd < 0){
 		fprint(2, "can't create %s: %r\n", fn);
@@ -209,7 +209,7 @@ main(int argc, char *argv[])
 		printArecord(fd, &x[i]);
 	close(fd);
 
-	sprint(fn, "/lib/ndb/equiv.%-.21s", domname);
+	snprint(fn, sizeof(fn), "/lib/ndb/equiv.%-.21s", domname);
 	fd = create(fn, OWRITE, 0664);
 	if(fd < 0){
 		fprint(2, "can't create %s: %r\n", fn);
@@ -219,7 +219,7 @@ main(int argc, char *argv[])
 		printsys(fd, &x[i]);
 	close(fd);
 
-	sprint(fn, "/lib/ndb/txt.%-.23s", domname);
+	snprint(fn, sizeof(fn), "/lib/ndb/txt.%-.23s", domname);
 	fd = create(fn, OWRITE, 0664);
 	if(fd < 0){
 		fprint(2, "can't create %s: %r\n", fn);

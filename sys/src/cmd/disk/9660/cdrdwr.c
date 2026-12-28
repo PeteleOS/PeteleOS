@@ -591,7 +591,7 @@ Cputdate1(Cdimg *cd, ulong ust)
 		return;
 	}
 	tm = gmtime(ust);
-	sprint(str, "%.4d%.2d%.2d%.2d%.2d%.4d",
+	snprint(str, sizeof(str), "%.4d%.2d%.2d%.2d%.2d%.4d",
 		tm->year+1900,
 		tm->mon+1,
 		tm->mday,

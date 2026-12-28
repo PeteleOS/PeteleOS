@@ -1156,7 +1156,7 @@ kernelproxy(Ether *e)
 	close(e->epin->dfd);
 	close(e->epout->dfd);
 	for(i = 0; i < 10; i++){
-		sprint(ename, "#l%d/ether%d/clone", i, i);
+		snprint(ename, sizeof(ename), "#l%d/ether%d/clone", i, i);
 		ctlfd = open(ename, ORDWR);
 		if(ctlfd < 0){
 			deprint(2, "%s: etherusb bind %.3s: %r\n", argv0, ename);

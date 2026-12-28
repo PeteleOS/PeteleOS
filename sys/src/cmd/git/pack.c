@@ -1129,7 +1129,7 @@ expandprefix(Hash *rh, Hash h, int npfx)
 	for(i = 0; i < npackf; i++)
 		if(searchindex(packf[i].idx, packf[i].nidx, h, npfx, rh) != -1)
 			return 0;
-	sprint(buf, ".git/objects/%x", h.h[0]);
+	snprint(buf, sizeof(buf), ".git/objects/%x", h.h[0]);
 	if((fd = open(buf, OREAD)) == -1)
 		return -1;
 	ndir = dirreadall(fd, &d);

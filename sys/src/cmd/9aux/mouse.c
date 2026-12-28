@@ -257,7 +257,7 @@ Cbaud(int ctl, int data, int baud)
 	timedwrite(data, buf, 2);
 	sleep(100);
 	timedwrite(data, buf, 2);
-	sprint(buf, "b%d", baud);
+	snprint(buf, sizeof(buf), "b%d", baud);
 	setupeia(ctl, buf, "l8");
 }
 
@@ -333,12 +333,12 @@ main(int argc, char *argv[])
 	for(tries = 0; type == 0 && tries < 6; tries++){
 		if(tries)
 			fprint(2, "%s: Unknown mouse type, retrying...\n", argv0);
-		sprint(buf, "#t/eia%sctl", p);
+		snprint(buf, sizeof(buf), "#t/eia%sctl", p);
 		if((ctl = open(buf, ORDWR)) == -1){
 			fprint(2, "%s: can't open %s - %r\n", argv0, buf);
 			exits("open ctl");
 		}
-		sprint(buf, "#t/eia%s", p);
+		snprint(buf, sizeof(buf), "#t/eia%s", p);
 		if((data = open(buf, ORDWR)) == -1){
 			fprint(2, "%s: can't open %s - %r\n", argv0, buf);
 			exits("open data");
@@ -366,7 +366,7 @@ main(int argc, char *argv[])
 			type = def;
 		}
 	
-		sprint(buf, "serial %s", p);
+		snprint(buf, sizeof(buf), "serial %s", p);
 		switch(type){
 		case 0:
 			close(data);

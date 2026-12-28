@@ -85,7 +85,7 @@ op(int i)
 	case DescTpRC4:
 		return "RC4KeyDesc";
 	default:
-		sprint(x, "%1d", i);
+		snprint(x, sizeof(x), "%1d", i);
 		return x;
 	}
 }

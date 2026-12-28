@@ -689,7 +689,7 @@ riscvfoll(Map *map, uvlong pc, Rgetter rget, uvlong *foll)
 			break;
 		case 0x23: /* C.JR */
 		case 0x25: /* C.JALR */
-			sprint(buf, "R%d", i.rs1);
+			snprint(buf, sizeof(buf), "R%d", i.rs1);
 			foll[0] = (*rget)(map, buf);
 			break;
 		}
@@ -703,7 +703,7 @@ riscvfoll(Map *map, uvlong pc, Rgetter rget, uvlong *foll)
 		foll[0] = pc + i.imm;
 		break;
 	case OJALR:
-		sprint(buf, "R%d", i.rd);
+		snprint(buf, sizeof(buf), "R%d", i.rd);
 		foll[0] = (*rget)(map, buf);
 		break;
 	}

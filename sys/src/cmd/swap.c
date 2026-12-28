@@ -29,7 +29,7 @@ main(int argc, char **argv)
 		p = getenv("sysname");
 		if(p == 0)
 			p = "swap";
-		sprint(buf, "%s/%sXXXXXXX", argv[1], p);
+		snprint(buf, sizeof(buf), "%s/%sXXXXXXX", argv[1], p);
 		p = mktemp(buf);
 		swapfd = create(p, ORDWR|ORCLOSE, 0600);
 	}
@@ -52,7 +52,7 @@ main(int argc, char **argv)
 	if(cswfd < 0)
 		error("open: /dev/swap");
 
-	j = sprint(buf, "%d", swapfd);
+	j = snprint(buf, sizeof(buf), "%d", swapfd);
 	if(write(cswfd, buf, j) != j)
 		error("write: /dev/swap");
 	exits(0);
