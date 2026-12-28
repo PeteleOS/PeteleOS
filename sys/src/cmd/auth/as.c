@@ -51,7 +51,6 @@ main(int argc, char *argv[])
 	}ARGEND
 
 	initcap();
-	srand(getpid()*time(0));
 	runas(argv[0], argv[1]);
 }
 

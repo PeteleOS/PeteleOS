@@ -43,7 +43,7 @@ main(int argc, char *argv[])
 		buf[n] = '\0';
 		n = strtol(buf, 0, 10);
 		snprint(buf, sizeof buf, "%d", n);
-		netcrypt(key, buf);
+		netcrypt(key, buf, sizeof buf);
 		print("response: %s\n", buf);
 	}
 }

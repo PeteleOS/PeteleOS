@@ -1,9 +1,6 @@
 name: ci
 
 on:
-  #push:
-  #  branches: [main]
-  #pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -13,7 +10,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -52,9 +49,6 @@ jobs:
 
       - name: Build every architecture
         run: ./boot/test build
-
-      #- name: Smoke 386
-      #  run: ./boot/test smoke -386
 
       - name: Smoke amd64
         run: ./boot/test smoke -amd64

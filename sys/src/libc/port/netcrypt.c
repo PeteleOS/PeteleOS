@@ -3,7 +3,7 @@
 #include <auth.h>
 
 int
-netcrypt(void *key, void *chal)
+netcrypt(void *key, void *chal, int nchal)
 {
 	uchar buf[8], *p;
 
@@ -13,6 +13,6 @@ netcrypt(void *key, void *chal)
 		;
 	*p = '\0';
 	encrypt(key, buf, 8);
-	sprint(chal, "%.2ux%.2ux%.2ux%.2ux", buf[0], buf[1], buf[2], buf[3]);
+	snprint(chal, nchal, "%.2ux%.2ux%.2ux%.2ux", buf[0], buf[1], buf[2], buf[3]);
 	return 1;
 }

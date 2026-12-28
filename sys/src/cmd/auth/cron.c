@@ -190,7 +190,6 @@ main(int argc, char *argv[])
 		fatal("cron already running: %r");
 
 	argv0 = "cron";
-	srand(getpid()*time(0));
 	last = time(0);
 	for(;;){
 		readalljobs();

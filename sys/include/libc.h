@@ -395,7 +395,7 @@ extern	double	ldexp(double, int);
 extern	void	longjmp(jmp_buf, int);
 extern	char*	mktemp(char*);
 extern	double	modf(double, double*);
-extern	int	netcrypt(void*, void*);
+extern	int	netcrypt(void*, void*, int);
 extern	void	notejmp(void*, jmp_buf, int);
 extern	void	perror(char*);
 extern	int	postnote(int, int, char *);

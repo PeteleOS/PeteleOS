@@ -11,7 +11,7 @@
  * this was copied from inet's guard.
  */
 static void
-netresp(char *key, long chal, char *answer)
+netresp(char *key, long chal, char *answer, int nanswer)
 {
 	uchar buf[8];
 
@@ -19,7 +19,7 @@ netresp(char *key, long chal, char *answer)
 	snprint((char *)buf, sizeof buf, "%lud", chal);
 	if(encrypt(key, buf, 8) < 0)
 		abort();
-	sprint(answer, "%.8ux", buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3]);
+	snprint(answer, nanswer, "%.8ux", buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3]);
 }
 
 AuthInfo*
@@ -38,7 +38,7 @@ auth_userpasswd(char *user, char *passwd)
 		return nil;
 
 	passtokey(key, passwd);
-	netresp(key, atol(ch->chal), resp);
+	netresp(key, atol(ch->chal), resp, sizeof resp);
 	memset(key, 0, sizeof key);
 
 	ch->resp = resp;

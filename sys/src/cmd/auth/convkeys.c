@@ -72,18 +72,7 @@ main(int argc, char *argv[])
 void
 randombytes(uchar *p, int len)
 {
-	int i, fd;
-
-	fd = open("/dev/random", OREAD);
-	if(fd < 0){
-		fprint(2, "convkeys: can't open /dev/random, using rand()\n");
-		srand(time(0));
-		for(i = 0; i < len; i++)
-			p[i] = rand();
-		return;
-	}
-	read(fd, p, len);
-	close(fd);
+	genrandom(p, len);
 }
 
 void

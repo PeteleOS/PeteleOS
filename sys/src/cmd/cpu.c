@@ -38,6 +38,7 @@ int	dbg;
 int	conndbg;
 int	tls;
 int	sslonly;
+int	allowssl;	/* permit fallback from TLS to SSLv2 (-b) */
 char	*user;
 char	*patternfile;
 char	*origargs;
@@ -81,7 +82,7 @@ char *p9authproto = "p9any";
 void
 usage(void)
 {
-	fprint(2, "usage: cpu [-h system] [-sStv] [-u user] "
+	fprint(2, "usage: cpu [-h system] [-bsStv] [-u user] "
 		"[-a authmethod] [-e 'crypt hash'] [-k keypattern] "
 		"[-P patternfile] [-c cmd arg ...]\n"
 		" or\tcpu [-t] [-C cert] -R\n" );
@@ -245,6 +246,9 @@ main(int argc, char **argv)
 		break;
 	case 'R':			/* From listen; must be last option */
 		rflag = 1;
+		break;
+	case 'b':
+		allowssl = 1;
 		break;
 	case 's':
 		sslonly = 1;
@@ -507,7 +511,7 @@ rexcallsec(int *fd, char *host, char *service, int waitms)
 	return 0;
 }
 
-/* usually try tls first; if tls is not required, try ssl upon failure */
+/* usually try tls first; only fall back to ssl if -b or -s permits it */
 char*
 rexcall(int *fd, char *host, char *service)
 {
@@ -532,7 +536,7 @@ rexcall(int *fd, char *host, char *service)
 		}
 		tls = savedtls;
 	}
-	if (err && !tls) {		/* failed & tls not required? try ssl */
+	if (err && !tls && (allowssl || sslonly)) {	/* failed: try ssl only if permitted */
 		if (conndbg)
 			fprint(2, "%s...", service);
 		err = rexcallsec(fd, host, service, 30*1000);
@@ -693,9 +697,9 @@ netkeysrvauth(int fd, char *user)
 
 /* writes 21 bytes at t, derived from f */
 static void
-mksecret(char *t, uchar *f)
+mksecret(char *t, int n, uchar *f)
 {
-	sprint(t, "%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
+	snprint(t, n, "%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux%2.2ux",
 		f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9]);
 }
 
@@ -763,9 +767,7 @@ p9auth(int fd)
 		return fd;
 
 	/* exchange random numbers */
-	srand(truerand());
-	for(i = 0; i < 4; i++)
-		key[i] = rand();
+	genrandom(key, 4);
 	procsetname("writing p9 key");
 	if(write(fd, key, 4) != 4)
 		return -1;
@@ -775,8 +777,8 @@ p9auth(int fd)
 
 	/* scramble into two secrets */
 	sha1(key, sizeof(key), digest, nil);
-	mksecret(fromclientsecret, digest);
-	mksecret(fromserversecret, digest+10);
+	mksecret(fromclientsecret, sizeof(fromclientsecret), digest);
+	mksecret(fromserversecret, sizeof(fromserversecret), digest+10);
 
 	/* set up encryption */
 	procsetname("push%s client", tls? "tls": "ssl");
@@ -846,9 +848,7 @@ srvp9auth(int fd, char *user)
 		return fd;
 
 	/* exchange random numbers */
-	srand(truerand());
-	for(i = 0; i < 4; i++)
-		key[i+12] = rand();
+	genrandom(key+12, 4);
 	procsetname("reading p9 key");
 	if(readn(fd, key, 4) != 4)
 		return -1;
@@ -858,8 +858,8 @@ srvp9auth(int fd, char *user)
 
 	/* scramble into two secrets */
 	sha1(key, sizeof(key), digest, nil);
-	mksecret(fromclientsecret, digest);
-	mksecret(fromserversecret, digest+10);
+	mksecret(fromclientsecret, sizeof(fromclientsecret), digest);
+	mksecret(fromserversecret, sizeof(fromserversecret), digest+10);
 
 	/* set up encryption */
 	procsetname("push%s server", tls? "tls": "ssl");

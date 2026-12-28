@@ -57,7 +57,7 @@ pushtls(int fd, char *hashalg, char *encalg, int isclient, char *secret, char *d
 		goto error;
 	buf[n] = 0;
 	if(dir)
-		sprint(dir, "#a/tls/%s", buf);
+		snprint(dir, NETPATHLEN, "#a/tls/%s", buf);
 
 	// get application fd
 	snprint(dname, sizeof dname, "#a/tls/%s/data", buf);

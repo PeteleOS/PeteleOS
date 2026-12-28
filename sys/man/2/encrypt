@@ -13,7 +13,7 @@ int	encrypt(void *key, void *data, int len)
 int	decrypt(void *key, void *data, int len)
 .PP
 .B
-int	netcrypt(void *key, void *data)
+int	netcrypt(void *key, void *data, int len)
 .SH DESCRIPTION
 .I Encrypt
 and

@@ -1,5 +1,6 @@
 #include <u.h>
 #include <libc.h>
+#include <libsec.h>
 #include <authsrv.h>
 #include <ctype.h>
 #include <bio.h>
@@ -24,7 +25,6 @@ main(int argc, char *argv[])
 	Acctbio a;
 	Fs *f;
 
-	srand(getpid()*time(0));
 	fmtinstall('K', keyfmt);
 
 	which = 0;
@@ -82,8 +82,7 @@ main(int argc, char *argv[])
 				newkey = 0;
 		}
 		if(newkey)
-			for(i=0; i<DESKEYLEN; i++)
-				key[i] = nrand(256);
+			genrandom((uchar*)key, DESKEYLEN);
 		if(a.user == 0){
 			t = getexpiration(f->keys, u);
 			newbio = querybio(f->who, u, &a);

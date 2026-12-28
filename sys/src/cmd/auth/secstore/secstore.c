@@ -155,9 +155,7 @@ putfile(SConn *conn, char *pf, uchar *buf, ulong len, uchar *key, int nkey)
 	DigestState *sha;
 
 	/* create initialization vector */
-	srand(time(0));			/* doesn't need to be unpredictable */
-	for(i=0; i<AESbsize; i++)
-		IV[i] = 0xff & rand();
+	genrandom(IV, sizeof IV);
 	sha = sha1((uchar*)"aescbc file", 11, nil, nil);
 	sha1(key, nkey, skey, sha);
 	setupAESstate(&aes, skey, AESbsize, IV);

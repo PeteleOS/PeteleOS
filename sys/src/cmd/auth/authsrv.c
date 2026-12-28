@@ -61,7 +61,6 @@ main(int argc, char *argv[])
 	if(db == 0)
 		syslog(0, AUTHLOG, "no /lib/ndb/auth");
 
-	srand(time(0)*getpid());
 	for(;;){
 		if(readn(0, buf, TICKREQLEN) <= 0)
 			exits(0);
@@ -188,7 +187,8 @@ challengebox(Ticketreq *tr)
 	 */
 	memset(buf, 0, sizeof(buf));
 	buf[0] = AuthOK;
-	chal = lnrand(MAXNETCHAL);
+	genrandom((uchar*)&chal, sizeof chal);
+	chal = (long)((ulong)chal % (ulong)MAXNETCHAL);
 	snprint(buf+1, sizeof buf - 1, "%lud", chal);
 	if(write(1, buf, NETCHLEN+1) < 0)
 		exits(0);
@@ -870,13 +870,7 @@ mkkey(char *k)
 void
 randombytes(uchar *buf, int len)
 {
-	int i;
-
-	if(readfile("/dev/random", (char*)buf, len) >= 0)
-		return;
-
-	for(i = 0; i < len; i++)
-		buf[i] = rand();
+	genrandom(buf, len);
 }
 
 /*

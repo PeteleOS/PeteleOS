@@ -10,7 +10,7 @@ cpu \- secure connection to CPU server
 .B -u
 .I user
 ] [
-.B -sStv
+.B -bsStv
 ] [
 .B -a
 .I auth-method
@@ -135,10 +135,12 @@ The connection will be encrypted.
 will attempt to establish a TLS connection first, to service
 .BR cpu-tls .
 TLS will negotiate encryption algorithms common to client and server.
-If a TLS connection fails, and in the absence of
-.BR -t ,
+If a TLS connection fails,
 .I cpu
-will attempt a less-secure SSLv2 connection to service
+will not fall back to SSLv2 unless
+.BR -b
+is given, in which case it will attempt a less-secure SSLv2
+connection to service
 .BR ncpu .
 With
 .BR -s ,
