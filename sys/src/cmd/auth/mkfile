@@ -24,14 +24,17 @@ TARG=\
 	rsafill\
 	rsagen\
 
-DIRS=factotum\
+DIRS=lib\
+	factotum\
 
 OTHEROFILES=\
 	rsa2any.$O\
 
 HFILES=/sys/include/auth.h /sys/include/authsrv.h
 
+LIB=lib.$O.a
 BIN=/$objtype/bin/auth
+CLIB=`{ls lib/*.c}
 
 UPDATE=\
 	mkfile\
@@ -90,7 +93,12 @@ nuke:V:
 	mk nukedirs
 	rm -f *.[$OS] *.[$OS].a [$OS].* y.debug y.output $TARG *.acid
 
-$O.dsa2ssh $O.dsafill $O.dsa2x509 $O.dsa2pub $O.dsa2csr: rsa2any.$O
+lib.$O.a:
+	cd lib
+	mk
+
+$O.%: lib.$O.a
+$O.dsa2ssh $O.dsa2x509 $O.dsa2pub $O.dsa2csr: rsa2any.$O
 $O.rsa2ssh $O.rsafill $O.rsa2x509 $O.rsa2pub $O.rsa2csr $O.rsa2jwk: rsa2any.$O
 
 rsa2ssh.$O rsafill.$O rsa2x509.$O rsa2pub.$O rsa2csr.$O rsa2jwk.$O: rsa2any.h
