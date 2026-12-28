@@ -133,13 +133,15 @@ if [ "$uselinux" = true ]; then
 
 	cp -Rp $MNT/amd64/bin/* amd64/bin
 	cp -Rp $MNT/amd64/lib/* amd64/lib
+	cp -Rp $MNT/amd64/9k*.elf amd64/
 	cp -Rp $MNT/amd64/init amd64
 	cp -Rp $MNT/acme/bin/amd64/* acme/bin/amd64
 else
 	p9cp amd64/bin amd64/bin
 	p9cp amd64/lib amd64/lib
+	p9cpglob amd64 amd64 '9k*.elf'
 	p9cpglob amd64 amd64 init
 	p9cp acme/bin/amd64 acme/bin/amd64
 fi
 
-echo 'amd64 binaries and libraries installed successfully'
+echo 'amd64 binaries, libraries and kernels installed successfully'
