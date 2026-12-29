@@ -34,57 +34,27 @@ cd /mnt/cd
 
 arena = $starena
 # set arenabase for arenastart
-arenabase = `{ venti/printarenapart $arenas | sed -e 's/.*arenabase=//' -e 1q }
-kill printarenapart | rc		# printarenapart leaves a process behind
+arenabase = `{ venti/verifyarena $arenas 2>&1 | sed -e 's/.*arenabase=//' -e 1q }`
 # echo arenabase $arenabase
 
-skipping=yes
 for (track in d[0-9]*) {
 	if (~ track 'd[0-9]*') {
 		echo $0: no tracks in /mnt/cd >[1=2]
 		exit no-tracks
 	}
-	if (~ $skipping yes) {
-		# verify that first track is the expected one
-		type=`{file $track}
-		switch ($"type) {
-		case *': venti arena'
-			name=`{ venti/printarena $track >[2=1] |
-				sed -e 's/.*name=([^ =]+).*/\1/' -e 1q }
-		case *
-			name=NOT-A-VENTI-ARENA
-		}
-		kill printarena | rc	# printarena leaves a process behind
 
-		echo -n first track is $"name'; is that right? '
-		switch (`{read}) {
-		case [yY]*
-			skipping=no
-		case skip
-			skipping=yes
-		case *
-			echo aborting, arena is unchanged. >[1=2]
-			exit 'wrong track'
-		}
-	}
-
-	if (! ~ $skipping yes) {
-		# copy each track into its slot in the arena partition
-		venti/printarena $track >[2=1] | sed 1q | tr -d '\12'
-		kill printarena | rc	# printarena leaves a process behind
-	
-		off = `{arenastart $arena}
-		# echo -n writing $track to $arenas at 8K-block offset $off:
-		sleep 3
-		echo
-		# argh!  something (cdfs?) appends 60K of *stuff* to each
-		# arena on optical disc.  restrain dd.
-		count=`{ echo $arenasize/$blocksize | bc }
-		pump -i 1048576 -o 65536 -d 10 <$track |
-			dd -quiet 1 -count $count -bs $blocksize -of $arenas \
-				-oseek $off
-		arena = `{hoc -e $arena+1}
-	}
+	# copy each track into its slot in the arena partition
+	off = `{arenastart $arena}`
+	# echo -n writing $track to $arenas at 8K-block offset $off:
+	sleep 3
+	echo
+	# argh!  something (cdfs?) appends 60K of *stuff* to each
+	# arena on optical disc.  restrain dd.
+	count=`{ echo $arenasize/$blocksize | bc }
+	pump -i 1048576 -o 65536 -d 10 <$track |
+		dd -quiet 1 -count $count -bs $blocksize -of $arenas \
+			-oseek $off
+	arena = `{hoc -e $arena+1}`
 }
 # when all done, must run venti/checkarenas, fmtisect, fmtbloom, fmtindex,
 # and (the big one) venti/buildindex -b /cfg/pie/venti.conf

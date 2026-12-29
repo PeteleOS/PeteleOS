@@ -72,5 +72,4 @@ bootdir
 	/arm64/bin/ip/ipconfig
 	/arm64/bin/auth/factotum
 	/arm64/bin/fossil/fossil
-	/arm64/bin/venti/venti
 	/arm64/bin/usb/usbd

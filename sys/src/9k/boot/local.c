@@ -183,8 +183,6 @@ int
 connectlocalfossil(void)
 {
 	int fd;
-	char *venti, *f[32], *p;
-	int nf;
 	char partition[128], buf[512];
 	char *dev;
 
@@ -211,7 +209,6 @@ connectlocalfossil(void)
 	}
 
 	settime(1, -1, nil);
-
 
 	/* start fossil.  give it 20% of free memory. */
 	print("fossil(%s)...", partition);
