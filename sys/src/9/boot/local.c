@@ -212,47 +212,6 @@ connectlocalfossil(void)
 
 	settime(1, -1, nil);
 
-	/* make venti available.  give it 20% of free memory. */
-	if((venti = getenv("venti")) && (nf = tokenize(venti, f, nelem(f)))){
-		if((fd = open(f[0], OREAD)) >= 0){
-			print("venti...");
-			memset(buf, 0, sizeof buf);
-			pread(fd, buf, 512, 248*1024);
-			close(fd);
-			if(memcmp(buf, "venti config\n", 13) != 0){
-				print("no venti config found on %s\n", f[0]);
-				return -1;
-			}
-			if(stat("/boot/venti", statbuf, sizeof statbuf) < 0){
-				print("/boot/venti does not exist\n");
-				return -1;
-			}
-			switch(nf){
-			case 1:
-				f[1] = "tcp!127.1!17034";
-			case 2:
-				f[2] = "tcp!127.1!8000";
-			}
-			configloopback();
-			run("/boot/venti", "-m", "20", "-c", f[0],
-				"-a", f[1], "-h", f[2], nil);
-			/*
-			 * If the announce address is tcp!*!foo, then set
-			 * $venti to tcp!127.1!foo instead, which is actually dialable.
-			 */
-			if((p = strstr(f[1], "!*!")) != 0){
-				*p = 0;
-				snprint(buf, sizeof buf, "%s!127.1!%s", f[1], p+3);
-				f[1] = buf;
-			}
-			setenv("venti", f[1]);
-		}else{
-			/* set up the network so we can talk to the venti server */
-			/* this is such a crock. */
-			configip(nf, f, 0);
-			setenv("venti", f[0]);
-		}
-	}
 
 	/* start fossil.  give it 20% of free memory. */
 	print("fossil(%s)...", partition);

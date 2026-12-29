@@ -11,10 +11,8 @@ LIBOFILES=\
 	dcache.$O\
 	disksched.$O\
 	dump.$O\
-	graph.$O\
 	hdisk.$O\
 	hproc.$O\
-	httpd.$O\
 	icache.$O\
 	icachewrite.$O\
 	ifile.$O\
@@ -23,7 +21,6 @@ LIBOFILES=\
 	lumpcache.$O\
 	lumpqueue.$O\
 	part.$O\
-	png.$O\
 	round.$O\
 	score.$O\
 	sortientry.$O\
@@ -35,7 +32,6 @@ LIBOFILES=\
 	utils.$O\
 	unittoull.$O\
 	whack.$O\
-	xml.$O\
 	zblock.$O\
 	zeropart.$O\
 
@@ -46,11 +42,9 @@ LIB=$SLIB # /$objtype/lib/libventi.a
 HFILES=	dat.h\
 	fns.h\
 	stdinc.h\
-	/sys/include/venti.h\
-	/sys/include/httpd.h\
+	/sys/include/venti.h
 
 TARG=\
-	venti\
 	buildindex\
 	checkarenas\
 	checkindex\
@@ -63,18 +57,12 @@ TARG=\
 	fmtindex\
 	fmtisect\
 	mirrorarenas\
-	printarena\
-	printarenapart\
 	rdarena\
 	syncindex\
 	verifyarena\
 	wrarena\
 
 OFILES=
-
-BIN=/$objtype/bin/venti
-
-it:V: $O.venti
 
 CLEANFILES=$CLEANFILES $SLIB
 
@@ -84,9 +72,6 @@ CFLAGS=$CFLAGS -I.
 
 $SLIB: $LIBOFILES
 	ar rvc $SLIB $LIBOFILES
-
-# xml.c:D:	mkxml dat.h
-# 	./mkxml dat.h > xml.c
 
 acid:D: lumpcache.acid
 	cat $prereq >$target

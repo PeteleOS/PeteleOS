@@ -361,10 +361,7 @@ struct VtReq
 	void	*sc;
 };
 
-int	vtsrvhello(VtConn*);
-VtSrv*	vtlisten(char *addr);
-VtReq*	vtgetreq(VtSrv*);
-void	vtrespond(VtReq*);
+
 
 /* client */
 Packet*	vtrpc(VtConn*, Packet*);

@@ -23,9 +23,7 @@ OFILES=\
 	rpc.$O\
 	scorefmt.$O\
 	send.$O\
-	server.$O\
 	sha1.$O\
-	srvhello.$O\
 	strdup.$O\
 	string.$O\
 	time.$O\
@@ -39,7 +37,6 @@ HFILES=\
 </sys/src/cmd/mksyslib
 
 send.$O: queue.h
-server.$O: queue.h
 queue.$O: queue.h
 
 CFLAGS=$CFLAGS -I.

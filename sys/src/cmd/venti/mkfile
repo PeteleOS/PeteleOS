@@ -3,7 +3,6 @@
 TARG=\
 	copy\
 	read\
-	ro\
 	sync\
 	write\
 
@@ -14,7 +13,7 @@ BIN=/$objtype/bin/venti
 
 CFLAGS=$CFLAGS -I.
 
-extra:V: $O.devnull $O.mkroot $O.randtest $O.readlist $O.root
+extra:V: $O.mkroot $O.randtest $O.readlist $O.root
 
 all:V:		srv.all.dir
 install:V:	srv.install.dir
