@@ -22,6 +22,7 @@ createcd(char *file, Cdinfo info)
 {
 	int fd, xfd;
 	Cdimg *cd;
+	Dir *d, *xd;
 
 	if((fd = create(file, ORDWR|OEXCL, 0666)) < 0)
 		return nil;
@@ -29,10 +30,16 @@ createcd(char *file, Cdinfo info)
 	cd = emalloc(sizeof *cd);
 	cd->file = atom(file);
 
-	Binit(&cd->brd, fd, OREAD);
-
 	if((xfd = open(file, ORDWR)) < 0)
 		sysfatal("can't open file again: %r");
+	if((d = dirfstat(fd)) == nil || (xd = dirfstat(xfd)) == nil)
+		sysfatal("can't stat file again: %r");
+	if(d->qid.path != xd->qid.path)
+		sysfatal("file changed while opening: %s", file);
+	free(d);
+	free(xd);
+
+	Binit(&cd->brd, fd, OREAD);
 	Binit(&cd->bwr, xfd, OWRITE);
 
 	Crepeat(cd, 0, 16*Blocksize);
