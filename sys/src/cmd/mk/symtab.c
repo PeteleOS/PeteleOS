@@ -63,6 +63,7 @@ symdel(char *sym, int space)
 			else
 				hash[h] = s->next;
 			free((char *)s);
+			break;
 		}
 }
 

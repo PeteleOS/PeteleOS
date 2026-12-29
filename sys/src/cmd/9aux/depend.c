@@ -1010,9 +1010,8 @@ freedf(Dfile *df)
 		}
 
 	free(df->path);
-	free(df);
 	free(df->dhash);
-	df->dhash = nil;
+	free(df);
 }
 
 /*
