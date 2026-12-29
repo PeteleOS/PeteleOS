@@ -99,6 +99,8 @@ main(int argc, char **argv)
 	if(argc)
 		usage();
 
+	if(namespace == nil)
+		namespace = "/lib/namespace.httpd";
 	if(address == nil)
 		address = "*";
 	if(webroot == nil)
