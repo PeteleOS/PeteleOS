@@ -200,7 +200,6 @@ setup.9fat update
 setup.disk update
 setup.kfs update
 update update
-venti venti
 rdarena venti-backup
 venti-backup venti-backup
 wrarena venti-backup

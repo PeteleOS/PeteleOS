@@ -1491,11 +1491,6 @@ packetstats venti-packet
 packettrailer venti-packet
 packettrim venti-packet
 venti-packet venti-packet
-venti-server venti-server
-vtgetreq venti-server
-vtlisten venti-server
-vtrespond venti-server
-vtsrvhello venti-server
 venti-zero venti-zero
 vtzeroextend venti-zero
 vtzeroscore venti-zero

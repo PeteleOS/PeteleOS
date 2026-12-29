@@ -122,9 +122,7 @@ passed nil log structures.
 .PP
 The server library
 (see
-.IR venti-conn (2)
-and
-.IR venti-server (2))
+.IR venti-conn (2))
 writes debugging information to the log named
 .IR VtServerLog ,
 which defaults to the string

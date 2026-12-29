@@ -361,8 +361,6 @@ struct VtReq
 	void	*sc;
 };
 
-
-
 /* client */
 Packet*	vtrpc(VtConn*, Packet*);
 Packet*	_vtrpc(VtConn*, Packet*, VtFcall*);

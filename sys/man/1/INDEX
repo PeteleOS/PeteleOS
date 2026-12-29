@@ -122,7 +122,6 @@ mahjongg games
 memo games
 sokoban games
 sudoku games
-graph graph
 grep grep
 gview gview
 bunzip2 gzip
@@ -138,18 +137,6 @@ history history
 hoc hoc
 idiff idiff
 join join
-bmp jpg
-gif jpg
-ico jpg
-jpg jpg
-png jpg
-ppm jpg
-togif jpg
-toico jpg
-topng jpg
-toppm jpg
-v210 jpg
-yuv jpg
 kbmap kbmap
 broke kill
 kill kill

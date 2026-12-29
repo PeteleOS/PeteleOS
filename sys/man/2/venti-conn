@@ -207,7 +207,6 @@ as they are sent or received.
 .IR venti (2),
 .IR venti-client (2),
 .IR venti-packet (2),
-.IR venti-server (2),
 .IR venti (6)
 .SH DIAGNOSTICS
 Routines that return pointers return nil on error.

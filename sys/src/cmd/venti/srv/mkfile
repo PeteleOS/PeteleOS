@@ -21,6 +21,7 @@ LIBOFILES=\
 	lumpcache.$O\
 	lumpqueue.$O\
 	part.$O\
+	readifile.$O\
 	round.$O\
 	score.$O\
 	sortientry.$O\
@@ -42,13 +43,15 @@ LIB=$SLIB # /$objtype/lib/libventi.a
 HFILES=	dat.h\
 	fns.h\
 	stdinc.h\
-	/sys/include/venti.h
+	/sys/include/venti.h\
+	/sys/include/httpd.h
 
 TARG=\
 	buildindex\
 	checkarenas\
 	checkindex\
 	clumpstats\
+	cmparenas\
 	conf\
 	findscore\
 	fixarenas\
