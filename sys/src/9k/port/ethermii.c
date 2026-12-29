@@ -265,7 +265,7 @@ miidetach(Mii* mii)
 	for(i = 0; i < NMiiPhy; i++){
 		if(mii->phy[i] == nil)
 			continue;
-		free(mii);
+		free(mii->phy[i]);
 		mii->phy[i] = nil;
 	}
 	free(mii);

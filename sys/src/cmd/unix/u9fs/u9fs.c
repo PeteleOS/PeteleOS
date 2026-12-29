@@ -1604,7 +1604,7 @@ useropen(Fid *fid, int omode, char **ep)
 int
 usercreate(Fid *fid, char *elem, int omode, long perm, char **ep)
 {
-	int o, m;
+	int o, m, fd;
 	char *opath, *npath, *rpath;
 	struct stat st, parent;
 
@@ -1644,9 +1644,36 @@ usercreate(Fid *fid, char *elem, int omode, long perm, char **ep)
 			free(npath);
 			return -1;
 		}
-		if((fid->dir = opendir(npath)) == nil){
+		#ifdef O_NOFOLLOW
+		fd = open(npath, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
+		#else
+		fd = open(npath, O_RDONLY|O_DIRECTORY|O_CLOEXEC);
+		#endif
+		if(fd < 0){
 			*ep = strerror(errno);
-			remove(npath);		/* race */
+			rmdir(npath);
+			free(npath);
+			return -1;
+		}
+		if(fstat(fd, &st) < 0){
+			*ep = strerror(errno);
+			close(fd);
+			rmdir(npath);
+			free(npath);
+			return -1;
+		}
+		if(!S_ISDIR(st.st_mode)){
+			*ep = Eexist;
+			close(fd);
+			rmdir(npath);
+			free(npath);
+			return -1;
+		}
+		fid->dir = fdopendir(fd);
+		if(fid->dir == nil){
+			*ep = strerror(errno);
+			close(fd);
+			rmdir(npath);
 			free(npath);
 			return -1;
 		}

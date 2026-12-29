@@ -725,7 +725,7 @@ putactivity(int recursive)
 	if(start == 0)
 		start = time(nil);
 	now = time(nil);
-	if(Restartmins > 0 && now >= start && now - start > Restartmins*60){
+	if(Restartmins > 0 && now >= start && now > start + Restartmins*60){
 		dnslog("killing all dns procs for timed restart");
 		postnote(PNGROUP, getpid(), "die");
 		dnvars.mutex = 0;
