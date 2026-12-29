@@ -111,7 +111,6 @@ token filter
 vf filter
 fmt fmt
 htmlfmt fmt
-fortune fortune
 freq freq
 4s games
 5s games
@@ -161,7 +160,6 @@ umem leak
 lens lens
 lex lex
 lock lock
-look look
 lc ls
 ls ls
 go.fishing mail
@@ -236,8 +234,6 @@ size size
 sleep sleep
 soelim soelim
 sort sort
-spell spell
-sprog spell
 split split
 src src
 ssh2 ssh2

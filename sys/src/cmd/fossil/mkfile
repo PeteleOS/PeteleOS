@@ -85,7 +85,6 @@ test:V: all
 	echo check >>/srv/test.fscons
 
 #	cp /env/timezone /n/fossil/tmp
-#	cp /lib/words /n/fossil/tmp
 #	dircp /n/sources/plan9/sys/src/cmd/9aux /n/fossil/tmp
 #	>/n/fossil/tmp/lis
 #	chmod +t /n/fossil/tmp/lis
