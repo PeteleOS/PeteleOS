@@ -156,7 +156,9 @@ srvcreate(Chan *c, char *name, int omode, ulong perm)
 	qlock(&srvlk);
 	if(waserror()){
 		free(sp);
+		sp = nil;
 		free(sname);
+		sname = nil;
 		qunlock(&srvlk);
 		nexterror();
 	}

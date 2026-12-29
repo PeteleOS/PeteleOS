@@ -1149,6 +1149,7 @@ userauth(Conn *c, Req *r, char *buf, int ntok, char *toks[])
 		if (writeio(c->dio, c->datafd, p->nlength, n) != n) {
 			sshdebug(c, "authing write failed: %r");
 			free(p);
+			p = nil;
 			r->aux = 0;
 			responderror(r);
 			free(buf);
@@ -1235,6 +1236,7 @@ writectlproc(void *a)
 				sshlog(c, "connect handshake failed: "
 					"tcp conn %s", tcpconn2);
 				free(tcpconn2);
+				tcpconn2 = nil;
 				respexit(c, r, buf, "connect handshake failed");
 			}
 			free(tcpconn2);
@@ -1269,6 +1271,7 @@ writectlproc(void *a)
 				sshlog(c, "accept handshake failed: "
 					"tcp conn %s", tcpconn2);
 				free(tcpconn2);
+				tcpconn2 = nil;
 				shutdown(c);
 				respexit(c, r, buf, "accept handshake failed");
 			}
@@ -2152,6 +2155,7 @@ negotiating(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 			shutdown(c);
 			free(p);
 			free(p2);
+			p2 = nil;
 			closeioproc(c->rio);
 			c->rio = nil;
 			c->rpid = -1;

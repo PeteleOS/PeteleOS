@@ -540,6 +540,7 @@ ipwstat(Chan *c, uchar *dp, int n)
 	d = smalloc(sizeof(Dir)+n);
 	if(waserror()){
 		free(d);
+		d = nil;
 		nexterror();
 	}
 	n = convM2D(dp, n, &d[0], (char*)&d[1]);
@@ -1139,6 +1140,7 @@ ipwrite(Chan* ch, void *v, long n, vlong off)
 		if(waserror()) {
 			qunlock(c);
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf < 1)

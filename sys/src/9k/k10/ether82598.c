@@ -496,6 +496,7 @@ iprint("598 saw ctl msg\n");
 	cb = parsecmd(buf, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 

@@ -1121,6 +1121,7 @@ ipwrite(Chan* ch, void *v, long n, vlong off)
 		if(waserror()) {
 			qunlock(c);
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf < 1)

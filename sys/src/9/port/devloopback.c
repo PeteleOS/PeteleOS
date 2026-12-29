@@ -481,6 +481,7 @@ loopbackwrite(Chan *c, void *va, long n, vlong off)
 		cb = parsecmd(va, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf < 1)

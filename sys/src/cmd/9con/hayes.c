@@ -133,6 +133,7 @@ godial(int data, int ctl, char *number)
 	sprint(dialstr, "ATD%c%s\r", pulsed ? 'P' : 'T', number);
 	if(send(data, dialstr) < 0) {
 		free(dialstr);
+		dialstr = nil;
 		punt("failed write");
 	}
 	free(dialstr);

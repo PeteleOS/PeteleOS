@@ -79,6 +79,7 @@ devtabread(Chan*, void* buf, long n, vlong off)
 
 	if(waserror()){
 		free(alloc);
+		alloc = nil;
 		nexterror();
 	}
 	n = readstr(off, buf, n, alloc);

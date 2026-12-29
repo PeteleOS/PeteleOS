@@ -985,6 +985,7 @@ consread(Chan *c, void *buf, long n, vlong off)
 		}
 		if(waserror()){
 			free(b);
+			b = nil;
 			nexterror();
 		}
 		n = readstr(offset, buf, n, b);
@@ -1129,6 +1130,7 @@ conswrite(Chan *c, void *va, long n, vlong off)
 
 		if(waserror()) {
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		ct = lookupcmd(cb, rebootmsg, nelem(rebootmsg));

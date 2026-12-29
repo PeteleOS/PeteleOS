@@ -1111,6 +1111,7 @@ audiowrite(Chan *c, void *vp, long n, vlong)
 		cb = parsecmd(vp, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 

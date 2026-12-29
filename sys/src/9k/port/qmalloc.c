@@ -416,6 +416,7 @@ mallocreadsummary(Chan*, void *a, long n, long offset)
 	alloc = malloc(16*READSTR);
 	if(waserror()){
 		free(alloc);
+		alloc = nil;
 		nexterror();
 	}
 	mallocreadfmt(alloc, alloc+16*READSTR);

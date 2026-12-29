@@ -247,6 +247,7 @@ flashread(Chan *c, void *buf, long n, vlong offset)
 			error(Enomem);
 		if(waserror()){
 			free(s);
+			s = nil;
 			nexterror();
 		}
 		o = seprint(s, s+READSTR, "%#2.2ux %#4.4ux %d %q\n",
@@ -325,6 +326,7 @@ flashwrite(Chan *c, void *buf, long n, vlong offset)
 		cb = parsecmd(buf, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		ct = lookupcmd(cb, flashcmds, nelem(flashcmds));

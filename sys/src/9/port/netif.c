@@ -376,6 +376,7 @@ netifwstat(Netif *nif, Chan *c, uchar *db, int n)
 	m = convM2D(db, n, &dir[0], (char*)&dir[1]);
 	if(m == 0){
 		free(dir);
+		dir = nil;
 		error(Eshortstat);
 	}
 	if(!emptystr(dir[0].uid)){
@@ -519,6 +520,7 @@ openfile(Netif *nif, int id)
 			f->in = qopen(nif->limit, Qmsg, 0, 0);
 			if(f->in == nil){
 				free(f);
+				f = nil;
 				exhausted("memory");
 			}
 			*fp = f;

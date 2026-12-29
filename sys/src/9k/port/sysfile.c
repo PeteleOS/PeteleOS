@@ -1121,6 +1121,7 @@ bindmount(int ismount, int fd, int afd, char* arg0, char* arg1, int flag, char* 
 
 		if(waserror()){
 			free(spec);
+			spec = nil;
 			nexterror();
 		}
 

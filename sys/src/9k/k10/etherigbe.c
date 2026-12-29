@@ -689,6 +689,7 @@ igbectl(Ether* edev, void* buf, long n)
 	cb = parsecmd(buf, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 

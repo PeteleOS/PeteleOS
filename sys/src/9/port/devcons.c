@@ -905,6 +905,7 @@ consread(Chan *c, void *buf, long n, vlong off)
 		}
 		if(waserror()){
 			free(b);
+			b = nil;
 			nexterror();
 		}
 		n = readstr((ulong)offset, buf, n, b);
@@ -949,6 +950,7 @@ consread(Chan *c, void *buf, long n, vlong off)
 				devtab[i]->dc, devtab[i]->name);
 		if(waserror()){
 			free(b);
+			b = nil;
 			nexterror();
 		}
 		n = readstr((ulong)offset, buf, n, b);
@@ -1061,6 +1063,7 @@ conswrite(Chan *c, void *va, long n, vlong off)
 
 		if(waserror()) {
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		ct = lookupcmd(cb, rebootmsg, nelem(rebootmsg));

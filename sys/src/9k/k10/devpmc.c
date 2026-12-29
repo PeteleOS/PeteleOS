@@ -201,6 +201,7 @@ pmcread(Chan *c, void *a, long n, vlong offset)
 	s = malloc(PmcCtlRdStr);
 	if(waserror()){
 		free(s);
+		s = nil;
 		nexterror();
 	}
 
@@ -309,6 +310,7 @@ pmcwrite(Chan *c, void *a, long n, vlong)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	if(cb->nf < 1)

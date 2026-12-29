@@ -1707,6 +1707,7 @@ acpiwrite(Chan *c, void *a, long n, vlong off)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, ctls, nelem(ctls));
@@ -1722,6 +1723,7 @@ acpiwrite(Chan *c, void *a, long n, vlong off)
 		r->spc = acpiregid(cb->f[2]);
 		if(r->spc < 0){
 			free(r);
+			r = nil;
 			reg = nil;
 			error("bad region type");
 		}
@@ -1738,6 +1740,7 @@ acpiwrite(Chan *c, void *a, long n, vlong off)
 		r->accsz = strtoul(cb->f[5], nil, 0);
 		if(r->accsz < 1 || r->accsz > 4){
 			free(r);
+			r = nil;
 			reg = nil;
 			error("bad region access size");
 		}

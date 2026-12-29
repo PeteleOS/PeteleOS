@@ -1338,6 +1338,7 @@ procctlreq(Proc *p, char *va, int n)
 	cb = parsecmd(va, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 

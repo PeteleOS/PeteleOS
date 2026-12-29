@@ -634,6 +634,7 @@ Fail:
 		free(ilen);
 		free(iperm);
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	/* record names, lengths and perms of all named files */

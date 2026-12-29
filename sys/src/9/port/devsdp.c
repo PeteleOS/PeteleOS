@@ -621,6 +621,7 @@ sdpwrite(Chan *ch, void *a, long n, vlong off)
 		if(waserror()) {
 			qunlock(c);
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf == 0)

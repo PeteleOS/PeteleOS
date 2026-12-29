@@ -951,6 +951,7 @@ ctlread(Chan *c, void *a, long n, vlong offset)
 	se = s + READSTR;
 	if(waserror()){
 		free(us);
+		us = nil;
 		nexterror();
 	}
 	if(q == Qctl)
@@ -1196,6 +1197,7 @@ epctl(Ep *ep, Chan *c, void *a, long n)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, epctls, nelem(epctls));
@@ -1415,6 +1417,7 @@ usbctl(void *a, long n)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, usbctls, nelem(usbctls));

@@ -167,6 +167,7 @@ wdread(Chan* c, void* a, long n, vlong off)
 			error(Enomem);
 		if(waserror()){
 			free(p);
+			p = nil;
 			nexterror();
 		}
 

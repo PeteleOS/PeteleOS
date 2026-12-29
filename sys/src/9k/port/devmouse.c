@@ -390,6 +390,7 @@ mousewrite(Chan *c, void *va, long n, vlong)
 		cb = parsecmd(va, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 

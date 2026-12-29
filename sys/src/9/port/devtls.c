@@ -1649,6 +1649,7 @@ tlswrite(Chan *c, void *a, long n, vlong off)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	if(cb->nf < 1)
@@ -1717,6 +1718,7 @@ tlswrite(Chan *c, void *a, long n, vlong off)
 			freeSec(tos);
 			freeSec(toc);
 			free(x);
+			x = nil;
 			nexterror();
 		}
 		m = dec64(x, m, p, strlen(p));

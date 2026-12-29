@@ -569,6 +569,7 @@ uartwrite(Chan *c, void *buf, long n, vlong)
 		if(waserror()){
 			qunlock(p);
 			free(cmd);
+			cmd = nil;
 			nexterror();
 		}
 

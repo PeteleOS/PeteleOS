@@ -212,6 +212,7 @@ tracewrite(Chan *c, void *a, long n, vlong)
 	cb = parsecmd(a, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, proccmd, nelem(proccmd));

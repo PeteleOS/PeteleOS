@@ -192,6 +192,7 @@ mmcswitchfunc(SDio *io, int arg)
 	if(waserror()){
 		print("mmcswitchfunc error\n");
 		sdfree(buf);
+		buf = nil;
 		nexterror();
 	}
 	io->iosetup(0, buf, n, 1);

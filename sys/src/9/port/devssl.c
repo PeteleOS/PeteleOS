@@ -351,6 +351,7 @@ sslwstat(Chan *c, uchar *db, int n)
 	m = convM2D(db, n, &dir[0], (char*)&dir[1]);
 	if(m == 0){
 		free(dir);
+		dir = nil;
 		error(Eshortstat);
 	}
 
@@ -848,11 +849,13 @@ sslput(Dstate *s, Block * volatile b)
 static void
 setsecret(OneWay *w, uchar *secret, int n)
 {
-	if(w->secret)
-		free(w->secret);
+	uchar *s;
 
-	w->secret = smalloc(n);
-	memmove(w->secret, secret, n);
+	/* smalloc can be interrupted: keep w->secret valid until it returns */
+	s = smalloc(n);
+	memmove(s, secret, n);
+	free(w->secret);
+	w->secret = s;
 	w->slen = n;
 }
 
@@ -1118,6 +1121,7 @@ sslwrite(Chan *c, void *a, long n, vlong)
 
 	if(waserror()){
 		free(x);
+		x = nil;
 		nexterror();
 	}
 	if(strcmp(buf, "fd") == 0){

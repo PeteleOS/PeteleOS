@@ -1633,14 +1633,13 @@ usercreate(Fid *fid, char *elem, int omode, long perm, char **ep)
 			free(npath);
 			return -1;
 		}
-		if(stat(npath, &st) >= 0 || errno != ENOENT){
-			*ep = Eexist;
-			free(npath);
-			return -1;
-		}
-		/* race */
 		if(mkdir(npath, (perm|0400)&0777) < 0){
-			*ep = strerror(errno);
+			/* stat only to choose the error message */
+			m = errno;
+			if(stat(npath, &st) >= 0 || errno != ENOENT)
+				*ep = Eexist;
+			else
+				*ep = strerror(m);
 			free(npath);
 			return -1;
 		}

@@ -358,6 +358,7 @@ eventlogread(void *a, long n)
 		/* the concern here is page faults in memmove below */
 		if(waserror()){
 			free(buf);
+			buf = nil;
 			qunlock(&events);
 			nexterror();
 		}
@@ -1553,6 +1554,7 @@ unitctlwrite(Aoedev *d, void *db, long n)
 	if(waserror()){
 		qunlock(d);
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, cmds, nelem(cmds));
@@ -1633,6 +1635,7 @@ unitwrite(Chan *c, void *db, long n, vlong off)
 			error(Enomem);
 		if(waserror()){
 			free(buf);
+			buf = nil;
 			nexterror();
 		}
 		memmove(buf, d->config, d->nconfig);
@@ -1709,7 +1712,9 @@ newdev(long major, long minor, int n)
 	f = mallocz(sizeof *f * Maxframes, 1);
 	if (!d || !f) {
 		free(d);
+		d = nil;
 		free(f);
+		f = nil;
 		error("aoe device allocation failure");
 	}
 	d->nframes = n;
@@ -1725,6 +1730,7 @@ newdev(long major, long minor, int n)
 	if(d->unit == -1){
 		free(d->frames);
 		free(d);
+		d = nil;
 		error("too many units");
 	}
 	d->dl = d->dltab;
@@ -2540,6 +2546,7 @@ topctlwrite(void *db, long n)
 	cb = parsecmd(db, n);
 	if(waserror()){
 		free(cb);
+		cb = nil;
 		nexterror();
 	}
 	ct = lookupcmd(cb, cmds, nelem(cmds));

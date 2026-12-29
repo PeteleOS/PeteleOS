@@ -377,6 +377,7 @@ bridgewrite(Chan *c, void *a, long n, vlong off)
 		if(waserror()) {
 			qunlock(b);
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf == 0)

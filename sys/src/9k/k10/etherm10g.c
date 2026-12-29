@@ -1423,6 +1423,7 @@ m10gctl(Ether *e, void *v, long n)
 	c = parsecmd(v, n);
 	if(waserror()){
 		free(c);
+		c = nil;
 		nexterror();
 	}
 	t = lookupcmd(c, ctab, nelem(ctab));

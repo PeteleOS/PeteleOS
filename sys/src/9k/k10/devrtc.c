@@ -206,6 +206,7 @@ rtcread(Chan* c, void* buf, long n, vlong off)
 
 		if(waserror()){
 			free(start);
+			start = nil;
 			nexterror();
 		}
 		memmove(buf, start, t - offset);
@@ -281,6 +282,7 @@ rtcwrite(Chan* c, void* buf, long n, vlong off)
 		start = a = smalloc(n);
 		if(waserror()){
 			free(start);
+			start = nil;
 			nexterror();
 		}
 		memmove(a, buf, n);

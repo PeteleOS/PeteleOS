@@ -159,6 +159,7 @@ vgaread(Chan* c, void* a, long n, vlong off)
 			error(Enomem);
 		if(waserror()){
 			free(p);
+			p = nil;
 			nexterror();
 		}
 
@@ -429,6 +430,7 @@ vgawrite(Chan* c, void* a, long n, vlong off)
 		cb = parsecmd(a, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		vgactl(cb);

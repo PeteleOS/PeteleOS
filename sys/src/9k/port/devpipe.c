@@ -62,12 +62,14 @@ pipeattach(char *spec)
 	p->q[0] = qopen(PIPEQSIZE, 0, 0, 0);
 	if(p->q[0] == 0){
 		free(p);
+		p = nil;
 		exhausted("memory");
 	}
 	p->q[1] = qopen(PIPEQSIZE, 0, 0, 0);
 	if(p->q[1] == 0){
 		free(p->q[0]);
 		free(p);
+		p = nil;
 		exhausted("memory");
 	}
 
@@ -186,6 +188,7 @@ pipewstat(Chan* c, uchar* db, long n)
 	dir = smalloc(sizeof(Dir)+n);
 	if(waserror()){
 		free(dir);
+		dir = nil;
 		nexterror();
 	}
 	m = convM2D(db, n, &dir[0], (char*)&dir[1]);

@@ -803,6 +803,7 @@ sdbio(Chan* c, int write, char* a, long len, uvlong off)
 		error(Enomem);
 	if(waserror()){
 		sdfree(b);
+		b = nil;
 		if(!(unit->inquiry[1] & SDinq1removable))
 			decref(&sdev->r);		/* gadverdamme! */
 		nexterror();
@@ -874,6 +875,7 @@ sdrio(SDreq* r, void* a, long n)
 
 	if(waserror()){
 		sdfree(data);
+		data = nil;
 		r->data = nil;
 		nexterror();
 	}
@@ -1266,6 +1268,7 @@ sdwrite(Chan* c, void* a, long n, vlong off)
 		cb = parsecmd(a, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(cb->nf == 0)
@@ -1335,6 +1338,7 @@ sdwrite(Chan* c, void* a, long n, vlong off)
 			qunlock(&unit->ctl);
 			decref(&sdev->r);
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
 		if(unit->vers != c->qid.vers)
