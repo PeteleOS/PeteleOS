@@ -141,7 +141,7 @@ span(void)
 		/* 
 		 * add strings to text segment
 		 */
-		c = rnd(c, 8);
+		c = (vlong)rnd(c, 8);
 		for(i=0; i<NHASH; i++)
 		for(s = hash[i]; s != S; s = s->link) {
 			if(s->type != SSTRING)
@@ -154,7 +154,7 @@ span(void)
 		}
 	}
 
-	c = rnd(c, 8);
+	c = (vlong)rnd(c, 8);
 
 	setext = lookup("etext", 0);
 	if(setext != S) {

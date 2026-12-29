@@ -303,6 +303,8 @@ addhist(long line, int type)
 
 	u = malloc(sizeof(Auto));
 	s = malloc(sizeof(Sym));
+	if(u == nil || s == nil)
+		sysfatal("out of memory");
 	s->name = malloc(2*(histfrogp+1) + 1);
 
 	u->asym = s;

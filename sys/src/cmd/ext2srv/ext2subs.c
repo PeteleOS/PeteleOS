@@ -1311,7 +1311,11 @@ create_dir(Xfile *fdir, char *name, int mode)
 	
 	inode->i_size = xf->block_size;	
 	buf = getbuf(xf, baddr);
-	
+	if(!buf){
+		putbuf(ibuf);
+		return -1;
+	}
+
 	de = (DirEntry *)buf->iobuf;
 	de->inode = inr;
 	de->name_len = 1;
@@ -1748,7 +1752,7 @@ truncfile(Xfile *f)
 	inode->i_atime = inode->i_mtime = time(0);
 	inode->i_blocks = 0;
 	inode->i_size = 0;
-	memset(inode->i_block, 0, EXT2_N_BLOCKS*sizeof(ulong));
+	memset(inode->i_block, 0, sizeof(inode->i_block));
 	dirtybuf(ibuf);
 	putbuf(ibuf);
 	chat("trunc ok...");

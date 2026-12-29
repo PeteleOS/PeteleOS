@@ -1141,6 +1141,8 @@ rtl8169pci(void)
 		}
 
 		ctlr = malloc(sizeof(Ctlr));
+		if(ctlr == nil)
+			panic("out of memory");
 		ctlr->port = port;
 		ctlr->pcidev = p;
 		ctlr->pciv = i;

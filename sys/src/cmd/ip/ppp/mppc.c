@@ -142,6 +142,8 @@ compinit(PPP *ppp)
 	Cstate *cs;
 
 	cs = mallocz(sizeof(Cstate), 1);
+	if(cs == nil)
+		sysfatal("out of memory");
 	cs->hist = &cs->arenas[0];
 	cs->ohist = &cs->arenas[1];
 	compreset(cs);
@@ -465,6 +467,8 @@ uncinit(PPP *ppp)
 	Uncstate *s;
 
 	s = mallocz(sizeof(Uncstate), 1);
+	if(s == nil)
+		sysfatal("out of memory");
 
 	s->count = 0xfff;	/* count of non existant last packet */
 	memmove(s->startkey, ppp->key, 16);

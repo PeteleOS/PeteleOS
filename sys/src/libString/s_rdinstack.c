@@ -21,6 +21,8 @@ s_allocinstack(char *file)
 		return nil;
 
 	sp = malloc(sizeof *sp);
+	if(sp == nil)
+		return nil;
 	sp->depth = 0;
 	sp->fp[0] = fp;
 	return sp;

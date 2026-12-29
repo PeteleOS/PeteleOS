@@ -1165,6 +1165,8 @@ vtfileflush(VtFile *f)
 
 	assert(ISLOCKED(f));
 	b = fileload(f, &e);
+	if(b == nil)
+		return -1;
 	if(!(e.flags&VtEntryLocal)){
 		vtblockput(b);
 		return 0;

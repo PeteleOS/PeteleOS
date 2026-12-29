@@ -1098,7 +1098,7 @@ sendrequest(char *a, char *b)
 		n += strlen(b)+1;
 	if(n >= sizeof(buf))
 		fatal("proto request too long");
-	strcpy(buf, a);
+	strecpy(buf, buf+sizeof buf, a);
 	if(b != nil){
 		strcat(buf, " ");
 		strcat(buf, b);

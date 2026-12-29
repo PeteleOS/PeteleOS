@@ -83,6 +83,10 @@ dosfs(Xfs *xf)
 	}
 
 	bp = malloc(sizeof(Dosbpb));
+	if(bp == nil){
+		putsect(p);
+		return -1;
+	}
 	memset(bp, 0, sizeof(Dosbpb));	/* clear lock */
 	xf->ptr = bp;
 	xf->fmt = 1;
@@ -1004,7 +1008,7 @@ writefile(Xfile *f, void *vbuf, long offset, long count)
 	if(rcnt > 0)
 		length = offset+rcnt;
 	else if(dp->addr && dp->clust){
-		c = bp->clustsize*bp->sectsize;
+		c = (ulong)bp->clustsize*bp->sectsize;
 		if(dp->iclust > (dlen+c-1)/c)
 			length = c*dp->iclust;
 	}
@@ -1036,7 +1040,7 @@ truncfile(Xfile *f, long length)
 		if(n <= 0)
 			putfat(xf, clust, 0);
 		else
-			n -= bp->clustsize*bp->sectsize;
+			n -= (ulong)bp->clustsize*bp->sectsize;
 		clust = next;
 	}
 	unmlock(bp);

@@ -266,7 +266,7 @@ void casepo(void)
 	}
 	po1 = po;
 	po = i;
-	if (TROFF & !ascii)
+	if (TROFF && !ascii)
 		esc += po - po1;
 }
 

@@ -161,7 +161,7 @@ main(int argc, char *argv[])
 			INITRND = 0x200000;
 		break;
 	case 5:	/* elf32 executable */
-		HEADR = rnd(Ehdr32sz+3*Phdr32sz, 16);
+		HEADR = (vlong)rnd(Ehdr32sz+3*Phdr32sz, 16);
 		if(INITTEXT == -1)
 			INITTEXT = 0xf0110000L;
 		if(INITDAT == -1)
@@ -170,7 +170,7 @@ main(int argc, char *argv[])
 			INITRND = 4096;
 		break;
 	case 6:	/* ELF64 executable */
-		HEADR = rnd(Ehdr64sz+3*Phdr64sz, 16);
+		HEADR = (vlong)rnd(Ehdr64sz+3*Phdr64sz, 16);
 		if(INITTEXT == -1)
 			INITTEXT = 0x200000+HEADR;
 		if(INITDAT == -1)
@@ -738,6 +738,8 @@ addhist(long line, int type)
 
 	u = malloc(sizeof(Auto));
 	s = malloc(sizeof(Sym));
+	if(u == nil || s == nil)
+		sysfatal("out of memory");
 	s->name = malloc(2*(histfrogp+1) + 1);
 
 	u->asym = s;

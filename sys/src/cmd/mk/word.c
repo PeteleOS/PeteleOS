@@ -51,6 +51,8 @@ wtos(Word *w, int sep)
 	}
 	insert(buf, 0);
 	cp = strdup(buf->start);
+	if(cp == nil)
+		sysfatal("out of memory");
 	freebuf(buf);
 	return(cp);
 }

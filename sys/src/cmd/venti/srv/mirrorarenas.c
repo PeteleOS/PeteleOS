@@ -323,8 +323,8 @@ mirror(Arena *sa, Arena *da)
 	}
 	
 	clumpmax = sa->clumpmax;
-	di = end - da->diskstats.clumps/clumpmax * blocksize;
-	si = end - (sa->diskstats.clumps+clumpmax-1)/clumpmax * blocksize;
+	di = end - (ulong)(da->diskstats.clumps/clumpmax) * blocksize;
+	si = end - (ulong)((sa->diskstats.clumps+clumpmax-1)/clumpmax) * blocksize;
 
 	if(sa->diskstats.sealed){
 		/*

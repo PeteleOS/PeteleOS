@@ -247,7 +247,7 @@ malloc(uintptr size)
 
 	initialalloc();
 	v = poolalloc(mainmem, size + Npadbytes);
-	if(Npadptrs && v != nil) {
+	if(Npadptrs != 0 && v != nil) {
 		v = (uintptr *)v + Npadptrs;
 		setmalloctag(v, getcallerpc(&size));
 		setrealloctag(v, 0);
@@ -262,7 +262,7 @@ mallocz(uintptr size, int clr)
 
 	initialalloc();
 	v = poolalloc(mainmem, size+Npadbytes);
-	if(Npadptrs && v != nil){
+	if(Npadptrs != 0 && v != nil){
 		v = (uintptr *)v + Npadptrs;
 		setmalloctag(v, getcallerpc(&size));
 		setrealloctag(v, 0);
@@ -279,7 +279,7 @@ mallocalign(uintptr size, uintptr align, vlong offset, uintptr span)
 
 	initialalloc();
 	v = poolallocalign(mainmem, size+Npadbytes, align, offset-Npadbytes, span);
-	if(Npadptrs && v != nil){
+	if(Npadptrs != 0 && v != nil){
 		v = (uintptr *)v + Npadptrs;
 		setmalloctag(v, getcallerpc(&size));
 		setrealloctag(v, 0);

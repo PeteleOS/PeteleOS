@@ -839,7 +839,7 @@ io(void)
 		if(debug)
 			fprint(2, "ramfs %d:<-%F\n", pid, &thdr);
 
-		if(thdr.type<0 || thdr.type>=nelem(fcalls) || !fcalls[thdr.type])
+		if(thdr.type>=nelem(fcalls) || !fcalls[thdr.type])
 			err = "bad fcall type";
 		else if(((fid=newfid(thdr.fid))==nil || !fid->ram) && needfid[thdr.type])
 			err = "fid not in use";

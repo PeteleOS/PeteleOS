@@ -339,6 +339,8 @@ p9anyauth(Fcall *rx, Fcall *tx)
 	char *ep;
 
 	sp = malloc(sizeof(AuthSession));
+	if(sp == nil)
+		return "out of memory";
 	f = newauthfid(rx->afid, sp, &ep);
 	if (f == nil) {
 		free(sp);

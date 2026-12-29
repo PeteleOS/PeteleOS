@@ -121,8 +121,7 @@ static	void
 cant(char *s)
 {
 	char buf[100];
-	strncpy(buf, "can't happen: ", sizeof(buf));
-	strcat(buf, s);
+	snprint(buf, sizeof(buf), "can't happen: %s", s);
 	rcerror(buf);
 }
 

@@ -316,7 +316,7 @@ cmdDot(int argc, char* argv[])
 		 */
 		if((fd = open(argv[0], OREAD)) < 0)
 			return cliError(". open %s: %r", argv[0]);
-		f = vtmalloc(dir->length+1);
+		f = vtmalloc(length+1);
 		if((l = read(fd, f, length)) < 0){
 			vtfree(f);
 			close(fd);

@@ -44,7 +44,7 @@ fmtuserstring(Fmt* f, char* a, char* suffix)
 	}
 	a = validaddr(a, 1, 0);
 	n = ((char*)vmemchr(a, 0, 0x7fffffff) - a) + 1;
-	t = smalloc(n);
+	t = smalloc(n+1);
 	memmove(t, a, n);
 	t[n] = 0;
 	fmtprint(f, "%#p/\"%s\"%s", a, t, suffix);

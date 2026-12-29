@@ -116,6 +116,8 @@ addword(Word **words, int *nwordp, char *s, int l, int indent, int bol)
 	Word *w;
 
 	w = malloc(sizeof(Word)+l+1);
+	if(w == nil)
+		exits("out of memory");
 	memmove(w->text, s, l);
 	w->text[l] = '\0';
 	w->indent = indent;

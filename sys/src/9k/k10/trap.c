@@ -44,6 +44,8 @@ intrenable(int irq, void (*f)(Ureg*, void*), void* a, int tbdf, char *name)
 	}
 
 	v = malloc(sizeof(Vctl));
+	if(v == nil)
+		panic("out of memory");
 	v->isintr = 1;
 	v->irq = irq;
 	v->tbdf = tbdf;
@@ -151,6 +153,8 @@ trapenable(int vno, void (*f)(Ureg*, void*), void* a, char *name)
 	if(vno < 0 || vno > IdtMAX)
 		panic("trapenable: vno %d", vno);
 	v = malloc(sizeof(Vctl));
+	if(v == nil)
+		panic("out of memory");
 	v->type = "trap";
 	v->tbdf = BUSUNKNOWN;
 	v->f = f;

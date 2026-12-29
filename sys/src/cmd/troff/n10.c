@@ -76,7 +76,7 @@ static int getnrfont(FILE *fp)	/* read the nroff description file */
 {
 	Chwid chtemp[NCHARS];
 	static Chwid chinit;
-	int i, nw, n, wid, code, type;
+	int i, nw, n, wid = 1, code, type;
 	char buf[100], ch[100], s1[100], s2[100];
 	wchar_t wc;
 
@@ -91,7 +91,8 @@ static int getnrfont(FILE *fp)	/* read the nroff description file */
 	skipline(fp);
 	nw = ALPHABET;
 	while (fgets(buf, sizeof buf, fp) != NULL) {
-		sscanf(buf, "%s %s %[^\n]", ch, s1, s2);
+		if(sscanf(buf, "%99s %99s %99[^\n]", ch, s1, s2) != 3)
+			continue;
 		if (!eq(s1, "\"")) {	/* genuine new character */
 			sscanf(s1, "%d", &wid);
 		} /* else it's a synonym for prev character, */
@@ -240,7 +241,7 @@ void n_ptinit(void)
 	ics = EM * 2;
 	dtab = 8 * t.Em;
 	for (i = 0; i < 16; i++)
-		tabtab[i] = dtab * (i + 1);
+		tabtab[i] = (ulong)dtab * (i + 1);
 	pl = 11 * INCH;
 	po = PO;
 	spacesz = SS;

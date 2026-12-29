@@ -126,8 +126,8 @@ main(int argc, char **argv)
 		cmd[0] = '!';
 		cmd[1] = '\0';
 		while(p = ARGF()) {
-			strcat(cmd, " ");
-			strcat(cmd, p);
+			strecpy(cmd+strlen(cmd), cmd+sizeof cmd, " ");
+			strecpy(cmd+strlen(cmd), cmd+sizeof cmd, p);
 		}
 		break;
 	case 'k':
@@ -453,7 +453,7 @@ netkeyauth(int fd)
 	if(readln(resp, sizeof(resp)) < 0)
 		return -1;
 	if(*resp != 0)
-		strcpy(chall, resp);
+		strecpy(chall, chall+sizeof chall, resp);
 	writestr(fd, chall, "challenge/response", 1);
 
 	for(;;){

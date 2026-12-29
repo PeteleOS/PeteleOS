@@ -317,7 +317,7 @@ whichfw(Pcidev *p)
 	print("m10g: %d lanes; ecrc=%d; ", lanes, ecrc);
 	if(s = getconf("myriforce")){
 		i = atoi(s);
-		if(i != 4*KiB || i != 2*KiB)
+		if(i != 4*KiB && i != 2*KiB)
 			i = 2*KiB;
 		print("fw = %d [forced]\n", i);
 		return i;
@@ -340,7 +340,7 @@ parseeprom(Ctlr *c)
 	dprint("m10g eprom:\n");
 	s = c->eprom;
 	bits = 3;
-	for(i = 0; s[i] && i < Epromsz; i++){
+	for(i = 0; i < Epromsz && s[i]; i++){
 		l = strlen(s+i);
 		dprint("\t%s\n", s+i);
 		if(strncmp(s+i, "MAC=", 4) == 0 && l == 4+12+5){

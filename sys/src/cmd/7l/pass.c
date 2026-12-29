@@ -109,14 +109,14 @@ dodata(void)
 			diag("%s: no size", s->name);
 			v = 1;
 		}
-		v = rnd(v, 4);
+		v = (vlong)rnd(v, 4);
 		s->value = v;
 		if(v > MINSIZ)
 			continue;
 		if(v >= 16)
-			orig = rnd(orig, 16);
+			orig = (vlong)rnd(orig, 16);
 		else if(v >= 8)
-			orig = rnd(orig, 8);
+			orig = (vlong)rnd(orig, 8);
 		s->value = orig;
 		orig += v;
 		s->type = SDATA1;
@@ -136,9 +136,9 @@ dodata(void)
 		}
 		v = s->value;
 		if(v >= 16)
-			orig = rnd(orig, 16);
+			orig = (vlong)rnd(orig, 16);
 		else if(v >= 8)
-			orig = rnd(orig, 8);
+			orig = (vlong)rnd(orig, 8);
 		s->value = orig;
 		orig += v;
 	}
@@ -157,9 +157,9 @@ dodata(void)
 			continue;
 		v = s->value;
 		if(v >= 16)
-			orig = rnd(orig, 16);
+			orig = (vlong)rnd(orig, 16);
 		else if(v >= 8)
-			orig = rnd(orig, 8);
+			orig = (vlong)rnd(orig, 8);
 		s->value = orig;
 		orig += v;
 	}

@@ -198,10 +198,10 @@ init(Vga* vga, Ctlr* ctlr)
 	if(vga->mode->ehs == 0)
 		vga->mode->ehs = vga->mode->ehb;
 	t2r4->g[CrtHs] = (vga->mode->ehs-vga->mode->shs)/crtclocks;
-	t2r4->g[CrtVac] = vga->mode->y * zoom;
-	t2r4->g[CrtVbl] = (vga->mode->vt-vga->mode->y) * zoom;
-	t2r4->g[CrtVfp] = (vga->mode->vrs-vga->mode->y) * zoom;
-	t2r4->g[CrtVs] = (vga->mode->vre-vga->mode->vrs) * zoom;
+	t2r4->g[CrtVac] = (ulong)vga->mode->y * zoom;
+	t2r4->g[CrtVbl] = (ulong)(vga->mode->vt-vga->mode->y) * zoom;
+	t2r4->g[CrtVfp] = (ulong)(vga->mode->vrs-vga->mode->y) * zoom;
+	t2r4->g[CrtVs] = (ulong)(vga->mode->vre-vga->mode->vrs) * zoom;
 	t2r4->g[CrtZoom] = 0;
 
 	/*

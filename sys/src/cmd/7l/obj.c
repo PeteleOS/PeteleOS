@@ -468,6 +468,8 @@ zaddr(uchar *p, Adr *a, Sym *h[])
 
 	case D_FCONST:
 		a->ieee = malloc(sizeof(Ieee));
+		if(a->ieee == nil)
+			sysfatal("out of memory");
 		a->ieee->l = p[4] | (p[5]<<8) |
 			(p[6]<<16) | (p[7]<<24);
 		a->ieee->h = p[8] | (p[9]<<8) |
@@ -663,8 +665,10 @@ addhist(long line, int type)
 	int i, j, k;
 
 	u = malloc(sizeof(Auto));
-	memset(u, 0, sizeof(Auto));
 	s = malloc(sizeof(Sym));
+	if(u == nil || s == nil)
+		sysfatal("out of memory");
+	memset(u, 0, sizeof(Auto));
 	memset(s, 0, sizeof(Sym));
 	s->name = malloc(2*(histfrogp+1) + 1);
 
@@ -1138,6 +1142,8 @@ Prog*
 prg(void)
 {
 	Prog *p = malloc(sizeof(Prog));
+	if(p == nil)
+		sysfatal("out of memory");
 	*p = zprg;
 	return p;
 }

@@ -666,7 +666,7 @@ addgraph(int n)
 	if(ngraph>0 && graph[ngraph-1].colindex==nadd%Ncolor)
 		nadd++;
 	ograph = graph;
-	graph = emalloc(nmach*(ngraph+1)*sizeof(Graph));
+	graph = emalloc((ulong)nmach*(ngraph+1)*sizeof(Graph));
 	for(i=0; i<nmach; i++)
 		for(j=0; j<ngraph; j++)
 			graph[i*(ngraph+1)+j] = ograph[i*ngraph+j];
@@ -734,7 +734,7 @@ dropgraph(int which)
 	/* convert n to index in graph table */
 	n = which2index(which);
 	ograph = graph;
-	graph = emalloc(nmach*(ngraph-1)*sizeof(Graph));
+	graph = emalloc((ulong)nmach*(ngraph-1)*sizeof(Graph));
 	for(i=0; i<nmach; i++){
 		for(j=0; j<n; j++)
 			graph[i*(ngraph-1)+j] = ograph[i*ngraph+j];

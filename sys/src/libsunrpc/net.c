@@ -29,8 +29,8 @@ sunNetListen(void *v)
 		if(!sunSrvFd(a->srv, fd))
 			close(fd);
 	}
-	free(a);
 	close(a->fd);
+	free(a);
 }
 
 int

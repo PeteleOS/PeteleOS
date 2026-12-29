@@ -35,7 +35,7 @@ usage(void)
 }
 
 static int
-csquery(DS *ds, char *clone, char *dest)
+csquery(DS *ds, char *clone, int nclone, char *dest, int ndest)
 {
 	int n, fd;
 	char *p, buf[Maxstring];
@@ -52,8 +52,8 @@ csquery(DS *ds, char *clone, char *dest)
 		}
 
 		/* no connection server, don't translate */
-		snprint(clone, sizeof(clone), "%s/%s/clone", ds->netdir, ds->proto);
-		strcpy(dest, ds->rem);
+		snprint(clone, nclone, "%s/%s/clone", ds->netdir, ds->proto);
+		strecpy(dest, dest+ndest, ds->rem);
 		return 0;
 	}
 
@@ -85,8 +85,8 @@ csquery(DS *ds, char *clone, char *dest)
 	}
 
 	*p++ = 0;
-	strcpy(clone, buf);
-	strcpy(dest, p);
+	strecpy(clone, clone+nclone, buf);
+	strecpy(dest, dest+ndest, p);
 	return 0;
 }
 
@@ -377,7 +377,7 @@ main(int argc, char **argv)
 
 	if(ds.netdir == 0)
 		ds.netdir = net;
-	if(csquery(&ds, clone, dest) < 0){
+	if(csquery(&ds, clone, sizeof clone, dest, sizeof dest) < 0){
 		fprint(2, "%s: %s: %r\n", argv0, argv[0]);
 		exits(0);
 	}

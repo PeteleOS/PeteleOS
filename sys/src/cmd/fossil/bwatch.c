@@ -169,7 +169,7 @@ parent(uchar c[VtScoreSize], int *off)
 }
 
 static void
-addChild(uchar p[VtEntrySize], uchar c[VtEntrySize], int off)
+addChild(uchar p[VtScoreSize], uchar c[VtScoreSize], int off)
 {
 	uint h;
 	WEntry *w;

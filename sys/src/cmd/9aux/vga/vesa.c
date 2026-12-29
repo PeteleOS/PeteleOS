@@ -881,7 +881,7 @@ parseedid128(Edid *e, void *v)
 {
 	static uchar magic[8] = { 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00 };
 	uchar *p, *q, sum;
-	int dpms, estab, i, m, vid;
+	int dpms, estab, i, j, m, vid;
 	Mode mode;
 
 	memset(e, 0, sizeof *e);
@@ -1030,8 +1030,8 @@ fprint(2, "%.8H\n", p);
 			case 0xFB:	/* extra color point data */
 				break;
 			case 0xFA:	/* extra standard timing identifications */
-				for(i=0; i<6; i++)
-					if(decodesti(&mode, p+5+2*i) == 0)
+				for(j=0; j<6; j++)
+					if(decodesti(&mode, p+5+2*j) == 0)
 						e->modelist = addmode(e->modelist, mode);
 				break;
 			}

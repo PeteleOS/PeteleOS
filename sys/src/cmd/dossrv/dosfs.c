@@ -737,7 +737,7 @@ rwstat(void)
 	 * we only allow truncates for now.
 	 */
 	if(wdir.length!=~0 && wdir.length!=dir.length){
-		if(wdir.length > dir.length || !dir.mode & 0222){
+		if(wdir.length > dir.length || !(dir.mode & 0222)){
 			errno = Eperm;
 			goto out;
 		}

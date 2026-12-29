@@ -247,7 +247,7 @@ Reread:
 			goto Error;
 		}
 		err = G8(&p);
-		if(err < 0 || err > nelem(NBerr) || NBerr[err] == nil)
+		if(err >= nelem(NBerr) || NBerr[err] == nil)
 			werrstr("NBT: %d - unknown error", err);
 		else
 			werrstr("NBT: %s", NBerr[err]);

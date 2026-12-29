@@ -43,8 +43,8 @@ threadmain(int argc, char *argv[])
 	if(mainindex->bloom && loadbloom(mainindex->bloom) < 0)
 		sysfatal("can't load bloom filter: %r");
 
-	if(bcmem < maxblocksize * (mainindex->narenas + mainindex->nsects * 4 + 16))
-		bcmem = maxblocksize * (mainindex->narenas + mainindex->nsects * 4 + 16);
+	if(bcmem < (ulong)maxblocksize * (mainindex->narenas + mainindex->nsects * 4 + 16))
+		bcmem = (ulong)maxblocksize * (mainindex->narenas + mainindex->nsects * 4 + 16);
 	if(0) fprint(2, "initialize %lld bytes of disk block cache\n",
 		(vlong)bcmem);
 	initdcache(bcmem);

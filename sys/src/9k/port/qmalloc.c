@@ -382,7 +382,7 @@ mallocreadfmt(char* s, char* e)
 
 //		if(n != 0)
 //			p = seprint(p, e, "q%d %d\n", i, n);
-		t += n * i*sizeof(Header);
+		t += (ulong)n * i*sizeof(Header);
 	}
 	p = seprint(p, e, "quick: %ud bytes total\n", t);
 
@@ -445,7 +445,7 @@ mallocsummary(void)
 		}
 		QUNLOCK(&qlist->lk);
 
-		t += n * i*sizeof(Header);
+		t += (ulong)n * i*sizeof(Header);
 	}
 	print("quick: %ud bytes total\n", t);
 

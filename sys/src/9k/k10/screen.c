@@ -65,7 +65,7 @@ screensize(int x, int y, int z, ulong chan)
 		int width = (x*z)/BI2WD;
 		void *p;
 
-		p = malloc(width*BY2WD*y);
+		p = malloc((ulong)width*BY2WD*y);
 		if(p == nil)
 			error("no memory for vga soft screen");
 		gscreendata.bdata = softscreen = p;

@@ -459,7 +459,7 @@ release(Ctlr *ctlr)
 	free(ctlr->dcba), ctlr->dcba = nil;
 	free(ctlr->sba), ctlr->sba = nil;
 	if(ctlr->sbp != nil){
-		dmaflush(0, ctlr->sbp, ctlr->nscratch*ctlr->pagesize);
+		dmaflush(0, ctlr->sbp, (ulong)ctlr->nscratch*ctlr->pagesize);
 		free(ctlr->sbp);
 		ctlr->sbp = nil;
 	}
@@ -558,14 +558,14 @@ init(Hci *hp)
 		error(Enomem);
 	if(ctlr->nscratch != 0){
 		ctlr->sba = mallocalign(ctlr->nscratch*8, 64, 0, ctlr->pagesize);
-		ctlr->sbp = mallocalign(ctlr->nscratch*ctlr->pagesize, ctlr->pagesize, 0, 0);
+		ctlr->sbp = mallocalign((ulong)ctlr->nscratch*ctlr->pagesize, ctlr->pagesize, 0, 0);
 		if(ctlr->sba == nil || ctlr->sbp == nil)
 			error(Enomem);
 		for(i=0, p = ctlr->sbp; i<ctlr->nscratch; i++, p += ctlr->pagesize){
 			memset(p, 0, ctlr->pagesize);
 			ctlr->sba[i] = PCIWADDR(p);
 		}
-		dmaflush(1, ctlr->sbp, ctlr->nscratch*ctlr->pagesize);
+		dmaflush(1, ctlr->sbp, (ulong)ctlr->nscratch*ctlr->pagesize);
 		dmaflush(1, ctlr->sba, ctlr->nscratch*8);
 		ctlr->dcba[0] = PCIWADDR(ctlr->sba);
 	} else {

@@ -107,8 +107,15 @@ pass(int fd)
 		if(memcmp(crypted, key, sizeof key))
 			continue;
 		/* clean up memory */
-		memset(crypted, 0, sizeof crypted);
-		memset(key, 0, sizeof key);
+		{
+			volatile char *p;
+			int j;
+
+			for(p = crypted, j = 0; j < sizeof crypted; j++)
+				p[j] = 0;
+			for(p = key, j = 0; j < sizeof key; j++)
+				p[j] = 0;
+		}
 		return;
 	}
 }

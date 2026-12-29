@@ -212,6 +212,8 @@ xfopen(Xfid *xf, int flag)
 	chat("open(\"%s\", %d)...", xp->name, omode);
 	s = xp->s;
 	opfid = newfid(s);
+	if(opfid == nil)
+		return -1;
 	setfid(s, xf->urfid);
 	s->f.newfid = opfid - s->fids;
 	s->f.nwname = 0;
@@ -277,6 +279,8 @@ xfwalkcr(int type, Xfid *xf, String *elem, long perm)
 	xp = xf->xp;
 	s = xp->s;
 	nfid = newfid(s);
+	if(nfid == nil)
+		return 0;
 	setfid(s, xf->urfid);
 	s->f.newfid = nfid - s->fids;
 	if(type == Tcreate){
@@ -318,6 +322,10 @@ xfwalkcr(int type, Xfid *xf, String *elem, long perm)
 		newxf->opfid = nfid;
 		nfid->owner = &newxf->opfid;
 		nfid = newfid(s);
+		if(nfid == nil){
+			xpclear(newxp);
+			return 0;
+		}
 		setfid(s, xf->urfid);
 		s->f.newfid = nfid - s->fids;
 		s->f.nwname = 1;

@@ -224,7 +224,7 @@ static void
 consProc(void*)
 {
 	Q *q;
-	int argc, i, n, r;
+	int argc, i, j, n, r;
 	char *argv[20], buf[Nq], *lp, *wbuf;
 	char procname[64];
 
@@ -285,8 +285,8 @@ consProc(void*)
 					argc--;
 				console.nl = 0;
 				lp = console.l;
-				for(i = 0; i < argc; i++)
-					lp += sprint(lp, "%q ", argv[i]);
+				for(j = 0; j < argc; j++)
+					lp += sprint(lp, "%q ", argv[j]);
 				console.nl = lp - console.l;
 				vtfree(wbuf);
 				qWrite(console.oq, "^W\n", 3);

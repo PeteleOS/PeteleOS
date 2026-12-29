@@ -99,7 +99,7 @@ asmb(void)
 		seek(cout, OFFSET, 0);
 		break;
 	case 6:	/* no header, padded segments */
-		OFFSET = rnd(HEADR+textsize, INITRND);
+		OFFSET = (vlong)rnd(HEADR+textsize, INITRND);
 		seek(cout, OFFSET, 0);
 		break;
 	}

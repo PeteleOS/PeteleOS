@@ -311,7 +311,7 @@ init(Vga* vga, Ctlr* ctlr)
 	case 0x5631:				/* ViRGE */
 	case 0x8A01:				/* ViRGE/[DG]X */
 		if(id == 0x8A01){
-			x = mode->x * ((mode->z + 7) / 8);
+			x = (ulong)mode->x * ((mode->z + 7) / 8);
 			x = (x + 7) / 8;
 			vga->crt[0x91] = x & 0xFF;
 			vga->crt[0x90] = (x >> 8) | 0x80;
@@ -414,7 +414,7 @@ init(Vga* vga, Ctlr* ctlr)
 		vga->crt[0x90] |= (x>>8) & 0x07;
 
 	case 0x8D04:				/* ProSavage DDR, K.Okamoto */
-		x = mode->x * ((mode->z + 7) / 8);
+		x = (ulong)mode->x * ((mode->z + 7) / 8);
 		x = (x + 7) / 8;
 		vga->crt[0x91] = x & 0xFF;
 		vga->crt[0x90] = (x >> 8) | 0x80;

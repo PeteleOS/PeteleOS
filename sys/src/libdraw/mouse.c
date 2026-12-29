@@ -95,6 +95,8 @@ initmouse(char *file, Image *i)
 	char *t, *sl;
 
 	mc = mallocz(sizeof(Mousectl), 1);
+	if(mc == nil)
+		return nil;
 	if(file == nil)
 		file = "/dev/mouse";
 	mc->file = strdup(file);

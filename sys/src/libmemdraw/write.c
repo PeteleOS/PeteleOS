@@ -41,7 +41,7 @@ writememimage(int fd, Memimage *i)
 
 	r = i->r;
 	bpl = bytesperline(r, i->depth);
-	n = Dy(r)*bpl;
+	n = (ulong)Dy(r)*bpl;
 	data = malloc(n);
 	ncblock = _compblocksize(r, i->depth);
 	outbuf = malloc(ncblock);
@@ -61,7 +61,7 @@ writememimage(int fd, Memimage *i)
 			dy = CHUNK/bpl;
 		nb = unloadmemimage(i, Rect(r.min.x, miny, r.max.x, miny+dy),
 			data+(miny-r.min.y)*bpl, dy*bpl);
-		if(nb != dy*bpl)
+		if(nb != (ulong)dy*bpl)
 			goto ErrOut;
 	}
 	snprint(hdr, sizeof hdr, "compressed\n%11s %11d %11d %11d %11d ",

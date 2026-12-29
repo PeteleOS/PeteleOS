@@ -55,7 +55,7 @@ muxkbd(int kfd, int cfd)
 int
 muxproc(Mux *m, Muxproc *p, int fd, void (*f)(int, int), int type)
 {
-	memset(p, 0, sizeof p);
+	memset(p, 0, sizeof *p);
 	p->type = -1;
 	switch(p->pid = rfork(RFPROC|RFFDG)){
 	case -1:

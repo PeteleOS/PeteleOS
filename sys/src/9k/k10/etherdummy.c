@@ -262,6 +262,8 @@ scan(void)
 		}
 
 		c = malloc(sizeof *c);
+		if(c == nil)
+			panic("out of memory");
 		c->rbsz = Rbsz;
 		if(reset(c)){
 			print("dummy: can't reset\n");

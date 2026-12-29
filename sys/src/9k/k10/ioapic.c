@@ -127,6 +127,8 @@ ioapicintrinit(int bustype, int busno, int apicno, int intin, int devno, u32int 
 	}
 	rdt->ref++;
 	rbus = malloc(sizeof(*rbus));
+	if(rbus == nil)
+		panic("out of memory");
 	rbus->rdt = rdt;
 	rbus->bustype = bustype;
 	rbus->devno = devno;

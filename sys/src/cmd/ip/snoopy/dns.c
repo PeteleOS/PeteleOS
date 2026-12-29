@@ -73,7 +73,7 @@ char *rrtname[] =
 static char*
 rrtypestr(int t)
 {
-	char buf[20];
+	static char buf[20];
 
 	if(t >= 0 && t < nelem(rrtname) && rrtname[t])
 		return rrtname[t];
@@ -463,7 +463,7 @@ rrfree(RR *rp)
 	RR *nrp;
 	Txt *t;
 
-	assert(rp->magic = RRmagic);
+	assert(rp->magic == RRmagic);
 	assert(!rp->cached);
 
 	dp = rp->owner;

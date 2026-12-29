@@ -390,7 +390,8 @@ memspace(Cisdat *cis, int asize, int lsize, int host)
 static void
 tentry(PCMslot *pp, Cisdat *cis, int )
 {
-	uchar c, i, feature;
+	uchar c, feature;
+	int i;
 	PCMconftab *ct;
 
 	if(pp->nctab >= nelem(pp->ctab))

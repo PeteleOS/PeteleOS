@@ -230,7 +230,7 @@ tdevice(int ttype, int len)
 		if(readc(&size) != 1)
 			return;
 		len--;
-		bytes = ((size>>3)+1) * 512 * (1<<(2*(size&0x7)));
+		bytes = (ulong)((size>>3)+1) * 512 * (1<<(2*(size&0x7)));
 
 		if(ttype == 1)
 			ttname = "device";
@@ -565,7 +565,8 @@ misc(void)
 void
 tentry(int ttype, int len)
 {
-	uchar c, i, feature;
+	uchar c, feature;
+	int i;
 	char *tname;
 	char buf[16];
 

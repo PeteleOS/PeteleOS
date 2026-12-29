@@ -323,7 +323,7 @@ regcpy(Regio *dio, uintptr da, Regio *sio, uintptr sa, long len, int align)
 		da += align;
 		sa += align;
 	}
-	return n*align;
+	return (ulong)n*align;
 }
 
 /*
@@ -674,6 +674,8 @@ acpimsct(uchar *p, int len)
 	int off;
 
 	msct = mallocz(sizeof(Msct), 1);
+	if(msct == nil)
+		panic("out of memory");
 	msct->ndoms = l32get(p+40) + 1;
 	msct->nclkdoms = l32get(p+44) + 1;
 	msct->maxpa = l64get(p+48);
@@ -683,6 +685,8 @@ acpimsct(uchar *p, int len)
 	off = l32get(p+36);
 	for(p += off; p < pe; p += 22){
 		st = mallocz(sizeof(Mdom), 1);
+		if(st == nil)
+			panic("out of memory");
 		st->next = nil;
 		st->start = l32get(p+2);
 		st->end = l32get(p+6);
@@ -700,6 +704,8 @@ static Atable*
 acpihpet(uchar *p, int)
 {
 	hpet = mallocz(sizeof(Hpet), 1);
+	if(hpet == nil)
+		panic("out of memory");
 	p += 36;
 
 	hpet->id = l32get(p);
@@ -849,6 +855,8 @@ acpislit(uchar *p, int len)
 
 	pe = p + len;
 	slit = malloc(sizeof(*slit));
+	if(slit == nil)
+		panic("out of memory");
 	slit->rowlen = l64get(p+36);
 	slit->e = malloc(slit->rowlen*sizeof(SlEntry*));
 	for(i = 0; i < slit->rowlen; i++)
@@ -999,6 +1007,8 @@ acpimadt(uchar *p, int len)
 	int stlen, id;
 
 	apics = mallocz(sizeof(Madt), 1);
+	if(apics == nil)
+		panic("out of memory");
 	apics->lapicpa = l32get(p+36);
 	apics->pcat = l32get(p+40);
 	apics->st = nil;

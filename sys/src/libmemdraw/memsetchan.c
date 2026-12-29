@@ -22,7 +22,7 @@ memsetchan(Memimage *i, ulong chan)
 	bytes = 1;
 	for(cc=chan, j=0, k=0; cc; j+=NBITS(cc), cc>>=8, k++){
 		t=TYPE(cc);
-		if(t < 0 || t >= NChan){
+		if(t >= NChan){
 			werrstr("bad channel string");
 			return -1;
 		}

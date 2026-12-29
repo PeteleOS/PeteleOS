@@ -322,7 +322,7 @@ main(int argc, char **argv)
 //fprint(2, "\t%d\n", c);
 			Bputc(&bio, c);
 		}
-		allocend = allocstart+x*y*resolution;
+		allocend = allocstart+(ulong)x*y*resolution;
 		for(; u < allocend; u+=resolution)
 			Bputc(&bio, NoColor);
 	}else{

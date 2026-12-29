@@ -357,7 +357,7 @@ expandarg(char *arg, char *buf)
 	len = strlen(arg);
 	if(n + len >= MAXARG - 1)
 		return 0;
-	strcpy(&buf[n], arg);
+	strecpy(&buf[n], buf+MAXARG, arg);
 	return &buf[n+len+1];
 }
 

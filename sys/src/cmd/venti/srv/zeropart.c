@@ -11,6 +11,8 @@ zeropart(Part *part, int blocksize)
 
 	fprint(2, "clearing %s\n", part->name);
 	b = alloczblock(MaxIoSize, 1, blocksize);
+	if(b == nil)
+		sysfatal("out of memory");
 
 	w = 0;
 	for(addr = PartBlank; addr + MaxIoSize <= part->size; addr += MaxIoSize){

@@ -268,13 +268,14 @@ static char *
 mkpath(Mkaux *mkaux, char *prefix, char *elem)
 {
 	char *p;
-	int n;
+	int n, lp;
 
-	n = strlen(prefix) + strlen(elem) + 2;
+	lp = strlen(prefix);
+	n = lp + strlen(elem) + 2;
 	p = emalloc(mkaux, n);
-	strcpy(p, prefix);
-	strcat(p, "/");
-	strcat(p, elem);
+	memmove(p, prefix, lp);
+	p[lp] = '/';
+	memmove(p+lp+1, elem, strlen(elem)+1);
 	return p;
 }
 

@@ -2110,7 +2110,7 @@ copy(Blk *hptr, int size)
 		ospace("copy");
 	}
 	memmove(ptr, hptr->beg, sz);
-	if (size-sz > 0)
+	if (size > sz)
 		memset(ptr+sz, 0, size-sz);
 	if((hdr = hfree) == 0)
 		hdr = morehd();

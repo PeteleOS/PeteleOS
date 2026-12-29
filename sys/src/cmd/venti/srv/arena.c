@@ -178,7 +178,7 @@ writeclumpinfo(Arena *arena, int clump, ClumpInfo *ci)
 u64int
 arenadirsize(Arena *arena, u32int clumps)
 {
-	return ((clumps / arena->clumpmax) + 1) * arena->blocksize;
+	return (uvlong)((clumps / arena->clumpmax) + 1) * arena->blocksize;
 }
 
 /*
@@ -538,6 +538,8 @@ sumarena(Arena *arena)
 	flushdcache();
 	memset(&s, 0, sizeof s);
 	b = alloczblock(bs, 0, arena->part->blocksize);
+	if(b == nil)
+		sysfatal("out of memory");
 	e = arena->base + arena->size;
 	for(a = arena->base - arena->blocksize; a + arena->blocksize <= e; a += bs){
 		disksched();
@@ -761,7 +763,7 @@ getcib(Arena *arena, int clump, int writing, CIBlock *rock)
 		mode = OREAD;
 
 	cib->data = getdblock(arena->part,
-		arena->base + arena->size - (block + 1) * arena->blocksize, mode);
+		arena->base + arena->size - (ulong)(block + 1) * arena->blocksize, mode);
 	if(cib->data == nil)
 		return nil;
 	return cib;

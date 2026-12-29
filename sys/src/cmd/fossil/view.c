@@ -115,6 +115,8 @@ allocBlock(void)
 	Block *b;
 
 	b = mallocz(sizeof(Block)+h.blockSize, 1);
+	if(b == nil)
+		sysfatal("out of memory");
 	b->data = (void*)&b[1];
 	return b;
 }
@@ -283,6 +285,8 @@ copyEntry(Entry e)
 	Entry *p;
 
 	p = mallocz(sizeof *p, 1);
+	if(p == nil)
+		sysfatal("out of memory");
 	*p = e;
 	return p;
 }
@@ -293,6 +297,8 @@ copyMetaBlock(MetaBlock mb)
 	MetaBlock *p;
 
 	p = mallocz(sizeof mb, 1);
+	if(p == nil)
+		sysfatal("out of memory");
 	*p = mb;
 	return p;
 }
@@ -310,6 +316,8 @@ stringnode(char *fmt, ...)
 	Tnode *t;
 
 	t = mallocz(sizeof(Tnode), 1);
+	if(t == nil)
+		sysfatal("out of memory");
 	va_start(arg, fmt);
 	t->str = vsmprint(fmt, arg);
 	va_end(arg);
@@ -518,6 +526,8 @@ initxblock(Block *b, char *s, int (*gen)(void*, Block*, int, Tnode**), void *arg
 	if(gen == nil)
 		gen = nilgen;
 	t = mallocz(sizeof(Xblock), 1);
+	if(t == nil)
+		sysfatal("out of memory");
 	t->b = b;
 	t->gen = gen;
 	t->arg = arg;
@@ -571,6 +581,8 @@ xentryexpand(Tnode *tt)
 
 	t->nkid = 1;
 	t->kid = mallocz(sizeof(t->kid[0])*t->nkid, 1);
+	if(t->kid == nil)
+		sysfatal("out of memory");
 	t->kid[0] = initxsource(t->e, 1);
 }
 
@@ -580,6 +592,8 @@ initxentry(Entry e)
 	Xentry *t;
 
 	t = mallocz(sizeof *t, 1);
+	if(t == nil)
+		sysfatal("out of memory");
 	t->nkid = -1;
 	t->str = smprint("Entry gen=%#ux psize=%d dsize=%d depth=%d flags=%#ux size=%lld score=%V",
 		e.gen, e.psize, e.dsize, e.depth, e.flags, e.size, e.score);
@@ -855,6 +869,8 @@ atreeinit(char *arg)
 		z = nil;
 	}
 	a = mallocz(sizeof(Atree), 1);
+	if(a == nil)
+		sysfatal("out of memory");
 	if(strncmp(arg, "vac:", 4) == 0){
 		if(!parseScore(score, arg+4, strlen(arg+4))){
 			fprint(2, "cannot parse score\n");

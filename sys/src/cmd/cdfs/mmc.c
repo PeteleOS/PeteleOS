@@ -1233,11 +1233,11 @@ alltrackinfo(Drive *drive, int first, int last)
 		/* allow for lower apparent capacity due to reserved spares */
 		cap = (vlong)track->end * track->bs;
 		osfx = drive->laysfx;
-		if (cap >= 101*GB)
+		if (cap >= (vlong)101*GB)
 			drive->laysfx = "-ql";		/* 128GB nominal */
-		else if (cap >= 51*GB)
+		else if (cap >= (vlong)51*GB)
 			drive->laysfx = "-tl";		/* 100GB nominal */
-		else if (cap >= 26*GB)
+		else if (cap >= (vlong)26*GB)
 			drive->laysfx = "-dl";		/* 50GB nominal */
 		else
 			drive->laysfx = "";		/* 25GB nominal */

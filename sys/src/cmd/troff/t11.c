@@ -69,7 +69,7 @@ static int checkfont(char *name)
 	for (i = 1; i <= 10; i++) {
 		if (fgets(buf, sizeof buf, fp) == NULL)
 			break;
-		sscanf(buf, "%s", buf2);
+		sscanf(buf, "%299s", buf2);
 		if (buf2[0] == '#') {
 			i--;
 			continue;

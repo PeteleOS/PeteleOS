@@ -138,7 +138,7 @@ void setn(void)
 			return;
  		case 'S':
  			buf[0] = j = 0;	
- 			for( i = 0; tabtab[i] != 0 && i < NTAB; i++) {
+ 			for( i = 0; i < NTAB && tabtab[i] != 0; i++) {
  				if (i > 0)
  					buf[j++] = ' ';
  				sprintf(&buf[j], "%d", tabtab[i] & TABMASK);

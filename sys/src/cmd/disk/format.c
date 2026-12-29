@@ -274,7 +274,7 @@ main(int argc, char **argv)
 	/* commit */
 	dosfs(dos, writepbs, disk, label, argc-1, argv+1, 1);
 
-	print("used %lld bytes\n", fatlast*clustersize*disk->secsize);
+	print("used %lld bytes\n", (vlong)fatlast*clustersize*disk->secsize);
 	exits(0);
 }
 
@@ -394,7 +394,7 @@ dosfs(int dofat, int dopbs, Disk *disk, char *label, int argc, char *argv[], int
 		fatal("cannot format fat with type %s: geometry unknown\n", type);
 
 	if(fflag){
-		disk->size = t->bytes*t->sectors*t->heads*t->tracks;
+		disk->size = (uvlong)t->bytes*t->sectors*t->heads*t->tracks;
 		disk->secsize = t->bytes;
 		disk->secs = disk->size / disk->secsize;
 	}
@@ -502,7 +502,7 @@ Tryagain:
 		 */
 		clusters = 0;
 		for(i=0;; i++){
-			fatsecs = (fatbits*clusters + 8*secsize - 1)/(8*secsize);
+			fatsecs = ((ulong)fatbits*clusters + 8*secsize - 1)/(8*secsize);
 			rootsecs = volsecs/200;
 			rootfiles = rootsecs * (secsize/sizeof(Dosdir));
 			if(rootfiles > 512){

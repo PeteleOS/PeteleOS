@@ -728,7 +728,7 @@ changefont(Font *f)
 	if(fsp >= 0 && fstack[fsp])
 		strcpy(token, fstack[fsp]->end);
 	if(f != nil)
-		strcat(token, f->start);
+		strecpy(token+strlen(token), token+sizeof token, f->start);
 	fstack[++fsp] = f;
 	return token;
 }
@@ -743,7 +743,7 @@ changebackfont(void)
 		fsp--;
 	}
 	if(fsp >= 0 && fstack[fsp])
-		strcat(token, fstack[fsp]->start);
+		strecpy(token+strlen(token), token+sizeof token, fstack[fsp]->start);
 	return token;
 }
 

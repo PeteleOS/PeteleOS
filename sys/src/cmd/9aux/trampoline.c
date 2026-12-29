@@ -180,6 +180,8 @@ getendpoints(char *dir)
 	char *p;
 
 	ep = malloc(sizeof(*ep));
+	if(ep == nil)
+		sysfatal("out of memory");
 	ep->net = strdup(dir);
 	p = strchr(ep->net+1, '/');
 	if(p == nil){

@@ -97,7 +97,7 @@ main(int argc, char *argv[])
 	screenr.min.y = atoi(buf+2*12);
 	screenr.max.x = atoi(buf+3*12);
 	screenr.max.y = atoi(buf+4*12);
-	screenbuf = malloc(bypp*Dx(screenr)*Dy(screenr));
+	screenbuf = malloc((ulong)bypp*Dx(screenr)*Dy(screenr));
 	if(screenbuf == nil){
 		fprint(2, "lens: buffer malloc failed: %r\n");
 		exits("malloc");
@@ -233,7 +233,7 @@ magnify(void)
 	if(yy+dd > Dy(screenr))
 		dd = Dy(screenr)-yy;
 	seek(screenfd, 5*12+bypp*yy*Dx(screenr), 0);
-	if(readn(screenfd, screenbuf+bypp*yy*Dx(screenr), bypp*Dx(screenr)*dd) != bypp*Dx(screenr)*dd){
+	if(readn(screenfd, screenbuf+(ulong)bypp*yy*Dx(screenr), (ulong)bypp*Dx(screenr)*dd) != (ulong)bypp*Dx(screenr)*dd){
 		fprint(2, "lens: can't read screen: %r\n");
 		return;
 	}

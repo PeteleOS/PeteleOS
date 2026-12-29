@@ -731,6 +731,8 @@ new(int c, Node *l, Node *r)
 	Node *n;
 
 	n = malloc(sizeof(Node));
+	if(n == nil)
+		sysfatal("out of memory");
 	n->c = c;
 	n->l = l;
 	n->r = r;

@@ -1394,7 +1394,7 @@ guessarena(vlong offset0, int anum, ArenaHead *head, Arena *arena,
 				nb1 = (minclumps+ncib-1)/ncib;
 				minclumps += (v+ClumpSize+VtMaxLumpSize-1)/(ClumpSize+VtMaxLumpSize);
 				nb2 = (minclumps+ncib-1)/ncib;
-				eoffset -= (nb2-nb1)*arena->blocksize;
+				eoffset -= (vlong)(nb2-nb1)*arena->blocksize;
 			}
 
 			if(haveclump(cl.info.score))
@@ -1532,7 +1532,7 @@ guessarena(vlong offset0, int anum, ArenaHead *head, Arena *arena,
 	 * Can't write into the actual data.
 	 */
 	v = offset0 + arena->size - arena->blocksize;
-	v -= (clumps+ncib-1)/ncib * arena->blocksize;
+	v -= (ulong)((clumps+ncib-1)/ncib) * arena->blocksize;
 	if(v < lastclumpend){
 		v = offset0 + arena->size - arena->blocksize;
 		clumps = (v-lastclumpend)/arena->blocksize * ncib;

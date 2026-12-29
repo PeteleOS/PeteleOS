@@ -806,6 +806,8 @@ fpolygon* rd_fpoly(FILE* fin, int *lineno)
 	if (sscanf(buf,"%lg%lg%1s",&q.x,&q.y,junk) != 2)
 		return 0;
 	fp = malloc(sizeof(fpolygon));
+	if(fp == nil)
+		sysfatal("out of memory");
 	allocn = 4;
 	fp->p = malloc(allocn*sizeof(fpoint));
 	fp->p[0] = q;
@@ -1897,6 +1899,8 @@ void do_emenu(int but, Mouse* m)
 e_action* save_act(e_action* a0, e_index typ)
 {					/* append new e_action for status quo */
 	e_action* a = malloc(sizeof(e_action));
+	if(a == nil)
+		sysfatal("out of memory");
 	a->link = a0;
 	a->pt.x = a->pt.y = 0.0;
 	a->amt = cur_sel.fp->c.thick;

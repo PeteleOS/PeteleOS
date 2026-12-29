@@ -269,7 +269,7 @@ lo0bits(unsigned int *y)
 	if (!(x & 1)) {
 		k++;
 		x >>= 1;
-		if (!x & 1)
+		if (x == 0)
 			return 32;
 	}
 	*y = x;

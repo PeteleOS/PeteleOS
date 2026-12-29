@@ -562,8 +562,8 @@ bcastmembers(Fs *fs, Console *c, char *msg, Fid *f)
 	for(fl = c->flist; fl != nil && strlen(buf) + 64 < sizeof(buf); fl = fl->cnext){
 		if(f == fl)
 			continue;
-		strcat(buf, ", ");
-		strcat(buf, fl->user);
+		strecpy(buf+strlen(buf), buf+sizeof(buf), ", ");
+		strecpy(buf+strlen(buf), buf+sizeof(buf), fl->user);
 	}
 	strcat(buf, "]\n");
 

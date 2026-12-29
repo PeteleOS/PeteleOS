@@ -322,7 +322,7 @@ int
 whackblock(uchar *dst, uchar *src, int ssize)
 {
 	Whack w;
-	ulong stats[MaxStat];
+	ulong stats[WhackStats];
 	int r;
 
 	whackinit(&w, 6);

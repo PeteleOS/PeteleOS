@@ -10,5 +10,7 @@ main(int argc, char **argv)
 
 	assert(argc == 2);
 	disk = opendisk(argv[1], 0, 0);
+	if(disk == nil)
+		sysfatal("opendisk: %r");
 	print("%d %d %d from %s\n", disk->c, disk->h, disk->s, src[disk->chssrc]);
 }

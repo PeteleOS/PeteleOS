@@ -464,8 +464,8 @@ finddosfile(int fd, char *file)
 	 *  read root. it is contiguous to make stuff like
 	 *  this easier
 	 */
-	root = malloc(rootsects*sectsize);
-	if(read(fd, root, rootsects*sectsize) != rootsects*sectsize)
+	root = malloc((ulong)rootsects*sectsize);
+	if(read(fd, root, (ulong)rootsects*sectsize) != (ulong)rootsects*sectsize)
 		return -1;
 	n = -1;
 	for(dp = root; dp < &root[nroot]; dp++)
@@ -483,6 +483,6 @@ finddosfile(int fd, char *file)
 	 *  cluster is cluster 2 which starts immediately after the
 	 *  root directory
 	 */
-	return rootoff + rootsects*sectsize + (n-2)*sectsize*b->clustsize;
+	return rootoff + (ulong)rootsects*sectsize + (n-2)*sectsize*b->clustsize;
 }
 

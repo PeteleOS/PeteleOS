@@ -60,7 +60,7 @@ parseiface(Usbdev *d, Conf *c, uchar *b, int n, Iface **ipp, Altc **app)
 	}
 	dip = (DIface *)b;
 	ifid = dip->bInterfaceNumber;
-	if(ifid < 0 || ifid >= nelem(c->iface)){
+	if(ifid >= nelem(c->iface)){
 		werrstr("bad interface number %d", ifid);
 		return -1;
 	}
@@ -84,7 +84,7 @@ parseiface(Usbdev *d, Conf *c, uchar *b, int n, Iface **ipp, Altc **app)
 	if(c == d->conf[0] && ifid == 0)	/* ep0 was already there */
 		d->ep[0]->iface = ip;
 	altid = dip->bAlternateSetting;
-	if(altid < 0 || altid >= nelem(ip->altc)){
+	if(altid >= nelem(ip->altc)){
 		werrstr("bad alternate conf. number %d", altid);
 		return -1;
 	}

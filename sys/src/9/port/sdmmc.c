@@ -103,7 +103,7 @@ identify(SDunit *unit, u32int *csd)
 	case 0:				/* CSD version 1 */
 		csize = CSD(73, 62);
 		mult = CSD(49, 47);
-		unit->sectors = (csize+1) * (1<<(mult+2));
+		unit->sectors = (uvlong)(csize+1) * (1<<(mult+2));
 		break;
 	case 1:				/* CSD version 2 */
 		csize = CSD(69, 48);

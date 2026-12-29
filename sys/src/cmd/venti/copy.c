@@ -63,6 +63,8 @@ markvisited(uchar score[VtScoreSize], int type)
 	if(scoretree == nil)
 		return;
 	a = binalloc(&scorebin, sizeof *a, 1);
+	if(a == nil)
+		sysfatal("out of memory");
 	memmove(a->score, score, VtScoreSize);
 	a->type = type;
 	insertavl(scoretree, &a->avl, &old);

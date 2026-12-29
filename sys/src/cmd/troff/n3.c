@@ -69,7 +69,7 @@ char *grow(char *ptr, int num, int size)	/* make array bigger */
 	if (ptr == NULL)
 		p = (char *) calloc(num, size);
 	else
-		p = (char *) realloc(ptr, num * size);
+		p = (char *) realloc(ptr, (ulong)num * size);
 	return p;
 }
 

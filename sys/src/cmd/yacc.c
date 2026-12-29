@@ -1746,7 +1746,7 @@ begin:
 			numbval = c-'0';
 			base = (c=='0')? 8: 10;
 			for(c = Bgetrune(finput); isdigit(c); c = Bgetrune(finput))
-				numbval = numbval*base + (c-'0');
+				numbval = (long)numbval*base + (c-'0');
 			Bungetrune(finput);
 			return NUMBER;
 		}

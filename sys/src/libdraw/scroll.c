@@ -12,7 +12,7 @@ mousescrollsize(int maxlines)
 		mss = getenv("mousescrollsize");
 		if(mss){
 			if(strchr(mss, '%') != nil)
-				pcnt = atof(mss);
+				pcnt = (int)atof(mss);
 			else
 				lines = atoi(mss);
 			free(mss);

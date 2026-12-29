@@ -2385,6 +2385,8 @@ etherbcmpnp(Ether* edev)
 	Ctlr *ctlr;
 
 	ctlr = malloc(sizeof(Ctlr));
+	if(ctlr == nil)
+		panic("out of memory");
 	ctlr->chanid = Wifichan;
 	edev->ctlr = ctlr;
 	edev->attach = etherbcmattach;

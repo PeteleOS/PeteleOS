@@ -690,6 +690,7 @@ void
 putactivity(int recursive)
 {
 	static ulong lastclean;
+	ulong now;
 
 	if(traceactivity)
 		dnslog("put: %d active by pid %d",
@@ -723,7 +724,8 @@ putactivity(int recursive)
 	/* if we've been running for long enough, restart */
 	if(start == 0)
 		start = time(nil);
-	if(Restartmins > 0 && time(nil) - start > Restartmins*60){
+	now = time(nil);
+	if(Restartmins > 0 && now >= start && now - start > Restartmins*60){
 		dnslog("killing all dns procs for timed restart");
 		postnote(PNGROUP, getpid(), "die");
 		dnvars.mutex = 0;

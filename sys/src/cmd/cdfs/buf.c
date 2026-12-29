@@ -19,7 +19,7 @@ bopen(long (*fn)(Buf*, void*, long, ulong), int omode, int bs, int nblock)
 	assert(fn != nil);
 
 	b = emalloc(sizeof(*b));
-	b->data = emalloc(bs*nblock);
+	b->data = emalloc((ulong)bs*nblock);
 	b->ndata = 0;
 	b->nblock = nblock;
 	b->bs = bs;
@@ -72,7 +72,7 @@ bwrite(Buf *b, void *v, long n)
 	on = n;
 
 	/* Fill buffer */
-	mdata = b->bs*b->nblock;
+	mdata = (ulong)b->bs*b->nblock;
 	m = mdata - b->ndata;
 	if(m > n)
 		m = n;

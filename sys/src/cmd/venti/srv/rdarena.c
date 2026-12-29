@@ -28,6 +28,8 @@ rdarena(Arena *arena)
 		bs = arena->blocksize;
 
 	b = alloczblock(bs, 0, arena->blocksize);
+	if(b == nil)
+		sysfatal("out of memory");
 	e = arena->base + arena->size + arena->blocksize;
 	for(a = arena->base - arena->blocksize; a + arena->blocksize <= e; a += bs){
 		if(a + bs > e)

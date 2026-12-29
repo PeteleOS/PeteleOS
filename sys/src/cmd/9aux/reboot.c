@@ -19,9 +19,7 @@ readenv(char *name, char *buf, int n)
 	char ename[200];
 
 	ans = buf;
-	ename[0] = 0;
-	strcat(ename, "/env/");
-	strcat(ename, name);
+	snprint(ename, sizeof ename, "/env/%s", name);
 	f = open(ename, OREAD);
 	if(f < 0)
 		return 0;
@@ -61,10 +59,7 @@ main(int argc, char **argv)
 		p = readenv("cputype", buf, sizeof buf);
 		if(p == 0)
 			exits(0);
-		file[0] = 0;
-		strcat(file, "/");
-		strcat(file, p);
-		strcat(file, "/lib");
+		snprint(file, sizeof file, "/%s/lib", p);
 	}
 	if (access(file, AREAD) < 0)
 		sysfatal("%s not readable: %r", file);

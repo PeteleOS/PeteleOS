@@ -435,6 +435,8 @@ mktrace(void *func, void *start, void *end)
 {
 	Trace *p;
 	p = mallocz(sizeof p[0], 1);
+	if(p == nil)
+		panic("out of memory");
 	p->func = func;
 	p->start = start;
 	p->end = end;

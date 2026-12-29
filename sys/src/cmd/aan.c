@@ -477,6 +477,8 @@ getendpoints(char *dir)
 	Endpoints *ep;
 
 	ep = malloc(sizeof(*ep));
+	if(ep == nil)
+		sysfatal("out of memory");
 	getendpoint(dir, "local", &ep->lsys, &ep->lserv);
 	getendpoint(dir, "remote", &ep->rsys, &ep->rserv);
 	return ep;

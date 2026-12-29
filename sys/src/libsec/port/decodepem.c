@@ -76,6 +76,11 @@ decodepemchain(char *s, char *type)
 		if(d == nil)
 			break;
 		chp = malloc(sizeof(PEMChain));
+		if(chp == nil){
+			free(d);
+			werrstr("out of memory");
+			break;
+		}
 		chp->next = nil;
 		chp->pem = d;
 		chp->pemlen = n;

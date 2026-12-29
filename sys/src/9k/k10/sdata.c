@@ -710,7 +710,7 @@ retry:
 			drive->dev |= Lba;
 		}
 		else
-			drive->sectors = drive->c*drive->h*drive->s;
+			drive->sectors = (uvlong)drive->c*drive->h*drive->s;
 		atarwmmode(drive, cmdport, ctlport, dev);
 	}
 	atadmamode(drive);

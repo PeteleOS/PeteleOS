@@ -473,7 +473,7 @@ static int readpats(void)
 	}
 
 	while (fgets(buf, sizeof buf, fp) != NULL) {
-		sscanf(buf, "%s", buf1);
+		sscanf(buf, "%199s", buf1);
 		if (strcmp(buf1, "\\patterns{") == 0)
 			break;
 	}
@@ -495,6 +495,8 @@ static void install(char *s)	/* map ab4c5de to: 12 abcde \0 00405 \0 */
 	num[0] = '0';
 	*nextpat++ = ' ';	/* fill in with count later */
 	for (npat = lastpat = 0; *s != '\n' && *s != '\0'; s++) {
+		if (nextpat >= pats+sizeof(pats)-1)
+			break;
 		if (isdigit(*s)) {
 			num[npat] = *s;
 			lastpat = npat;
@@ -510,7 +512,7 @@ static void install(char *s)	/* map ab4c5de to: 12 abcde \0 00405 \0 */
 		nextpat = onextpat;
 	}
 	num[lastpat+1] = 0;
-	strcat(nextpat, num);
+	strecpy(nextpat, pats+sizeof(pats), num);
 	nextpat += strlen(nextpat) + 1;
 }
 

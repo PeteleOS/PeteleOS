@@ -78,7 +78,7 @@ void 	*emallocz(ulong n);
 char 	*estrdup(char*);
 void	usage(void);
 ulong	getl(uchar *p);
-int	gets(uchar *p);
+int	get2(uchar *p);
 char 	*getstr(uchar *p);
 PaqDir	*getDir(uchar*);
 void	getHeader(uchar *p, PaqHeader *b);
@@ -466,7 +466,7 @@ readdir(Fid *f)
 	if(ptr == nil)
 		return Ebadblock;
 	i = off/blocksize;
-	off -= i*blocksize;
+	off -= (vlong)i*blocksize;
 
 	thdr.count = 0;
 	b = blockLoad(getl(ptr->data + i*4), DirBlock);
@@ -485,7 +485,7 @@ readdir(Fid *f)
 				}
 				break;
 			}
-			off += gets(p);
+			off += get2(p);
 			cnt -= n;
 			buf += n;
 			thdr.count += n;
@@ -496,7 +496,7 @@ readdir(Fid *f)
 			b = blockLoad(getl(ptr->data + i*4), DirBlock);
 		}
 	}
-	f->offset = i*blocksize + off;
+	f->offset = (uvlong)i*blocksize + off;
 	blockFree(ptr);
 
 	return 0;
@@ -533,7 +533,7 @@ rread(Fid *f)
 		return Ebadblock;
 
 	i = off/blocksize;
-	uoff = off-i*blocksize;
+	uoff = off-(ulong)i*blocksize;
 
 	while(cnt > 0) {
 		b = blockLoad(getl(ptr->data + i*4), DataBlock);
@@ -756,7 +756,7 @@ paqWalk(Paq *s, char *name)
 		p = b->data;
 		ep = p + blocksize;
 		while(checkDirSize(p, ep)) {
-			n = gets(p);
+			n = get2(p);
 			pd = getDir(p);
 			if(strcmp(pd->name, name) == 0) {
 				ss = emallocz(sizeof(Paq));
@@ -905,7 +905,7 @@ init(char *file, int verify)
 	}
 
 	cache = emallocz(cachesize*sizeof(Block));
-	p = emalloc(cachesize*blocksize);
+	p = emalloc((ulong)cachesize*blocksize);
 	for(i=0; i<cachesize; i++) {
 		cache[i].data = p;
 		p += blocksize;
@@ -1105,7 +1105,7 @@ getl(uchar *p)
 
 
 int
-gets(uchar *p)
+get2(uchar *p)
 {
 	return (p[0]<<8) | p[1];
 }
@@ -1118,7 +1118,7 @@ checkDirSize(uchar *p, uchar *ep)
 
 	if(ep-p < 2)
 		return 0;
-	n = gets(p);
+	n = get2(p);
 	if(p+n > ep)
 		return 0;
 	ep = p+n;
@@ -1126,7 +1126,7 @@ checkDirSize(uchar *p, uchar *ep)
 	for(i=0; i<3; i++) {
 		if(p+2 > ep)
 			return 0;
-		n = gets(p);
+		n = get2(p);
 		if(p+n > ep)
 			return 0;
 		p += n;
@@ -1138,11 +1138,11 @@ void
 getHeader(uchar *p, PaqHeader *h)
 {
 	h->magic = getl(p);
-	h->version = gets(p+4);
-	h->blocksize = gets(p+6);
+	h->version = get2(p+4);
+	h->blocksize = get2(p+6);
 	if((h->magic>>16) == BigHeaderMagic){
 		h->magic = HeaderMagic;
-		h->version = gets(p+2);
+		h->version = get2(p+2);
 		h->blocksize = getl(p+4);
 	}
 	h->time = getl(p+8);
@@ -1162,7 +1162,7 @@ void
 getBlock(uchar *p, PaqBlock *b)
 {
 	b->magic = getl(p);
-	b->size = gets(p+4);
+	b->size = get2(p+4);
 	if((b->magic>>16) == BigBlockMagic){
 		b->magic = BlockMagic;
 		b->size = getl(p+2);
@@ -1185,9 +1185,9 @@ getDir(uchar *p)
 	pd->offset = getl(p+18);
 	p += 22;
 	pd->name = getstr(p);
-	p += gets(p);
+	p += get2(p);
 	pd->uid = getstr(p);
-	p += gets(p);
+	p += get2(p);
 	pd->gid = getstr(p);
 
 	return pd;
@@ -1200,7 +1200,7 @@ getstr(uchar *p)
 	char *s;
 	int n;
 
-	n = gets(p);
+	n = get2(p);
 	s = emalloc(n+1);
 	memmove(s, p+2, n);
 	s[n] = 0;

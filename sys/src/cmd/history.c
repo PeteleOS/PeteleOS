@@ -109,9 +109,9 @@ ysearch(char *file, char *ndump)
 	fil[0] = 0;
 	if(file[0] != '/') {
 		getwd(strchr(fil, 0), 100);
-		strcat(fil, "/");
+		strecpy(fil+strlen(fil), fil+sizeof fil, "/");
 	}
-	strcat(fil, file);
+	strecpy(fil+strlen(fil), fil+sizeof fil, file);
 	if(memcmp(fil, "/n/", 3) == 0){
 		p = strchr(fil+3, '/');
 		if(p == nil)

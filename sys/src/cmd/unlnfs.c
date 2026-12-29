@@ -103,6 +103,8 @@ readnames(char *lnfile)
 	}
 	while((f = Brdstr(bio, '\n', 1)) != nil){
 		n = malloc(sizeof(Name));
+		if(n == nil)
+			sysfatal("out of memory");
 		n->longname = f;
 		long2short(n->shortname, f);
 		n->next = names;

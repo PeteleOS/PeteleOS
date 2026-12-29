@@ -841,7 +841,7 @@ void
 contextval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[Context]-m->prevsysstat[Context];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -853,7 +853,7 @@ void
 intrval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[Interrupt]-m->prevsysstat[Interrupt];
-	*vmax = sleeptime*m->nproc*10;
+	*vmax = (ulong)sleeptime*m->nproc*10;
 	if(init)
 		*vmax = sleeptime*10;
 }
@@ -862,7 +862,7 @@ void
 syscallval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[Syscall]-m->prevsysstat[Syscall];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -871,7 +871,7 @@ void
 faultval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[Fault]-m->prevsysstat[Fault];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -880,7 +880,7 @@ void
 tlbmissval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[TLBfault]-m->prevsysstat[TLBfault];
-	*vmax = (sleeptime/1000)*10*m->nproc;
+	*vmax = (ulong)(sleeptime/1000)*10*m->nproc;
 	if(init)
 		*vmax = (sleeptime/1000)*10;
 	if (mycputype && strcmp(mycputype, "mips") == 0)
@@ -891,7 +891,7 @@ void
 tlbpurgeval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->devsysstat[TLBpurge]-m->prevsysstat[TLBpurge];
-	*vmax = (sleeptime/1000)*10*m->nproc;
+	*vmax = (ulong)(sleeptime/1000)*10*m->nproc;
 	if(init)
 		*vmax = (sleeptime/1000)*10;
 }
@@ -923,7 +923,7 @@ void
 etherval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->netetherstats[In]-m->prevetherstats[In] + m->netetherstats[Out]-m->prevetherstats[Out];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -932,7 +932,7 @@ void
 etherinval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->netetherstats[In]-m->prevetherstats[In];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -941,7 +941,7 @@ void
 etheroutval(Machine *m, uvlong *v, uvlong *vmax, int init)
 {
 	*v = m->netetherstats[Out]-m->prevetherstats[Out];
-	*vmax = sleeptime*m->nproc;
+	*vmax = (ulong)sleeptime*m->nproc;
 	if(init)
 		*vmax = sleeptime;
 }
@@ -954,7 +954,7 @@ ethererrval(Machine *m, uvlong *v, uvlong *vmax, int init)
 	*v = 0;
 	for(i=Err0; i<nelem(m->netetherstats); i++)
 		*v += m->netetherstats[i];
-	*vmax = (sleeptime/1000)*10*m->nproc;
+	*vmax = (ulong)(sleeptime/1000)*10*m->nproc;
 	if(init)
 		*vmax = (sleeptime/1000)*10;
 }
@@ -1019,7 +1019,7 @@ addgraph(int n)
 	if(ngraph>0 && graph[ngraph-1].colindex==nadd%Ncolor)
 		nadd++;
 	ograph = graph;
-	graph = emalloc(nmach*(ngraph+1)*sizeof(Graph));
+	graph = emalloc((ulong)nmach*(ngraph+1)*sizeof(Graph));
 	for(i=0; i<nmach; i++)
 		for(j=0; j<ngraph; j++)
 			graph[i*(ngraph+1)+j] = ograph[i*ngraph+j];
@@ -1058,7 +1058,7 @@ dropgraph(int which)
 		killall("error");
 	}
 	ograph = graph;
-	graph = emalloc(nmach*(ngraph-1)*sizeof(Graph));
+	graph = emalloc((ulong)nmach*(ngraph-1)*sizeof(Graph));
 	for(i=0; i<nmach; i++){
 		for(j=0; j<n; j++)
 			graph[i*(ngraph-1)+j] = ograph[i*ngraph+j];

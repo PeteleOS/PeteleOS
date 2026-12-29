@@ -48,6 +48,7 @@ setreuid(int ruid, int euid)
 	if (euid != -1)
 		if (seteuid(euid) == -1)
 			return(-1);
+	return(0);
 }
 
 int
@@ -59,4 +60,5 @@ setregid(int rgid, int egid)
 	if (egid != -1)
 		if (setegid(egid) == -1)
 			return(-1);
+	return(0);
 }

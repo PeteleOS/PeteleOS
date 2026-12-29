@@ -395,6 +395,8 @@ addproto(char *name)
 
 	xprotos = realloc(xprotos, (nprotos+1)*sizeof(Proto*));
 	pr = malloc(sizeof *pr);
+	if(pr == nil)
+		sysfatal("out of memory");
 	*pr = dump;
 	pr->name = name;
 	xprotos[nprotos++] = pr;

@@ -133,7 +133,7 @@ main(int argc, char *argv[])
 			INITRND = 4096;
 		break;
  	case 5:	/* elf executable */
-		HEADR = rnd(52L+3*32L, 16);
+		HEADR = (vlong)rnd(52L+3*32L, 16);
 		if(INITTEXT == -1)
 			INITTEXT = 0;
 		if(INITDAT == -1)
@@ -567,6 +567,8 @@ addhist(long line, int type)
 
 	u = malloc(sizeof(Auto));
 	s = malloc(sizeof(Sym));
+	if(u == nil || s == nil)
+		sysfatal("out of memory");
 	s->name = malloc(2*(histfrogp+1) + 1);
 
 	u->asym = s;

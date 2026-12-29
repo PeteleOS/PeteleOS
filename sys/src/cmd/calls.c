@@ -593,7 +593,7 @@ seen(char *atom)
 {
 	int i;
 
-	for (i = 0; aseen[i] != nil && i < Maxseen-1; i++)
+	for (i = 0; i < Maxseen-1 && aseen[i] != nil; i++)
 		if (STREQ(atom, aseen[i]))
 			return Found;
 	if (i >= Maxseen-1)

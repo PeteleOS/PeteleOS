@@ -119,7 +119,7 @@ doread(Ram *r, vlong off, long cnt)
 	int bno, i;
 
 	bno = off/BLSIZE;
-	off -= bno*BLSIZE;
+	off -= (vlong)bno*BLSIZE;
 	if (cnt>Maxbuf)
 		error("count too large");
 	if (off)

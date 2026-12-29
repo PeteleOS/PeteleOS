@@ -454,6 +454,8 @@ screenwin(void)
 	conscol = memblack;
 
 	orange = allocmemimage(Rect(0, 0, 1, 1), RGB16);
+	if(orange == nil)
+		panic("out of memory");
 	orange->flags |= Frepl;
 	orange->clipr = gscreen->r;
 	orange->data->bdata[0] = 0x40;		/* magic: colour? */

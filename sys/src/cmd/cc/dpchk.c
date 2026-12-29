@@ -235,6 +235,8 @@ cktype:
 	}
 	*t = 0;
 	t = strdup(fmtbuf);
+	if(t == nil)
+		sysfatal("out of memory");
 	s = getsym();
 	if(s == S)
 		goto bad;

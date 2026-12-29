@@ -69,6 +69,8 @@ compinit(PPP *)
 	Cstate *cs;
 
 	cs = mallocz(sizeof(Cstate), 1);
+	if(cs == nil)
+		sysfatal("out of memory");
 	thwackinit(&cs->th);
 	return cs;
 }
@@ -201,6 +203,8 @@ uncinit(PPP *)
 	Uncstate *s;
 
 	s = mallocz(sizeof(Uncstate), 1);
+	if(s == nil)
+		sysfatal("out of memory");
 
 	s->active = 1;
 

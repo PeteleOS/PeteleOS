@@ -743,6 +743,8 @@ rread(Fid *f)
 	case Qdata:
 		d = &dev[DEV(f->qid)];
 		r = mallocz(sizeof(Request), 1);
+		if(r == nil)
+			return "out of memory";
 		r->tag = thdr.tag;
 		r->count = thdr.count;
 		r->fid = f;

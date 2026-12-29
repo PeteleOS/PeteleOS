@@ -373,6 +373,8 @@ newjob(void)
 	Job *job;
 
 	job = mallocz(sizeof(Job), 1);
+	if(job == nil)
+		sysfatal("out of memory");
 	lock(&joblock);
 	job->next = joblist;
 	joblist = job;
@@ -687,7 +689,7 @@ rread(Job *job, Mfile *mf)
 		for(;;){
 			/* look for an answer at the right offset */
 			toff = 0;
-			for(i = 0; mf->reply[i] && i < mf->nreply; i++){
+			for(i = 0; i < mf->nreply && mf->reply[i]; i++){
 				n = mf->replylen[i];
 				if(off < toff + n)
 					break;

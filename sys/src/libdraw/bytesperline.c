@@ -18,7 +18,7 @@ unitsperline(Rectangle r, int d, int bitsperunit)
 		long v;
 
 		t = (-r.min.x*d+bitsperunit-1)/bitsperunit;
-		v = r.max.x*d;
+		v = (ulong)r.max.x*d;
 		if(v >= 0)
 			l = t+(v+bitsperunit-1)/bitsperunit;
 		else

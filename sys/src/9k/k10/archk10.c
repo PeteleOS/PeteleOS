@@ -360,7 +360,7 @@ microdelay(int microsecs)
 	u64int r, t;
 
 	r = rdtsc();
-	for(t = r + m->cpumhz*microsecs; r < t; r = rdtsc())
+	for(t = r + (uvlong)m->cpumhz*microsecs; r < t; r = rdtsc())
 		pause();
 }
 

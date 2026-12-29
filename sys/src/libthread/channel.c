@@ -71,7 +71,7 @@ chancreate(int elemsize, int elemcnt)
 
 	if(elemcnt < 0 || elemsize <= 0)
 		return nil;
-	c = _threadmalloc(sizeof(Channel)+elemsize*elemcnt, 1);
+	c = _threadmalloc(sizeof(Channel)+(ulong)elemsize*elemcnt, 1);
 	c->e = elemsize;
 	c->s = elemcnt;
 	_threaddebug(DBGCHAN, "chancreate %p", c);

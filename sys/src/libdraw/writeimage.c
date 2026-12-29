@@ -39,7 +39,7 @@ writeimage(int fd, Image *i, int dolock)
 	chunk = i->display->bufsize - 32;	/* a little room for header */
 	r = i->r;
 	bpl = bytesperline(r, i->depth);
-	n = Dy(r)*bpl;
+	n = (ulong)Dy(r)*bpl;
 	data = malloc(n);
 	ncblock = _compblocksize(r, i->depth);
 	outbuf = malloc(ncblock);
@@ -63,7 +63,7 @@ writeimage(int fd, Image *i, int dolock)
 			data+(miny-r.min.y)*bpl, dy*bpl);
 		if(dolock)
 			unlockdisplay(i->display);
-		if(nb != dy*bpl)
+		if(nb != (ulong)dy*bpl)
 			goto ErrOut;
 	}
 	snprint(hdr, sizeof hdr, "compressed\n%11s %11d %11d %11d %11d ",

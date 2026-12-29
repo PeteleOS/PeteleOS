@@ -37,7 +37,7 @@ dodata(void)
 			diag("%s: no size", s->name);
 			t = 1;
 		}
-		t = rnd(t, 4);
+		t = (vlong)rnd(t, 4);
 		s->value = t;
 		if(t > MINSIZ)
 			continue;
@@ -70,7 +70,7 @@ dodata(void)
 		 * pad data with bss that fits up to next
 		 * 8k boundary, then push data to 8k
 		 */
-		u = rnd(datsize, 8192);
+		u = (vlong)rnd(datsize, 8192);
 		u -= datsize;
 		for(i=0; i<NHASH; i++)
 		for(s = hash[i]; s != S; s = s->link) {
@@ -95,7 +95,7 @@ dodata(void)
 			continue;
 		t = s->value;
 		if(t >= 8)
-			bsssize = rnd(bsssize, 8);
+			bsssize = (vlong)rnd(bsssize, 8);
 		s->value = bsssize + datsize;
 		bsssize += t;
 	}

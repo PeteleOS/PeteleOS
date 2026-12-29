@@ -1232,7 +1232,7 @@ pc2sp(uvlong pc)
 		else if (u < 129)
 			currsp -= 4*(u-64);
 		else 
-			currpc += mach->pcquant*(u-129);
+			currpc += (ulong)mach->pcquant*(u-129);
 		currpc += mach->pcquant;
 	}
 	return ~0;
@@ -1268,7 +1268,7 @@ pc2line(uvlong pc)
 		else if(u < 129)
 			currline -= (u-64);
 		else 
-			currpc += mach->pcquant*(u-129);
+			currpc += (ulong)mach->pcquant*(u-129);
 		currpc += mach->pcquant;
 	}
 	return ~0;
@@ -1323,7 +1323,7 @@ line2addr(long line, uvlong basepc, uvlong endpc)
 		else if(u < 129)
 			currline -= (u-64);
 		else 
-			currpc += mach->pcquant*(u-129);
+			currpc += (ulong)mach->pcquant*(u-129);
 		currpc += mach->pcquant;
 	}
 	if(found)

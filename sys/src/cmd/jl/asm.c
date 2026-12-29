@@ -73,7 +73,7 @@ asmb(void)
 	switch(HEADTYPE) {
 	case 0:
 	case 4:
-		OFFSET = rnd(HEADR+textsize, 4096);
+		OFFSET = (vlong)rnd(HEADR+textsize, 4096);
 		seek(cout, OFFSET, 0);
 		break;
 	case 1:
@@ -101,7 +101,7 @@ asmb(void)
 		switch(HEADTYPE) {
 		case 0:
 		case 4:
-			OFFSET = rnd(HEADR+textsize, 4096)+datsize;
+			OFFSET = (vlong)rnd(HEADR+textsize, 4096)+datsize;
 			seek(cout, OFFSET, 0);
 			break;
 		case 3:

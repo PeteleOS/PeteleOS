@@ -985,7 +985,7 @@ filemetaalloc(VacFile *fp, VacDir *dir, u32int start)
 	vtfileflushbefore(ms, nb*(uvlong)ms->dsize);
 	if((b = vtfileblock(ms, nb, VtORDWR)) == nil)
 		goto Err;
-	vtfilesetsize(ms, (nb+1)*ms->dsize);
+	vtfilesetsize(ms, (ulong)(nb+1)*ms->dsize);
 	mbinit(&mb, b->data, ms->dsize, ms->dsize/BytesPerEntry);
 
 Found:

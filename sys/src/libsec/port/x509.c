@@ -2168,8 +2168,8 @@ digest_certinfo(Bytes *cert, DigestFun digestfun, uchar *digest)
 	if(tag_decode(&p, pend, &tag, &isconstr) != ASN_OK ||
 	   tag.class != Universal || tag.num != SEQUENCE ||
 	   length_decode(&p, pend, &length) != ASN_OK ||
-	   p+length > pend ||
-	   p+length < p)
+	   p > pend || length < 0 ||
+	   (ulong)length > (ulong)(pend-p))
 		return;
 	info = p;
 	if(ber_decode(&p, pend, &elem) != ASN_OK)

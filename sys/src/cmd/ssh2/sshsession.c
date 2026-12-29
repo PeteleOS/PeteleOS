@@ -310,12 +310,12 @@ main(int argc, char *argv[])
 #define REPLY(s)	if (want_reply) fprint(reqfd, s);
 
 static void
-forkshell(char *cmd, int reqfd, int datafd, int want_reply)
+forkshell(char *cmd, int ncmd, int reqfd, int datafd, int want_reply)
 {
 	switch (fork()) {
 	case 0:
 		if (sflag)
-			snprint(cmd, sizeof cmd, "-s%s", shell);
+			snprint(cmd, ncmd, "-s%s", shell);
 		else
 			cmd[0] = '\0';
 		USED(cmd);
@@ -393,7 +393,7 @@ newchannel(int fd, char *conndir, int channum)
 				REPLY("failure");
 				continue;
 			}
-			forkshell(cmd, reqfd, datafd, want_reply);
+			forkshell(cmd, sizeof cmd, reqfd, datafd, want_reply);
 			already_done = 1;
 			REPLY("success");
 		} else if (strcmp(buf, "exec") == 0) {

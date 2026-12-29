@@ -360,7 +360,7 @@ mdeldev(Fsdev *mp)
 static void
 mdelctl(char *tname, char *dname)
 {
-	int i, alldevs, alltrees, some;
+	int i, j, alldevs, alltrees, some;
 	Fsdev *mp;
 	Tree *t;
 
@@ -376,9 +376,9 @@ Again:
 			continue;
 		if(alltrees == 0 && strcmp(t->name, tname) != 0)
 			continue;
-		for(i = 0; i < t->nadevs; i++){
-			mp = t->devs[i];
-			if(t->devs[i] == nil)
+		for(j = 0; j < t->nadevs; j++){
+			mp = t->devs[j];
+			if(t->devs[j] == nil)
 				continue;
 			if(alldevs == 0 && strcmp(mp->name, dname) != 0)
 				continue;

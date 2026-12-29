@@ -903,7 +903,7 @@ int getonechar(vlong *t){
 		 * bit, one stop bit and 8 data bits per character)
 		 */
 		if(t) {
-			*t -= n * nsecperchar;
+			*t -= (ulong)n * nsecperchar;
 			histo[n]++;
 		}
 		p = buf;

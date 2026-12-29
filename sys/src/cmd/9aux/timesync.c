@@ -349,6 +349,8 @@ main(int argc, char **argv)
 	avgerr = accuracy >> 1;
 	for(;; background(), sleep(tsecs*1000)){
 		s = mallocz(sizeof *s, 1);
+		if(s == nil)
+			sysfatal("out of memory");
 		diff = 0;
 
 		/* get times for this sample */
