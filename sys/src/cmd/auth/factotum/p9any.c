@@ -142,6 +142,7 @@ static int
 p9anyread(Fsstate *fss, void *a, uint *n)
 {
 	int i, m, ophase, ret;
+	char *ap;
 	Attr *anew;
 	Key *k;
 	Keyinfo ki;
@@ -193,9 +194,10 @@ p9anyread(Fsstate *fss, void *a, uint *n)
 		if(*n < i)
 			return toosmall(fss, i);
 		*n = i;
-		strecpy(a, a+i, s->subproto->name);
-		strecpy(a+strlen(a), a+i, " ");
-		strecpy(a+strlen(a), a+i, s_to_c(s->subdom));
+		ap = (char*)a;
+		strecpy(ap, ap+i, s->subproto->name);
+		strecpy(ap+strlen(ap), ap+i, " ");
+		strecpy(ap+strlen(ap), ap+i, s_to_c(s->subdom));
 		if(s->version == 1)
 			fss->phase = CRelay;
 		else
