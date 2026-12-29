@@ -901,7 +901,8 @@ eeread(Ctlr *ctlr, int i)
 static int
 eeload(Ctlr *ctlr)
 {
-	ushort u, v, p, l, i, j;
+	ushort u, v, p, l, i;
+	int j;
 
 	if((eeread(ctlr, 0) & 0xc0) != 0x40)
 		return -1;

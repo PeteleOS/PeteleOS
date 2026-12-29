@@ -23,12 +23,7 @@ createcd(char *file, Cdinfo info)
 	int fd, xfd;
 	Cdimg *cd;
 
-	if(access(file, AEXIST) == 0){
-		werrstr("file already exists");
-		return nil;
-	}
-
-	if((fd = create(file, ORDWR, 0666)) < 0)
+	if((fd = create(file, ORDWR|OEXCL, 0666)) < 0)
 		return nil;
 
 	cd = emalloc(sizeof *cd);

@@ -483,6 +483,6 @@ finddosfile(int fd, char *file)
 	 *  cluster is cluster 2 which starts immediately after the
 	 *  root directory
 	 */
-	return rootoff + (ulong)rootsects*sectsize + (n-2)*sectsize*b->clustsize;
+	return rootoff + (ulong)rootsects*sectsize + (ulong)(n-2)*sectsize*b->clustsize;
 }
 

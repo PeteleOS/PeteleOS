@@ -100,7 +100,11 @@ int bz_config_ok ( void )
 /*---------------------------------------------------*/
 void* default_bzalloc ( void* opaque, Int32 items, Int32 size )
 {
-   void* v = malloc ( items * size );
+   void* v;
+
+   if (items < 0 || size < 0 || (size != 0 && (ulong)items > (ulong)-1/size))
+      return NULL;
+   v = malloc ( (ulong)items * size );
    return v;
 }
 

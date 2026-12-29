@@ -179,7 +179,9 @@ int bz_config_ok ( void )
 void* default_bzalloc(void *o, int items, int size)
 {
 	USED(o);
-	return sbrk(items*size);
+	if(items < 0 || size < 0 || (size != 0 && (ulong)items > (ulong)-1/size))
+		return nil;
+	return sbrk((ulong)items*size);
 }
 
 void default_bzfree(void*, void*)
@@ -541,7 +543,8 @@ Int32 BZ2_decompress ( DState* s )
 
       /*--- Undo the MTF values for the selectors. ---*/
       {
-         UChar pos[BZ_N_GROUPS], tmp, v;
+         UChar pos[BZ_N_GROUPS], tmp;
+         Int32 v;
          for (v = 0; v < nGroups; v++) pos[v] = v;
    
          for (i = 0; i < nSelectors; i++) {
