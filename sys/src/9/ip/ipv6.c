@@ -398,6 +398,12 @@ procxtns(IP *ip, Block *bp, int doreasm)
 
 	h = (Ip6hdr *)bp->rp;
 	offset = unfraglen(bp, &proto, 0);
+	/* drop packets whose extension headers are truncated */
+	if(offset > blocklen(bp) || proto == HBH || proto == RH
+	|| (proto == FH && offset+IP6FHDR > blocklen(bp))){
+		freeblist(bp);
+		return nil;
+	}
 
 	if(proto == FH && doreasm != 0) {
 		bp = ip6reassemble(ip, offset, bp, h);
@@ -429,7 +435,7 @@ unfraglen(Block *bp, uchar *nexthdr, int setfh)
 	ufl = IP6HDR;
 	p += ufl;
 
-	while (*nexthdr == HBH || *nexthdr == RH) {
+	while ((*nexthdr == HBH || *nexthdr == RH) && p+2 <= bp->wp) {
 		*nexthdr = *p;
 		hs = ((int)*(p+1) + 1) * 8;
 		ufl += hs;
@@ -437,7 +443,7 @@ unfraglen(Block *bp, uchar *nexthdr, int setfh)
 		p += hs;
 	}
 
-	if(*nexthdr == FH)
+	if(*nexthdr == FH && p < bp->wp)
 		*q = *p;
 	if(setfh)
 		*q = FH;

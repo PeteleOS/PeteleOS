@@ -1181,7 +1181,7 @@ dhcprecv(void)
 
 	memset(buf, 0, sizeof buf);
 	alarm(1000);
-	n = read(conf.fd, buf, sizeof buf);
+	n = read(conf.fd, buf, sizeof buf - 1);	/* room for OBend */
 	alarm(0);
 
 	if(n < 0){
@@ -1582,8 +1582,12 @@ optgetshortaddrs(uchar *p, int op, uchar *ip, int n)
 	if(p == nil)
 		return 0;
 	n /= 3;
-	for(i = 0; i < n; i++){
+	for(i = 0; i < n && len > 0; i++){
 		l = (*p+7) / 8;
+		/* prefix length, prefix and gateway must be in the option */
+		if(l > IPv4addrlen || len < 1+l+IPv4addrlen)
+			break;
+		len -= 1+l+IPv4addrlen;
 		snprint(mask, sizeof mask, "/%d", 96 + *p++);
 		parseipmask(ip, mask);
 		ip += IPaddrlen;
@@ -1607,24 +1611,29 @@ optgetshortaddrs(uchar *p, int op, uchar *ip, int n)
 int
 optgetp9addrs(uchar *ap, int op, uchar *ip, int n)
 {
-	int len, i, slen, addrs;
-	char *p;
+	int len, i, m, slen, addrs;
+	char *p, s[128];
 
 	len = 1;			/* minimum bytes needed */
 	p = (char *)optget(ap, op, &len);
 	if(p == nil)
 		return 0;
 	addrs = *p++;			/* first byte is address count */
+	len--;
 	for (i = 0; i < n  && i < addrs && len > 0; i++) {
-		slen = strlen(p) + 1;
-		if (parseip(&ip[i*IPaddrlen], p) == -1)
-			fprint(2, "%s: bad address %s\n", argv0, p);
+		/* the last string may lack its NUL */
+		m = len < sizeof s - 1? len: sizeof s - 1;
+		memmove(s, p, m);
+		s[m] = 0;
+		slen = strlen(s) + 1;
+		if (parseip(&ip[i*IPaddrlen], s) == -1)
+			fprint(2, "%s: bad address %s\n", argv0, s);
 		DEBUG("got plan 9 option %d addr %I (%s)",
-			op, &ip[i*IPaddrlen], p);
+			op, &ip[i*IPaddrlen], s);
 		p += slen;
 		len -= slen;
 	}
-	return addrs;
+	return i;
 }
 
 int

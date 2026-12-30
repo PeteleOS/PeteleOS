@@ -1093,6 +1093,9 @@ parseoptions(Req *rp)
 			c = nhgets(o);
 			c -= 28;
 			c += Udphdrsize;
+			/* the client may ask for more than we can hold */
+			if(c > sizeof(rp->buf))
+				c = sizeof(rp->buf);
 			if(c > 0)
 				rp->max = rp->buf + c;
 			break;

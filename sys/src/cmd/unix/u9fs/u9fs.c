@@ -71,6 +71,7 @@ void*	emalloc(size_t);
 void*	erealloc(void*, size_t);
 char*	estrdup(char*);
 char*	estrpath(char*, char*, int);
+int	badname(char*, int);
 int	okuser(char*);
 int	groupchange(User*, User*, char**);
 
@@ -134,6 +135,7 @@ char	Eunknownuser[] = "unknown user";
 char	Ewstatbuffer[] = "bogus wstat buffer";
 
 ulong	msize = IOHDRSZ+8192;
+ulong	maxmsg;	/* allocated size of rxbuf; msize may shrink */
 uchar*	rxbuf;
 uchar*	txbuf;
 void*	databuf;
@@ -195,7 +197,7 @@ getfcallnew(int fd, Fcall *fc, int have)
 		sysfatal("couldn't read message");
 
 	len = GBIT32(rxbuf);
-	if(len <= BIT32SZ)
+	if(len <= BIT32SZ || len > maxmsg)
 		sysfatal("bogus message");
 
 	len -= BIT32SZ;
@@ -224,6 +226,8 @@ getfcallold(int fd, Fcall *fc, int have)
 		sysfatal("couldn't read message");
 
 	n = iosize(rxbuf);
+	if(n < 0 || len+n > maxmsg)
+		sysfatal("message too large");
 	if(readn(fd, rxbuf+len, n) != n)
 		sysfatal("couldn't read message");
 	len += n;
@@ -367,6 +371,11 @@ serve(int rfd, int wfd)
 void
 rversion(Fcall *rx, Fcall *tx)
 {
+	/* msize-IOHDRSZ must not wrap around */
+	if(rx->msize <= IOHDRSZ){
+		seterror(tx, "msize too small");
+		return;
+	}
 	if(msize > rx->msize)
 		msize = rx->msize;
 	tx->msize = msize;
@@ -936,6 +945,11 @@ rwstat(Fcall *rx, Fcall *tx)
 		return;
 	}
 
+	if(d.name[0] && badname(d.name, 0)){
+		seterror(tx, "bad file name");
+		return;
+	}
+
 	/*
 	 * The casting is necessary because d.mode is ulong and might,
 	 * on some systems, be 64 bits.  We only want to compare the
@@ -1218,6 +1232,24 @@ estrdup(char *p)
 	if(p == 0)
 		sysfatal("strdup(%.20s) fails", p);
 	return p;
+}
+
+/*
+ * a name element from the client, after defrog, must not
+ * leave its directory.  ".." is allowed only as a literal walk.
+ */
+int
+badname(char *elem, int walk)
+{
+	char *q;
+	int bad;
+
+	if(walk && strcmp(elem, "..") == 0)
+		return 0;
+	q = defrog(elem);
+	bad = strchr(q, '/') != nil || strcmp(q, ".") == 0 || strcmp(q, "..") == 0;
+	free(q);
+	return bad;
 }
 
 char*
@@ -1516,6 +1548,10 @@ userwalk(User *u, char **path, char *elem, Qid *qid, char **ep)
 	char *npath, *rpath;
 	struct stat st;
 
+	if(badname(elem, 1)){
+		*ep = "file does not exist";
+		return -1;
+	}
 	npath = estrpath(*path, elem, 1);
 	rpath = rootpath(npath);
 	if(stat(rpath, &st) < 0){
@@ -1608,6 +1644,10 @@ usercreate(Fid *fid, char *elem, int omode, long perm, char **ep)
 	char *opath, *npath, *rpath;
 	struct stat st, parent;
 
+	if(badname(elem, 0)){
+		*ep = "bad file name";
+		return -1;
+	}
 	rpath = rootpath(fid->path);
 	if(stat(rpath, &parent) < 0){
 		*ep = strerror(errno);
@@ -1802,6 +1842,7 @@ main(int argc, char **argv)
 	fmtinstall('D', dirconv);
 	fmtinstall('M', dirmodeconv);
 
+	maxmsg = msize;
 	rxbuf = emalloc(msize);
 	txbuf = emalloc(msize);
 	databuf = emalloc(msize);

@@ -516,6 +516,9 @@ crackdir(char *p, String **remname)
 	n = getfields(p, field, 15, 1, " \t");
 	if(n > 2 && strcmp(field[n-2], "->") == 0)
 		n -= 2;
+	/* an empty listing line has no fields */
+	if(n < 1)
+		return nil;
 	switch(os){
 	case TSO:
 		cp = strchr(field[0], '.');
@@ -604,7 +607,7 @@ crackdir(char *p, String **remname)
 				*cp = 0;
 			d.mode = 0666;
 			cp = field[0] + strlen(field[0]) - 4;
-			if(strcmp(cp, ".dir") == 0){
+			if(cp >= field[0] && strcmp(cp, ".dir") == 0){
 				d.mode |= DMDIR;
 				*cp = 0;
 			}
@@ -1604,7 +1607,7 @@ Dir*
 dir_change_uid(Dir *d, char *name)
 {
 	if(d->uid && strlen(d->uid) >= strlen(name)){
-		strcpy(d->name, name);
+		strcpy(d->uid, name);
 		return d;
 	}
 	d->uid = name;
@@ -1615,7 +1618,7 @@ Dir*
 dir_change_gid(Dir *d, char *name)
 {
 	if(d->gid && strlen(d->gid) >= strlen(name)){
-		strcpy(d->name, name);
+		strcpy(d->gid, name);
 		return d;
 	}
 	d->gid = name;
@@ -1626,7 +1629,7 @@ Dir*
 dir_change_muid(Dir *d, char *name)
 {
 	if(d->muid && strlen(d->muid) >= strlen(name)){
-		strcpy(d->name, name);
+		strcpy(d->muid, name);
 		return d;
 	}
 	d->muid = name;

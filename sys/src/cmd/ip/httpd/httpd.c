@@ -520,7 +520,7 @@ send(HConnect *c)
 	/*
 	 *  favicon can be overridden by hostname.ico
 	 */
-	if(strcmp(c->req.uri, "/favicon.ico") == 0){
+	if(strcmp(c->req.uri, "/favicon.ico") == 0 && strchr(c->head.host, '/') == nil){
 		w2 = halloc(c, n+strlen(c->head.host)+2);
 		strcpy(w2, webroot);
 		strcat(w2, masque);
