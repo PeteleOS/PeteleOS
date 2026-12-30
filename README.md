@@ -1,4 +1,8 @@
-PeteleOS is a simple and stable operating system for personal
+PeteleOS is a simple, single-user personal operating system:
+a trimmed Plan 9 terminal kernel (amd64, plus an arm64 build)
+for the one user `glenda`. There is no CPU server, no auth
+server, no window system (rio), and no APE. The README and
+project-specific manpages describe the supported setup and boot path.
 
 # License
 License Information
@@ -43,13 +47,18 @@ expects, matching the original CD image.
 
 2. Install the binaries
 
-`boot/getbin` downloads the latest 9legacy CD image and copies the amd64
-binaries, libraries and kernels into the tree. It reads the image with
-`9660srv` and `9p` from [plan9port](https://github.com/9fans/plan9port), which
-must be installed.
+`boot/getbin` copies the amd64 binaries, libraries and kernels from the
+9legacy CD image into the tree. Without arguments it downloads the image
+from <http://9legacy.org/download/9legacy.iso.bz2>. It reads the image
+with `9660srv` and `9p` from [plan9port](https://github.com/9fans/plan9port),
+which must be installed. With `-linux` it mounts the image with
+`sudo mount -t 9p` instead (root required), and an ISO path can be
+passed as the first argument:
 
 ```
 ./boot/getbin
+./boot/getbin -linux
+./boot/getbin 9legacy.iso
 ```
 
 ### 1.2. virtio-9p mode
@@ -59,7 +68,9 @@ the serial console, with four CPUs and QEMU's slirp networking.
 
 ```
 ./boot/qemu                 ## amd64 terminal (default)
-./boot/qemu -smp 8          ## eight CPUs
+./boot/qemu -amd64         ## explicit (same as default)
+./boot/qemu -smp 8         ## eight CPUs
+./boot/qemu -vga           ## graphics window
 ```
 
 PeteleOS is a single-user personal system: it boots as a terminal
@@ -69,8 +80,10 @@ as the user's own key store.
 
 #### 1.2.1. Graphics
 
-`-vga` opens a window and runs rio at 1920x1080. Change the resolution with
-`vgasize` at the top of `boot/qemu`.
+`-vga` opens a graphics window at 1920x1080 instead of the serial
+console. Change the resolution with `vgasize` at the top of
+`boot/qemu`. PeteleOS has no window system: the console `rc`
+still runs there, just on the display instead of the serial line.
 
 ```
 ./boot/qemu -vga
@@ -87,8 +100,8 @@ boot/test smoke -amd64    ## boot amd64, compile and run the smoke test
 
 The smoke test is `usr/glenda/src/smoke/smoke.c`. It checks the compiler and
 library, then stresses the allocator, processes, pipes, the file system and the
-network. GitHub Actions runs both on every push and pull request. See
-`.github/workflows/ci.yml`.
+network. The GitHub Actions workflow runs these checks when manually
+dispatched (`workflow_dispatch`). See `.github/workflows/ci.yml`.
 
 ## 3. Thanks
 

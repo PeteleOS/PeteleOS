@@ -69,9 +69,11 @@ integers.
 sets a memory fence so that all outstanding memory operations are performed
 before returning from it.
 .SH SOURCE
-.B /sys/src/libc/386/atom.s
-.br
 .B /sys/src/libc/amd64/atom.s
+.br
+.B /sys/src/libc/arm64/atom.s
+.br
+.B /sys/src/libc/riscv64/atom.s
 .SH SEE ALSO
 .IR incref (2).
 .SH BUGS

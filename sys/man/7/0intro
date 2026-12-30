@@ -2,7 +2,9 @@
 .SH NAME
 intro \- introduction to databases
 .SH DESCRIPTION
-This manual section describes databases available on Plan 9
-and the commands that access them.
-Some of them involve proprietary data that is not distributed outside
-Bell Laboratories.
+This manual section is currently empty:
+PeteleOS ships no database programs or data files
+(the former sky catalogue, dictionary, and map databases
+and their programs have been removed from the tree).
+The file formats and libraries they used are described
+in sections 2 and 6 of this manual.

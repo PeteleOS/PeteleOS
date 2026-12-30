@@ -24,19 +24,11 @@ and any other response skips over the key.
 The
 .B -f
 option disables the prompting; all keys matching the pattern are deleted.
-.PP
-When run on a CPU server,
-.I delkey
-uses the terminal's factotum, if present, instead of the server's factotum.
 .SH FILES
 .TP
-.B /mnt/term/mnt/factotum
-First choice for
-.I factotum
-to use
-.TP
 .B /mnt/factotum
-Second choice
+Mount point for the local
+.IR factotum (4).
 .PP
 .SH SOURCE
 .B /rc/bin/delkey

@@ -80,6 +80,16 @@ Second and subsequent partitions of the same type on a given disk are given
 unique names by appending a number (or a period and a number if the name
 already ends in a number).
 .PP
+The partitioning tools remain available, but the
+.B /386
+boot blocks and
+.I 9load
+examples below describe the legacy 32-bit BIOS boot path, not PeteleOS.
+QEMU boots the amd64 kernel directly; direct machine boot uses the EFI loader
+.IR nboot (8).
+See
+.IR booting (8).
+.PP
 Plan 9 partitions (and Plan 9 disks on non-PCs) are
 themselves divided, using a textual partition table, called the Plan 9 partition table, in the second
 sector of the partition (the first is left for architecture-specific boot data, such as PC boot blocks).
@@ -712,31 +722,15 @@ disk/prep -bw -a^(9fat nvram fossil cache swap) /dev/sdC0/plan9
 disk/format -b /386/pbslba -d -r 2 /dev/sdC0/9fat \e
 	/386/9load /386/9pcf /tmp/plan9.ini
 .EE
-.SH FILES
-.TF /386/mbr.bootmgr
-.TP
-.B /386/mbr
-.TP
-.B /386/mbr.bootmgr
-self-configuring `smart boot manager'
 .SH SOURCE
-.TF /n/sources/extra/bootmgr.tgz
-.TP
 .B /sys/src/cmd/disk/prep
-.TP
-.B /sys/src/boot/pc
-.TP
-.B /n/sources/extra/bootmgr.tgz
-.I nasm
-assembler source for
-.B /386/mbr.bootmgr
 .SH SEE ALSO
 .IR floppy (3),
 .IR sd (3),
 .IR usb (4),
-.IR 9boot (8),
+.IR nboot (8),
 .IR mk9660 (8),
-.IR mkusbboot (8),
+.IR booting (8),
 .IR partfs (8)
 .SH BUGS
 .I Format

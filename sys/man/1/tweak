@@ -18,8 +18,7 @@ reads its argument
 and displays the resulting images in a vertical column.
 If the image is too wide to fit across the display, it
 is folded much like a long line of text in an
-.IR rio
-window.
+image window.
 Under each image is displayed one or two lines of text
 presenting its parameters.
 The first line shows the image's
@@ -80,8 +79,7 @@ rune representing the character.
 To magnify a portion of other types of image files,
 click button 1 over the unmagnified file.
 The cursor will switch to a cross.
-Still with button 1, sweep a rectangle, as in
-.BR rio ,
+Still with button 1, sweep a rectangle,
 that encloses the portion of the image to be magnified.
 (If the file is 16×16 or smaller,
 .I tweak

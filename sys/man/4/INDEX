@@ -3,12 +3,10 @@ intro 0intro
 archfs archfs
 cddb cdfs
 cdfs cdfs
-cfs cfs
 cifs cifs
 C consolefs
 clog consolefs
 consolefs consolefs
-cwfs cwfs
 9660srv dossrv
 9fat_ dossrv
 a: dossrv
@@ -19,8 +17,6 @@ dosmnt dossrv
 dossrv dossrv
 eject dossrv
 execnet execnet
-exportfs exportfs
-srvfs exportfs
 ext2srv ext2srv
 factotum factotum
 fgui factotum
@@ -31,18 +27,12 @@ fossil fossil
 fs fs
 ftpfs ftpfs
 httpfile httpfile
-import import
 iostats iostats
-keyfs keyfs
-warning keyfs
-kfs kfs
 lnfs lnfs
 mntgen mntgen
 namespace namespace
 nfs nfs
-nntpfs nntpfs
 paqfs paqfs
-plumber plumber
 ramfs ramfs
 ratfs ratfs
 rdbfs rdbfs
@@ -69,8 +59,6 @@ telco telco
 telcodata telco
 telcofax telco
 u9fs u9fs
-startupasfs upasfs
-upasfs upasfs
 audio usb
 ccid usb
 disk usb
@@ -85,7 +73,4 @@ usbfat_ usb
 usbd usbd
 vacfs vacfs
 webcookies webcookies
-webfs webfs
-wikifs wikifs
-wikipost wikifs
 

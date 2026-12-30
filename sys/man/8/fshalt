@@ -15,15 +15,12 @@ fshalt, reboot \- halt any local file systems and optionally reboot the system
 .SH DESCRIPTION
 .I Fshalt
 syncs all local
-.IR fossil (4),
-.IR venti (8),
+.IR fossil (4)
 and
-.IR kfs (4)
+.IR venti (8)
 servers,
 then halts all local
-.IR fossil
-and
-.IR kfs
+.IR fossil (4)
 servers.
 If given
 .BR -r ,

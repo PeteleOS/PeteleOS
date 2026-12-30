@@ -23,29 +23,32 @@ and starts a shell
 on the console.
 If a
 .I command
-is supplied, that is run instead of the shell.
-On a CPU server the invoked shell runs
-.IR cpurc (8)
-before accepting commands on the console;
-on a terminal, it runs
+is supplied, it is run instead of the initial shell; after the command exits,
+.I init
+starts
+.IR rc (1)
+again.
+The invoked shell runs
 .IR termrc
 and then the user's profile.
-Options
-.B -t
-(terminal)
-and
-.B -c
-(CPU)
-force the behavior to correspond to the specified service class.
-Otherwise the default is CPU.
+PeteleOS is a terminal-only, single-user system
+(the kernel sets
+.B "cpuserver = 0" ,
+see
+.IR conf (9)):
+.IR boot (8)
+always execs
+.B init
+as a terminal
+.RI ( -t ),
+and there is no CPU server mode.
 .PP
 .I Init
 sets environment variables
 .B $service
 (to
 .L terminal
-or
-.LR cpu ),
+in PeteleOS),
 .B $objtype
 (to the value of
 .BR $cputype ),
@@ -60,16 +63,16 @@ and
 With option
 .B -m
 .I init
-starts only an interactive shell
-regardless of the
+does not start the CPU service automatically.
+An explicitly supplied
 .I command
-or service class.
+is still run.
 .PP
-On a CPU server,
-.I init
-requires the machine's password to be supplied before starting
+As a terminal, the console
 .I rc
-on the console.
+is started directly for the user named by
+.BR $user ,
+with no password prompt.
 .PP
 .I Init
 is invoked by

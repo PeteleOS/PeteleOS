@@ -58,8 +58,7 @@ to treat
 .I 9load-parts
 as a partition environment variable constructed by
 .I 9load
-(see
-.IR 9boot (8))
+in the legacy PC boot path
 and adds the defined partitions.
 This is used primarily by
 .IR boot (8)
@@ -86,4 +85,5 @@ disk/prep /dev/sdXX/plan9
 .IR fs (3),
 .IR sd (3),
 .IR disksim (8),
+.IR booting (8),
 .IR prep (8)

@@ -58,7 +58,7 @@ and reports the results.
 	echo start > /dev/kpctl
 	runtest
 	echo stop > /dev/kpctl
-	kprof /386/9pcdisk /dev/kpdata
+	kprof /amd64/9k10f.elf /dev/kpdata
 .EE
 .SH SOURCE
 .B /sys/src/9/port/devkprof.c
