@@ -376,8 +376,11 @@ segmentwrite(Chan *c, void *a, long n, vlong voff)
 		cb = parsecmd(a, n);
 		if(waserror()){
 			free(cb);
+			cb = nil;
 			nexterror();
 		}
+		if(cb == nil)
+			error(Ebadctl);
 		if(cb->nf < 1)
 			error(Ebadctl);
 		if(strcmp(cb->f[0], "va") == 0){

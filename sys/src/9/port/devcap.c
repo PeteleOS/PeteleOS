@@ -245,6 +245,7 @@ capwrite(Chan *c, void *va, long n, vlong)
 			*to++ = 0;
 			if(strcmp(from, up->user) != 0){
 				free(p);
+				p = nil;
 				error("capability must match user");
 			}
 		}
