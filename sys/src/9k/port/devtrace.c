@@ -679,9 +679,13 @@ tracewrite(Chan *c, void *a, long n, vlong)
 		error("tracewrite: bad qid");
 	case Qctl:
 		s = malloc(n + 1);
+		if(s == nil)
+			error(Enomem);
 		memmove(s, a, n);
 		s[n] = 0;
 		ntok = tokenize(s, tok, nelem(tok));
+		if(ntok < 1)
+			error("devtrace: empty control request");
 		if(!strcmp(tok[0], "trace")){	/* 'trace' ktextaddr 'on'|'off'|'mk'|'del' [name] */
 			if(ntok < 3) {
 				error("devtrace: usage: 'trace' [ktextaddr|name] 'on'|'off'|'mk'|'del' [name]");
@@ -733,7 +737,7 @@ tracewrite(Chan *c, void *a, long n, vlong)
 					if(ntok < 5)
 						snprint(p->name, sizeof p->name, "%p", func);
 					else
-						strncpy(p->name, tok[4], sizeof p->name);
+						strecpy(p->name, p->name+sizeof p->name, tok[4]);
 					traces = p;
 				} else {
 					error("devtrace: given range overlaps with existing trace");

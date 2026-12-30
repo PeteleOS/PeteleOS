@@ -243,8 +243,10 @@ capwrite(Chan *c, void *va, long n, vlong)
 			to = from;
 		} else {
 			*to++ = 0;
-			if(strcmp(from, up->user) != 0)
+			if(strcmp(from, up->user) != 0){
+				free(p);
 				error("capability must match user");
+			}
 		}
 
 		/* set user id */

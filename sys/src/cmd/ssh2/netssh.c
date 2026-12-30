@@ -2236,6 +2236,15 @@ nochans(Conn *c, Packet *p, Packet *p2)
 	iowrite(c->rio, c->datafd, p2->nlength, n);
 }
 
+/* channel numbers in messages come from the peer */
+static SSHChan*
+peerchan(Conn *c, ulong n)
+{
+	if (n >= MAXCONN)
+		return nil;
+	return c->chans[n];
+}
+
 static int
 established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 {
@@ -2319,7 +2328,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 		break;
 	case SSH_MSG_CHANNEL_OPEN_CONFIRMATION:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		qlock(&c->l);
 		ch->otherid = nhgetl(p->payload+5);
 		ch->twindow = nhgetl(p->payload+9);
@@ -2328,14 +2339,18 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 		break;
 	case SSH_MSG_CHANNEL_OPEN_FAILURE:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		qlock(&c->l);
 		rwakeup(&ch->r);
 		qunlock(&c->l);
 		return -1;
 	case SSH_MSG_CHANNEL_WINDOW_ADJUST:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		ch->twindow += nhgetl(p->payload + 5);
 		sshdebug(c, "new twindow for channel: %d: %lud", cnum, ch->twindow);
 		qlock(&ch->xmtlock);
@@ -2345,7 +2360,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 	case SSH_MSG_CHANNEL_DATA:
 	case SSH_MSG_CHANNEL_EXTENDED_DATA:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		pl = emalloc9p(sizeof(Plist));
 		pl->pack = emalloc9p(sizeof(Packet));
 		memmove(pl->pack, p, sizeof(Packet));
@@ -2356,6 +2373,10 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 			pl->rem = nhgetl(p->payload + 9);
 			pl->st = pl->pack->payload + 13;
 		}
+		/* never hand out more data than the packet carried */
+		n = p->rlength - 1 - (pl->st - pl->pack->payload);
+		if (pl->rem < 0 || pl->rem > n)
+			pl->rem = n > 0? n: 0;
 		pl->next = nil;
 		if (ch->dataq == nil)
 			ch->dataq = pl;
@@ -2367,7 +2388,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 		break;
 	case SSH_MSG_CHANNEL_EOF:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		if (ch->state != Closed && ch->state != Closing) {
 			ch->state = Eof;
 			nbsendul(ch->inchan, 1);
@@ -2376,7 +2399,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 		break;
 	case SSH_MSG_CHANNEL_CLOSE:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		if (ch->state != Closed && ch->state != Closing) {
 			init_packet(p2);
 			p2->c = c;
@@ -2405,7 +2430,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 		break;
 	case SSH_MSG_CHANNEL_REQUEST:
 		cnum = nhgetl(p->payload + 1);
-		ch = c->chans[cnum];
+		ch = peerchan(c, cnum);
+		if (ch == nil)
+			break;
 		sshdebug(c, "queueing channel request for channel: %d", cnum);
 		q = get_string(p, p->payload+5, buf, Arbbufsz, nil);
 		pl = emalloc9p(sizeof(Plist));
@@ -2414,7 +2441,9 @@ established(Conn *c, Packet *p, Packet *p2, char *buf, int size)
 			Maxpayload, "%s %c", buf, *q? 't': 'f');
 		sshdebug(c, "request message begins: %s",
 			(char *)pl->pack->payload);
-		memmove(pl->pack->payload + n, q + 1, p->rlength - (11 + n-2));
+		i = p->rlength - (11 + n-2);
+		if (i > 0 && n + i <= Maxpktpay)
+			memmove(pl->pack->payload + n, q + 1, i);
 		pl->rem = p->rlength - 11 + 2;
 		pl->st = pl->pack->payload;
 		pl->next = nil;
@@ -2468,7 +2497,7 @@ reader0(Conn *c, Packet *p, Packet *p2)
 		cryptos[c->decrypt]->decrypt(c->deccs, p->nlength, nb);
 	p->rlength = nhgetl(p->nlength);
 	sshdebug(c, "got message length: %ld", p->rlength);
-	if (p->rlength > Maxpktpay) {
+	if (p->rlength > Maxpktpay - 4 - SHA1dlen || p->rlength + 4 < nb) {
 		sshdebug(c, "absurd packet length: %ld, unrecoverable decrypt failure",
 			p->rlength);
 		bail(c, p, p2, "absurd packet length");
@@ -2482,7 +2511,7 @@ reader0(Conn *c, Packet *p, Packet *p2)
 		sshdebug(c, "got message of %d bytes %d padding", n, p->pad_len);
 		if (p->payload[0] > SSH_MSG_CHANNEL_OPEN) {
 			i = nhgetl(p->payload+1);
-			if (c->chans[i])
+			if (peerchan(c, i))
 				sshdebug(c, " for channel %d win %lud",
 					i, c->chans[i]->rwindow);
 			else

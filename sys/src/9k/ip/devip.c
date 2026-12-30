@@ -261,6 +261,10 @@ ipgetfs(int dev)
 	if(dev >= Nfs)
 		return nil;
 
+	if(waserror()){
+		qunlock(&fslock);
+		nexterror();
+	}
 	qlock(&fslock);
 	if(ipfs[dev] == nil){
 		f = smalloc(sizeof(Fs));
@@ -273,6 +277,7 @@ ipgetfs(int dev)
 		ipfs[dev] = f;
 	}
 	qunlock(&fslock);
+	poperror();
 
 	return ipfs[dev];
 }

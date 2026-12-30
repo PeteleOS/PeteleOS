@@ -767,8 +767,9 @@ drawaddname(Client *client, DImage *di, int n, char *str)
 	memmove(t, sdraw.name, sdraw.nname*sizeof(DName));
 	free(sdraw.name);
 	sdraw.name = t;
-	new = &sdraw.name[sdraw.nname++];
+	new = &sdraw.name[sdraw.nname];
 	new->name = smalloc(n+1);
+	sdraw.nname++;
 	memmove(new->name, str, n);
 	new->name[n] = 0;
 	new->dimage = di;
@@ -1676,11 +1677,13 @@ drawmesg(Client *client, void *av, int n)
 			ni = BGLONG(a+5);
 			if(ni<=0 || ni>4096)
 				error("bad font size (4096 chars max)");
-			free(font->fchar);	/* should we complain if non-zero? */
-			font->fchar = malloc(ni*sizeof(FChar));
-			if(font->fchar == 0)
+			/* keep the old table if the new one cannot be allocated */
+			fc = malloc(ni*sizeof(FChar));
+			if(fc == 0)
 				error("no memory for font");
-			memset(font->fchar, 0, ni*sizeof(FChar));
+			memset(fc, 0, ni*sizeof(FChar));
+			free(font->fchar);	/* should we complain if non-zero? */
+			font->fchar = fc;
 			font->nfchar = ni;
 			font->ascent = a[9];
 			continue;

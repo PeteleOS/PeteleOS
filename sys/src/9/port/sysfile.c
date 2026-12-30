@@ -464,7 +464,12 @@ mountrock(Chan *c, uchar *p, uchar **pe)
 	qlock(&c->rockqlock);
 	if(c->nrock+len > c->mrock){
 		n = ROUND(c->nrock+len, 1024);
+		if(waserror()){
+			qunlock(&c->rockqlock);
+			nexterror();
+		}
 		r = smalloc(n);
+		poperror();
 		memmove(r, c->dirrock, c->nrock);
 		free(c->dirrock);
 		c->dirrock = r;

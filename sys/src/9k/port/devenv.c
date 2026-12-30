@@ -328,6 +328,10 @@ envcpy(Egrp *to, Egrp *from)
 	Evalue *ne, *e;
 
 	rlock(from);
+	if(waserror()){
+		runlock(from);
+		nexterror();
+	}
 	to->ment = (from->nent+31)&~31;
 	to->ent = smalloc(to->ment*sizeof(to->ent[0]));
 	for(i=0; i<from->nent; i++){
@@ -344,6 +348,7 @@ envcpy(Egrp *to, Egrp *from)
 		to->ent[i] = ne;
 	}
 	to->nent = from->nent;
+	poperror();
 	runlock(from);
 }
 

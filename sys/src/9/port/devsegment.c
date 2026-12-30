@@ -332,18 +332,21 @@ segmentread(Chan *c, void *a, long n, vlong voff)
 		return readstr(voff, a, n, buf);
 	case Qdata:
 		g = c->aux;
+		if(g->s == nil)
+			error("segment not yet allocated");
 		if(voff > g->s->top - g->s->base)
 			error(Ebadarg);
 		if(voff + n > g->s->top - g->s->base)
 			n = g->s->top - g->s->base - voff;
 		qlock(&g->l);
 		g->off = voff + g->s->base;
-		g->data = smalloc(n);
+		g->data = nil;
 		if(waserror()){
 			free(g->data);
 			qunlock(&g->l);
 			nexterror();
 		}
+		g->data = smalloc(n);
 		g->dlen = n;
 		docmd(g, Cread);
 		memmove(a, g->data, g->dlen);
@@ -371,6 +374,12 @@ segmentwrite(Chan *c, void *a, long n, vlong voff)
 	case Qctl:
 		g = c->aux;
 		cb = parsecmd(a, n);
+		if(waserror()){
+			free(cb);
+			nexterror();
+		}
+		if(cb->nf < 1)
+			error(Ebadctl);
 		if(strcmp(cb->f[0], "va") == 0){
 			if(g->s != nil)
 				error("already has a virtual address");
@@ -386,19 +395,24 @@ segmentwrite(Chan *c, void *a, long n, vlong voff)
 			g->s = newseg(SG_SHARED, va, len);
 		} else
 			error(Ebadctl);
+		poperror();
+		free(cb);
 		break;
 	case Qdata:
 		g = c->aux;
+		if(g->s == nil)
+			error("segment not yet allocated");
 		if(voff + n > g->s->top - g->s->base)
 			error(Ebadarg);
 		qlock(&g->l);
 		g->off = voff + g->s->base;
-		g->data = smalloc(n);
+		g->data = nil;
 		if(waserror()){
 			free(g->data);
 			qunlock(&g->l);
 			nexterror();
 		}
+		g->data = smalloc(n);
 		g->dlen = n;
 		memmove(g->data, a, g->dlen);
 		docmd(g, Cwrite);

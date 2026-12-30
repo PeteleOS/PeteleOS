@@ -91,8 +91,17 @@ get_string(Packet *p, uchar *q, char *s, int lim, int *len)
 
 	if (p && q > p->payload + p->rlength)
 		s[0] = '\0';
+	/* the length comes from the peer: stay inside the packet */
+	if(p && q + 4 > p->payload + Maxpktpay){
+		s[0] = '\0';
+		if(len)
+			*len = 0;
+		return q;
+	}
 	m = nhgetl(q);
 	q += 4;
+	if(m < 0 || p && m > p->payload + Maxpktpay - q)
+		m = 0;
 	if(m < lim)
 		n = m;
 	else
@@ -192,6 +201,8 @@ undo_packet(Packet *p)
 	if(c->inmac != -1)
 		p->rlength -= SHA1dlen;			/* was magic 20 */
 	nlength = nhgetl(p->nlength);
+	if(nlength < 1 || p->pad_len >= nlength)
+		return -1;
 	if(c->decrypt != -1)
 		cryptos[c->decrypt]->decrypt(c->deccs, p->nlength + nb,
 			p->rlength + 4 - nb);

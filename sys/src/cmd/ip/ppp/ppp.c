@@ -432,6 +432,14 @@ getframe(PPP *ppp, int *protop)
 			buf->wptr += n;
 		}
 
+		/* buffer full without a frame marker: drop it */
+		if(p == buf->wptr){
+			buf->wptr = buf->rptr;
+			ppp->in.discards++;
+			netlog("ppp: discard oversized frame\n");
+			continue;
+		}
+
 		/* copy into block, undoing escapes, and caculating fcs */
 		fcs = PPP_initfcs;
 		b = allocb(p - buf->rptr);
@@ -1064,7 +1072,7 @@ rejopts(PPP *ppp, Pstate *p, Block *b, int code)
 	m = (Lcpmsg*)b->rptr;
 	for(b->rptr = m->data; b->rptr < b->wptr; b->rptr += o->len){
 		o = (Lcpopt*)b->rptr;
-		if(b->rptr + o->len > b->wptr){
+		if(o->len == 0 || b->rptr + o->len > b->wptr){
 			netlog("ppp: bad roption length %ux\n", o->type);
 			return;
 		}
@@ -2124,6 +2132,10 @@ getchap(PPP *ppp, Block *b)
 		break;
 	case Cresponse:
 		c = ppp->chap;
+		if(c->cs == nil){
+			netlog("PPP: chap: unexpected response\n");
+			break;
+		}
 		vlen = m->data[0];
 		if(m->id != c->id) {
 			netlog("PPP: chap: bad response id\n");
@@ -2335,7 +2347,7 @@ printopts(Pstate *p, Block *b, int send)
 
 	for(cp = m->data; cp < b->wptr; cp += o->len){
 		o = (Lcpopt*)cp;
-		if(cp + o->len > b->wptr){
+		if(o->len == 0 || cp + o->len > b->wptr){
 			netlog("\tbad option length %ux\n", o->type);
 			return;
 		}
