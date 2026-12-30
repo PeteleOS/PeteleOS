@@ -919,6 +919,7 @@ rwstat(Fcall *rx, Fcall *tx)
 {
 	char *e, *opath, *npath;
 	char *p, *old, *new, *dir;
+	int opathowned;
 	gid_t gid;
 	Dir d;
 	Fid *fid;
@@ -993,9 +994,11 @@ rwstat(Fcall *rx, Fcall *tx)
 	 * (see above comment about atomicity).
 	 */
 	opath = estrdup(rootpath(fid->path));
+	opathowned = 1;
 	if((u32int)d.mode != (u32int)~0 && chmod(opath, unixmode(&d)) < 0){
 		if(chatty9p)
 			fprint(2, "chmod(%s, 0%luo) failed\n", opath, unixmode(&d));
+		free(opath);
 		seterror(tx, strerror(errno));
 		return;
 	}
@@ -1008,6 +1011,7 @@ rwstat(Fcall *rx, Fcall *tx)
 		if(utime(opath, &t) < 0){
 			if(chatty9p)
 				fprint(2, "utime(%s) failed\n", opath);
+			free(opath);
 			seterror(tx, strerror(errno));
 			return;
 		}
@@ -1017,6 +1021,7 @@ rwstat(Fcall *rx, Fcall *tx)
 		if(chown(opath, (uid_t)-1, gid) < 0){
 			if(chatty9p)
 				fprint(2, "chgrp(%s, %d) failed\n", opath, gid);
+			free(opath);
 			seterror(tx, strerror(errno));
 			return;
 		}
@@ -1028,6 +1033,8 @@ rwstat(Fcall *rx, Fcall *tx)
 		if((p = strrchr(dir, '/')) > dir)
 			*p = '\0';
 		else{
+			free(dir);
+			free(opath);
 			seterror(tx, "whoops: can't happen in u9fs");
 			return;
 		}
@@ -1047,13 +1054,18 @@ rwstat(Fcall *rx, Fcall *tx)
 		free(dir);
 		free(opath);
 		opath = npath;
+		opathowned = 0;
 	}
 
 	if((u64int)d.length != (u64int)~0 && truncate(opath, d.length) < 0){
 		fprint(2, "truncate(%s, %lld) failed\n", opath, d.length);
 		seterror(tx, strerror(errno));
+		if(opathowned)
+			free(opath);
 		return;
 	}
+	if(opathowned)
+		free(opath);
 }
 
 /*

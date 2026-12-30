@@ -106,7 +106,7 @@ dodnsquery(DS *ds, char *ip, char *dom)
 	t = dnsquery(ds->netdir, ip, "ptr");
 	for(nt = t; nt != nil; nt = nt->entry)
 		if(strcmp(nt->attr, "dom") == 0){
-			strcpy(dom, nt->val);
+			strecpy(dom, dom + Maxstring, nt->val);
 			ndbfree(t);
 			return 0;
 		}
@@ -303,8 +303,8 @@ dial_string_parse(char *str, DS *ds)
 {
 	char *p, *p2;
 
-	strncpy(ds->buf, str, Maxstring);
-	ds->buf[Maxstring-3] = 0;
+	/* leave room for the default port suffix appended below */
+	strecpy(ds->buf, ds->buf + sizeof ds->buf - 6, str);
 
 	p = strchr(ds->buf, '!');
 	if(p == 0) {
@@ -326,7 +326,7 @@ dial_string_parse(char *str, DS *ds)
 		ds->rem = p + 1;
 	}
 	if(strchr(ds->rem, '!') == 0)
-		strcat(ds->rem, "!32767");
+		strecpy(ds->rem + strlen(ds->rem), ds->buf + sizeof ds->buf, "!32767");
 }
 
 void

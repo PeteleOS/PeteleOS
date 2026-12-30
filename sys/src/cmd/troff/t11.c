@@ -25,7 +25,7 @@ getdesc(char *name)
 
 	if ((fin = fopen(name, "r")) == NULL)
 		return -1;
-	while (fscanf(fin, "%s", cmd) != EOF) {
+	while (fscanf(fin, "%99s", cmd) != EOF) {
 		if (strcmp(cmd, "res") == 0) {
 			fscanf(fin, "%d", &Inch);
 		} else if (strcmp(cmd, "hor") == 0) {
@@ -39,13 +39,18 @@ getdesc(char *name)
 			while (fscanf(fin, "%d", &v) != EOF && v != 0 && nsizes < MAXPS)
 				pstab[nsizes++] = v;
 		} else if (strcmp(cmd, "fonts") == 0) {
-			fscanf(fin, "%d", &nfonts);
+			if(fscanf(fin, "%d", &nfonts) != 1)
+				nfonts = 0;
+			else if(nfonts > MAXFONTS)
+				nfonts = MAXFONTS;
 			for (i = 1; i <= nfonts; i++) {
-				fscanf(fin, "%s", s);
+				s[0] = s[1] = 0;
+				if(fscanf(fin, "%99s", s) != 1)
+					break;
 				fontlab[i] = PAIR(s[0], s[1]);
 			}
 		} else if (strcmp(cmd, "charset") == 0) {	/* add any names */
-			while (fscanf(fin, "%s", s) != EOF)
+			while (fscanf(fin, "%99s", s) != EOF)
 				chadd(s, Troffchar, Install);
 			break;
 		}
@@ -94,6 +99,8 @@ getfont(char *name, int pos)	/* create width tab for font */
 	int i, nw, n, wid, kern, code, type;
 	char buf[100], ch[100], s1[100], s2[100], s3[100], cmd[300];
 
+	wid = kern = type = 0;
+
 	/* fprintf(stderr, "read font %s onto %d\n", name, pos); */
 	if (checkfont(name) == -1)
 		return -1;
@@ -104,9 +111,9 @@ getfont(char *name, int pos)	/* create width tab for font */
 	ftemp->specfont = ftemp->ligfont = 0;
 	ftemp->defaultwidth = ftemp->spacewidth = Inch * Unitwidth / 72 / 3; /* should be rounded */
 	nw = code = 0;
-	while (fscanf(fin, "%s", cmd) != EOF) {
+	while (fscanf(fin, "%299s", cmd) != EOF) {
 		if (strcmp(cmd, "name") == 0)
-			fscanf(fin, "%s", ftemp->longname);
+			fscanf(fin, "%63s", ftemp->longname);
 		else if (strcmp(cmd, "special") == 0)
 			ftemp->specfont = 1;
 		else if (strcmp(cmd, "ligatures") == 0) {
@@ -120,7 +127,11 @@ getfont(char *name, int pos)	/* create width tab for font */
 			skipline(fin);
 			nw = ALPHABET;
 			while (fgets(buf, sizeof buf, fin) != NULL) {
-				sscanf(buf, "%s %s %s %s", ch, s1, s2, s3);
+				if(nw >= NCHARS)
+					break;
+				ch[0] = s1[0] = s2[0] = s3[0] = '\0';
+				if(sscanf(buf, "%99s %99s %99s %99s", ch, s1, s2, s3) < 2)
+					continue;
 				if (s1[0] != '"') {	/* genuine new character */
 					sscanf(s1, "%d", &wid);
 					sscanf(s2, "%d", &kern);
@@ -134,10 +145,12 @@ getfont(char *name, int pos)	/* create width tab for font */
 
 
 				if (strlen(ch) == 1) {	/* it's ascii */
-					n = ch[0];	/* origin includes non-graphics */
-					chtemp[n].num = ch[0];
+					n = (uchar)ch[0];	/* origin includes non-graphics */
+					chtemp[n].num = n;
 				} else if (ch[0] == '\\' && ch[1] == '0') {
 					n = strtol(ch+1, 0, 0);	/* \0octal or \0xhex */
+					if(n < 0 || n >= NCHARS)
+						continue;
 					chtemp[n].num = n;
 #ifdef UNICODE
 				} else if (mbtowc(&wc, ch, strlen(ch)) > 1) {
@@ -208,14 +221,13 @@ chadd(char *s, int type, int install)	/* add s to global character name table; *
 		return ALPHABET + i;
 	else if (install == Lookup)	/* not found, and we were just looking */
 		return -1;
-
+	if (nchnames >= NCHARS - ALPHABET) {
+		ERROR "out of table space adding character %s", s WARN;
+		return LEFTHAND;
+	}
 	chnames[nchnames] = p = (char *) malloc(strlen(s)+1+1);	/* type + \0 */
 	if (p == NULL) {
 		ERROR "out of space adding character %s", s WARN;
-		return LEFTHAND;
-	}
-	if (nchnames >= NCHARS - ALPHABET) {
-		ERROR "out of table space adding character %s", s WARN;
 		return LEFTHAND;
 	}
 	strcpy(chnames[nchnames]+1, s);
@@ -238,7 +250,7 @@ getlig(FILE *fin)	/* pick up ligature list */
 	char temp[200];
 
 	lig = 0;
-	while (fscanf(fin, "%s", temp) != EOF && strcmp(temp, "0") != 0) {
+	while (fscanf(fin, "%199s", temp) != EOF && strcmp(temp, "0") != 0) {
 		if (strcmp(temp, "fi") == 0)
 			lig |= LFI;
 		else if (strcmp(temp, "fl") == 0)

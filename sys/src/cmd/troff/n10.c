@@ -91,6 +91,8 @@ static int getnrfont(FILE *fp)	/* read the nroff description file */
 	skipline(fp);
 	nw = ALPHABET;
 	while (fgets(buf, sizeof buf, fp) != NULL) {
+		if(nw >= NCHARS)
+			break;
 		if(sscanf(buf, "%99s %99s %99[^\n]", ch, s1, s2) != 3)
 			continue;
 		if (!eq(s1, "\"")) {	/* genuine new character */
@@ -101,10 +103,12 @@ static int getnrfont(FILE *fp)	/* read the nroff description file */
 		/* decide what kind of alphabet it might come from */
 
 		if (strlen(ch) == 1) {	/* it's ascii */
-			n = ch[0];	/* origin includes non-graphics */
-			chtemp[n].num = ch[0];
+			n = (uchar)ch[0];	/* origin includes non-graphics */
+			chtemp[n].num = n;
 		} else if (ch[0] == '\\' && ch[1] == '0') {
 			n = strtol(ch+1, 0, 0);	/* \0octal or \0xhex */
+			if(n < 0 || n >= NCHARS)
+				continue;
 			chtemp[n].num = n;
 #ifdef UNICODE
 		} else if (mbtowc(&wc, ch, strlen(ch)) > 1) {
@@ -197,14 +201,17 @@ void n_ptinit(void)
 /* it assumes  name, name-value pairs..., charset */
 /* god help us if we get out of sync. */
 
-	fscanf(fp, "%s", cmd);	/* should be device name... */
+	cmd[0] = 0;
+	fscanf(fp, "%99s", cmd);	/* should be device name... */
 	if (!is(devname) && trace)
 		ERROR "wrong terminal name: saw %s, wanted %s", cmd, devname WARN;
 	for (;;) {
-		fscanf(fp, "%s", cmd);
+		if(fscanf(fp, "%99s", cmd) != 1)
+			break;
 		if (is("charset"))
 			break;
-		fscanf(fp, " %[^\n]", opt);
+		opt[0] = 0;
+		fscanf(fp, " %49[^\n]", opt);
 		if (is("bset")) t.bset = atoi(opt);
 		else if (is("breset")) t.breset = atoi(opt);
 		else if (is("Hor")) t.Hor = atoi(opt);

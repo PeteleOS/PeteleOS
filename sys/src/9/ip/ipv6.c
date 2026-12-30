@@ -410,6 +410,12 @@ procxtns(IP *ip, Block *bp, int doreasm)
 		if(bp == nil)
 			return nil;
 		offset = unfraglen(bp, &proto, 0);
+		/* reassembled packet may have truncated extension headers */
+		if(offset > blocklen(bp) || proto == HBH || proto == RH
+		|| (proto == FH && offset+IP6FHDR > blocklen(bp))){
+			freeblist(bp);
+			return nil;
+		}
 	}
 
 	if(proto == DOH || offset > IP6HDR)

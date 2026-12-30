@@ -139,18 +139,26 @@ void setn(void)
  		case 'S':
  			buf[0] = j = 0;	
  			for( i = 0; i < NTAB && tabtab[i] != 0; i++) {
- 				if (i > 0)
- 					buf[j++] = ' ';
- 				sprintf(&buf[j], "%d", tabtab[i] & TABMASK);
- 				j = strlen(buf);
- 				if ( tabtab[i] & RTAB)
- 					sprintf(&buf[j], "uR");
- 				else if (tabtab[i] & CTAB)
- 					sprintf(&buf[j], "uC");
- 				else
- 					sprintf(&buf[j], "uL");
- 				j += 2;
- 			}
+				if (i > 0) {
+					if(j >= sizeof(buf)-1)
+						break;
+					buf[j++] = ' ';
+				}
+				if(j >= sizeof(buf)-1)
+					break;
+				snprint(&buf[j], sizeof(buf)-j, "%d", tabtab[i] & TABMASK);
+				j = strlen(buf);
+				if(j >= sizeof(buf)-2)
+					break;
+				buf[j++] = 'u';
+				if ( tabtab[i] & RTAB)
+					buf[j++] = 'R';
+				else if (tabtab[i] & CTAB)
+					buf[j++] = 'C';
+				else
+					buf[j++] = 'L';
+				buf[j] = 0;
+			}
  			cpushback(buf);
  			return;
 		default:

@@ -606,15 +606,20 @@ crackdir(char *p, String **remname)
 			if(cp)
 				*cp = 0;
 			d.mode = 0666;
-			cp = field[0] + strlen(field[0]) - 4;
-			if(cp >= field[0] && strcmp(cp, ".dir") == 0){
-				d.mode |= DMDIR;
-				*cp = 0;
+			if(strlen(field[0]) >= 4){
+				cp = field[0] + strlen(field[0]) - 4;
+				if(strcmp(cp, ".dir") == 0){
+					d.mode |= DMDIR;
+					*cp = 0;
+				}
 			}
 			s = s_copy(field[0]);
 			d.length = atoll(field[1]) * 512;
-			field[4][strlen(field[4])-1] = 0;
-			d.uid = field[4]+1;
+			if(field[4][0] != '\0'){
+				field[4][strlen(field[4])-1] = 0;
+				d.uid = field[4]+1;
+			}else
+				d.uid = field[4];
 			d.gid = d.uid;
 			dn = getfields(field[2], dfield, 4, 1, "/-");
 			if(dn == 3)

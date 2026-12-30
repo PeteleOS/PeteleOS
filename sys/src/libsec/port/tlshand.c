@@ -1454,7 +1454,7 @@ msgRecv(TlsConnection *c, Msg *m)
 			p += 4;
 			n -= 4;
 			if(i == ExtSigalgs){
-				if(get16(p) != nn-2)
+				if(nn < 2 || ((nn-2) & 1) || get16(p) != nn-2)
 					goto Short;
 				p += 2;
 				n -= 2;

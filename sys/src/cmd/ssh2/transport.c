@@ -88,19 +88,21 @@ uchar *
 get_string(Packet *p, uchar *q, char *s, int lim, int *len)
 {
 	int n, m;
+	uchar *end;
 
-	if (p && q > p->payload + p->rlength)
-		s[0] = '\0';
-	/* the length comes from the peer: stay inside the packet */
-	if(p && q + 4 > p->payload + Maxpktpay){
-		s[0] = '\0';
-		if(len)
-			*len = 0;
-		return q;
+	if(p){
+		end = p->rlength > 0 ? p->payload + p->rlength - 1 : p->payload;
+		/* the length comes from the peer: stay inside the packet */
+		if(q < p->payload || q > end || end - q < 4){
+			s[0] = '\0';
+			if(len)
+				*len = 0;
+			return q;
+		}
 	}
 	m = nhgetl(q);
 	q += 4;
-	if(m < 0 || p && m > p->payload + Maxpktpay - q)
+	if(m < 0 || p && (q > end || m > end - q))
 		m = 0;
 	if(m < lim)
 		n = m;
