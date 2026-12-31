@@ -271,11 +271,6 @@ getfname(void)
 	*p = '\0';
 	while(c != '\n')
 		C;
-	if(!strcmp(fname, "/sys/lib/tmac/tmac.cs")
-			|| !strcmp(fname, "/sys/lib/tmac/tmac.s")) {
-		fname[0] = '\0';
-		return;
-	}
 	dir = dirstat(fname);
 	if(dir!=nil && ((dir->mode & DMDIR) || dir->type != 'M')) {
 		free(dir);

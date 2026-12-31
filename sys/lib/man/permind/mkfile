@@ -2,9 +2,6 @@ BUILTINS=
 < /$objtype/mkfile
 < /sys/man/fonts
 
-out: permindex dopermind mac
-	dopermind > out
-
 permindex:V: $O.ptx1
 	rm -f junk*
 	for (i in /sys/man/[0-9])

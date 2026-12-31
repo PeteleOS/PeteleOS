@@ -9,7 +9,6 @@ TARG=\
 	9down\
 	sources\
 	imagemap\
-	man2html\
 	save\
 	netlib_find\
 	netlib_history\
@@ -22,7 +21,6 @@ XTARG=\
 	imagemap\
 	netlib_find\
 	netlib_history\
-	man2html\
 	save\
 	wikipost\
 	websocket\

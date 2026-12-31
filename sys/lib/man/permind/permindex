@@ -571,12 +571,10 @@
 .xx "" "units \-" "conversion program" "" "units(1)" 250
 .xx "" "mug -" "convert an image to a face icon" "" "mug(1)" 148
 .xx "" "dd \-" "convert and copy a file" "" "dd(1)" 64
-.xx "" "ms2html, html2ms \-" "convert between ms macros and html" "" "ms2html(1)" 141
 .xx "" "gmtime, asctime, tm2sec, timezone \-" "convert date and time" "ctime, localtime," "ctime(2)" 337
 .xx "" "crop, iconv \- frame, crop, and" "convert image" "" "crop(1)" 54
 .xx "" "yuv, ico, togif, toppm, topng, toico \- view and" "convert pictures" "/gif, png, ppm, bmp, v210," "jpg(1)" 111
 .xx "" "strtod, strtol, strtoll, strtoul, strtoull \-" "convert text to numbers" "/atoll, charstod," "atof(2)" 297
-.xx "" "troff2html \-" "convert troff output into HTML" "" "troff2html(1)" 246
 .xx "disable, authsrv,/" "changeuser, convkeys," "convkeys2, printnetkey, status, enable," "" "auth(8)" 833
 .xx "" "/convM2TR, convA2M, convM2A, convPR2M," "convM2PR, _asgetticket, _asrdresp \- routines/" "" "authsrv(2)" 302
 .xx "" "/readnvram, convT2M, convM2T, convTR2M," "convM2TR, convA2M, convM2A, convPR2M,/" "" "authsrv(2)" 302
@@ -937,7 +935,6 @@
 .xx "" "regexp \- regular" "expression notation" "" "regexp(6)" 789
 .xx "" "samterm \- screen editor with structural regular" "expressions" "sam, B, sam.save," "sam(1)" 198
 .xx "" "fs," "exsort \- file server maintenance" "" "fs(8)" 857
-.xx "" "" "ext2srv \- ext2 file system" "" "ext2srv(4)" 672
 .xx "" "crtpre, crtin, crtout, crtprefree, crtresfree \-" "extended precision arithmetic" "/mpmagsub," "mp(2)" 463
 .xx "" "s_grow, s_read, s_read_line, s_getline \-" "extensible strings" "/s_putc, s_unique," "string(2)" 537
 .xx "" "font, subfont \-" "external format for fonts and subfonts" "" "font(6)" 762
@@ -1053,7 +1050,6 @@
 .xx "" "dirwstat, dirfwstat, nulldir \- get and put" "file status" "/wstat, fwstat, dirstat, dirfstat," "stat(2)" 533
 .xx "" "disc (CD, DVD, B) track reader and writer" "file system" "cdfs, cddb \- optical" "cdfs(4)" 656
 .xx "" "cfs \- cache" "file system" "" "cfs(4)" 658
-.xx "" "ext2srv \- ext2" "file system" "" "ext2srv(4)" 672
 .xx "" "ftpfs \- file transfer protocol (FT)" "file system" "" "ftpfs(4)" 684
 .xx "" "ipokfs \- terrorist IP address" "file system" "" "ipokfs(4)" 691
 .xx "" "kfs \- disk" "file system" "" "kfs(4)" 694
@@ -1357,12 +1353,9 @@
 .xx "" "/Hio, Htmlesc, HttpHead, HttpReq, HRange," "HSPairs, hmydomain, hversion, htmlesc,/" "" "httpd(2)" 427
 .xx "" "/hreqcleanup, hrevhfields, hrevspairs," "hstrdup, http11, httpfmt, httpunesc,/" "" "httpd(2)" 427
 .xx "" "mhtml \- macros for formatting" "HTML" "" "mhtml(6)" 774
-.xx "" "\- convert between ms macros and" "html" "ms2html, html2ms" "ms2html(1)" 141
-.xx "" "troff2html \- convert troff output into" "HTML" "" "troff2html(1)" 246
 .xx "" "htmlroff \-" "HTML formatting and typesetting" "" "htmlroff(1)" 108
 .xx "" "htmlroff \-" "HTML formatting and typesetting" "" "htmlroff(6)" 763
 .xx "" "targetid, targetname, fromStr, toStr \-" "HTML parser" "/dimenkind, dimenspec," "html(2)" 415
-.xx "and html" "ms2html," "html2ms \- convert between ms macros" "" "ms2html(1)" 141
 .xx "" "/HRange, HSPairs, hmydomain, hversion," "htmlesc, halloc, hbodypush, hbuflen,/" "" "httpd(2)" 427
 .xx "" "/HContent, HContents, HETag, HFields, Hio," "Htmlesc, HttpHead, HttpReq, HRange,/" "" "httpd(2)" 427
 .xx "" "fmt," "htmlfmt \- simple text formatters" "" "fmt(1)" 89
@@ -1370,7 +1363,7 @@
 .xx "" "" "htmlroff \- HTML formatting and typesetting" "" "htmlroff(6)" 763
 .xx "" "webcookies \-" "HTTP cookie manager" "" "webcookies(4)" 728
 .xx "" "/hreqcleanup, hrevhfields, hrevspairs, hstrdup," "http11, httpfmt, httpunesc, hunallowed,/" "" "httpd(2)" 427
-.xx "HTTP server" "" "httpd, save, imagemap, man2html, webls \-" "" "httpd(8)" 871
+.xx "HTTP server" "" "httpd, save, imagemap, webls \-" "" "httpd(8)" 871
 .xx "" "" "httpfile \- serve a single web file" "" "httpfile(4)" 686
 .xx "" "/hrevhfields, hrevspairs, hstrdup, http11," "httpfmt, httpunesc, hunallowed, hungetc,/" "" "httpd(2)" 427
 .xx "" "/HContents, HETag, HFields, Hio, Htmlesc," "HttpHead, HttpReq, HRange, HSPairs,/" "" "httpd(2)" 427
@@ -1402,7 +1395,7 @@
 .xx "" "tweak \- edit" "image files, subfont files, face files, etc." "" "tweak(1)" 247
 .xx "typesetter output files" "page \- view FAX," "image, graphic, and" "" "page(1)" 157
 .xx "" "mug - convert an" "image to a face icon" "" "mug(1)" 148
-.xx "" "httpd, save," "imagemap, man2html, webls \- HTTP server" "" "httpd(8)" 871
+.xx "" "httpd, save," "imagemap, webls \- HTTP server" "" "httpd(8)" 871
 .xx "" "\- allocating, freeing, reading, writing" "images" "/bytesperline, wordsperline" "allocimage(2)" 289
 .xx "" "image \- external format for" "images" "" "image(6)" 766
 .xx "" "\- drawing routines for memory-resident" "images" "/memimagestring, iprint, hwdraw" "memdraw(2)" 452
@@ -1663,7 +1656,6 @@
 .xx "" "/leieeesftos, leieeedftos, ieeesftos, ieeedftos \-" "machine-independent debugger functions" "" "debugger(2)" 340
 .xx "" "emacs \- editor" "macros" "" "emacs(1)" 78
 .xx "" "mpictures \- picture inclusion" "macros" "" "mpictures(6)" 776
-.xx "" "html2ms \- convert between ms" "macros and html" "ms2html," "ms2html(1)" 141
 .xx "" "mhtml \-" "macros for formatting HTML" "" "mhtml(6)" 774
 .xx "" "ms \-" "macros for formatting manuscripts" "" "ms(6)" 777
 .xx "" "mnihongo \-" "macros for typesetting Japanese" "" "mnihongo(6)" 775
@@ -1701,7 +1693,7 @@
 .xx "" "mk, membername \- maintain" "make) related files" "" "mk(1)" 131
 .xx "" "/setrealloctag, getmalloctag, getrealloctag," "malloctopoolblock \- memory allocator" "" "malloc(2)" 448
 .xx "setmalloctag,/" "malloc, mallocalign," "mallocz, free, realloc, calloc, msize," "" "malloc(2)" 448
-.xx "" "httpd, save, imagemap," "man2html, webls \- HTTP server" "" "httpd(8)" 871
+.xx "" "httpd, save, imagemap," "webls \- HTTP server" "" "httpd(8)" 871
 .xx "" "privfree \- per-process private storage" "management" "privalloc," "privalloc(2)" 490
 .xx "" "pull, push, scan \- client-server replica" "management" "changes," "replica(1)" 187
 .xx "" "updatedb \- simple client-server replica" "management" "/applylog, compactdb," "replica(8)" 927
@@ -1866,7 +1858,6 @@
 .xx "" "/mptoi, itomp, uvtomp, mptouv, vtomp," "mptov, mpdigdiv, mpadd, mpsub, mpleft,/" "" "mp(2)" 463
 .xx "" "/mpvecdigmuladd, mpvecdigmulsub," "mpvecadd, mpvecsub, mpveccmp, mpvecmul,/" "" "mp(2)" 463
 .xx "" "" "ms \- macros for formatting manuscripts" "" "ms(6)" 777
-.xx "ms macros and html" "" "ms2html, html2ms \- convert between troff's" "" "ms2html(1)" 141
 .xx "" "/wdoc2txt, xls2txt, olefs, mswordstrings," "msexceltables \- extract printable text from/" "" "doc2txt(1)" 69
 .xx "msgs, Arch, Spam, Reply, Send, Post,/" "" "Msgs, mail2fs, M, Mg, mspool, mailplumb," "" "msgs(1)" 142
 .xx "" "mallocalign, mallocz, free, realloc, calloc," "msize, setmalloctag, setrealloctag,/" "malloc," "malloc(2)" 448
@@ -2028,7 +2019,6 @@
 .xx "" "runevseprint, runevsmprint \- print formatted" "output" "/vseprint, vsmprint, runevsnprint," "print(2)" 487
 .xx "" "image, graphic, and typesetter" "output files" "page \- view FAX," "page(1)" 157
 .xx "" "proof \- troff" "output interpreter" "" "proof(1)" 175
-.xx "" "troff2html \- convert troff" "output into HTML" "" "troff2html(1)" 246
 .xx "" "mailcmd \- mail the" "output of a failed command" "" "mailcmd(1)" 127
 .xx "" "feof, ferror, clearerr \- standard buffered" "output package" "/ftell, fsetpos, fseek, rewind," "fopen(2)" 388
 .xx "" "\- support for user-defined print formats and" "output routines" "/runefmtstrflush, errfmt" "fmtinstall(2)" 385
@@ -2513,7 +2503,7 @@
 .xx "s_memappend,/" "s_alloc, s_append," "s_array, s_copy, s_error, s_free, s_incref," "" "string(2)" 537
 .xx "" "/\- AHCI (Advanced Host Controller Interface)" "SATA (Serial AT) storage device drivers" "" "sdahci(3)" 633
 .xx "" "msgs, Arch, Spam, Reply, Send, Post, Delmesg," "Save \- file based mail reader" "/mailplumb," "msgs(1)" 142
-.xx "server" "httpd," "save, imagemap, man2html, webls \- HTTP" "" "httpd(8)" 871
+.xx "server" "httpd," "save, imagemap, webls \- HTTP" "" "httpd(8)" 871
 .xx "" "brk," "sbrk \- change memory allocation" "" "brk(2)" 313
 .xx "" "/xformplane, pushmat, popmat, rot, qrot," "scale, move, xform, ixform, persp, look,/" "" "matrix(2)" 450
 .xx "" "changes, pull, push," "scan \- client-server replica management" "" "replica(1)" 187
@@ -2589,7 +2579,7 @@
 .xx "" "fossil, flchk, flfmt \- archival file" "server" "" "fossil(4)" 679
 .xx "" "fsconfig \- configuring a file" "server" "" "fsconfig(8)" 862
 .xx "" "hxferenc, \- routines for creating an http" "server" "/hurlfmt, hurlunesc, hvprint, hwrite," "httpd(2)" 427
-.xx "" "save, imagemap, man2html, webls \- HTTP" "server" "httpd," "httpd(8)" 871
+.xx "" "save, imagemap, webls \- HTTP" "server" "httpd," "httpd(8)" 871
 .xx "" "ike \- IPsec Internet Key Exchange file" "server" "" "ike(4)" 687
 .xx "" "remove \- remove a file from a" "server" "" "remove(5)" 746
 .xx "" "upasfs, startupasfs \- mail file" "server" "" "upasfs(4)" 720
@@ -2823,7 +2813,6 @@
 .xx "" "getuser," "sysname \- get user or system name" "" "getuser(2)" 409
 .xx "" "disc (CD, DVD, B) track reader and writer file" "system" "cdfs, cddb \- optical" "cdfs(4)" 656
 .xx "" "cfs \- cache file" "system" "" "cfs(4)" 658
-.xx "" "ext2srv \- ext2 file" "system" "" "ext2srv(4)" 672
 .xx "" "any local file systems and optionally reboot the" "system" "fshalt, reboot \- halt" "fshalt(8)" 866
 .xx "" "ftpfs \- file transfer protocol (FT) file" "system" "" "ftpfs(4)" 684
 .xx "" "import \- import a name space from a remote" "system" "" "import(4)" 688
@@ -3004,8 +2993,6 @@
 .xx "pictures" "pic, tpic \-" "troff and tex preprocessors for drawing" "" "pic(1)" 164
 .xx "" "soelim \- preprocess so inclusion commands in" "troff input" "" "soelim(1)" 211
 .xx "" "proof \-" "troff output interpreter" "" "proof(1)" 175
-.xx "" "" "troff2html \- convert troff output into HTML" "" "troff2html(1)" 246
-.xx "" "ms2html, html2ms \- convert between" "ms macros and html" "" "ms2html(1)" 141
 .xx "" "rand, lrand, frand, nrand, lnrand, srand," "truerand, ntruerand, genrandom, prng,/" "" "rand(2)" 502
 .xx "" "vtzeroextend, vtzeroscore \- Venti block" "truncation" "vtzerotruncate," "venti-zero(2)" 574
 .xx "" "acid," "truss, trump \- debugger" "" "acid(1)" 11
@@ -3230,7 +3217,7 @@
 .xx "" "hget \- retrieve a" "web page corresponding to a url" "" "hget(1)" 105
 .xx "" "" "webcookies \- HTTP cookie manager" "" "webcookies(4)" 728
 .xx "" "" "webfs \- world wide web file system" "" "webfs(4)" 730
-.xx "" "httpd, save, imagemap, man2html," "webls \- HTTP server" "" "httpd(8)" 871
+.xx "" "httpd, save, imagemap," "webls \- HTTP server" "" "httpd(8)" 871
 .xx "" "errstr, rerrstr," "werrstr \- description of last system call error" "" "errstr(2)" 367
 .xx "" "rc, cd, eval, exec, exit, flag, rfork, shift, wait," "whatis, ., ~ \- command language" "" "rc(1)" 181
 .xx "" "" "who, whois \- who is using the machine" "" "who(1)" 263
