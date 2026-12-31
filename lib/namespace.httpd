@@ -1,10 +1,6 @@
 # we start with the namespace of the console...
 
-# man2html expects man pages under /sys/man
-mount #s/boot /n/emelieother other
-bind /n/emelieother/plan9/sys/man /usr/web/sys/man
 #bind /n/emelieother/plan9/sys/doc /usr/web/sys/doc
-#bind /sys/man /usr/web/sys/man
 bind /sys/doc /usr/web/sys/doc
 
 # just so people will find something under plan9
