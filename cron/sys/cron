@@ -1,8 +1,5 @@
 # sys crontab
 
-# update manual indices
-0 4 * * 0	local	cd /sys/man && mk indices
-
 # look at the wiki changes
 #30 5 * * *	local	cd /sys/lib/dist && yesterday.wiki >yesterday.out >[2=1]
 

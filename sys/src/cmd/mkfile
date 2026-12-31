@@ -12,7 +12,7 @@ OUTOFDATE=old
 # pcc-based tools: /sys/include/ape was removed, so they can no longer
 # build from source.  Use the prebuilt binaries that boot/getbin imports
 # from the 9legacy ISO instead (mk skips these directories).
-APEBASED=awk|compress|eqn|troff
+APEBASED=awk|compress
 
 NOMK=$NOTSYS|$BUGGERED|$OUTOFDATE|$APEBASED
 

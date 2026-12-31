@@ -488,7 +488,6 @@
 .xx "" "mailcmd \- mail the output of a failed" "command" "" "mailcmd(1)" 127
 .xx "" "time \- time a" "command" "" "time(1)" 240
 .xx "" "exec, exit, flag, rfork, shift, wait, whatis, ., ~ \-" "command language" "rc, cd, eval," "rc(1)" 181
-.xx "" "doctype \- intuit" "command line for formatting a document" "" "doctype(1)" 70
 .xx "" "lock \- run a" "command under lock" "" "lock(1)" 120
 .xx "" "getflags, usage \-" "command-line parsing for shell scripts" "" "getflags(8)" 867
 .xx "" "fossilcons \- fossil console" "commands" "" "fossilcons(8)" 851
@@ -572,7 +571,7 @@
 .xx "" "units \-" "conversion program" "" "units(1)" 250
 .xx "" "mug -" "convert an image to a face icon" "" "mug(1)" 148
 .xx "" "dd \-" "convert and copy a file" "" "dd(1)" 64
-.xx "" "ms2html, html2ms \-" "convert between troff's ms macros and html" "" "ms2html(1)" 141
+.xx "" "ms2html, html2ms \-" "convert between ms macros and html" "" "ms2html(1)" 141
 .xx "" "gmtime, asctime, tm2sec, timezone \-" "convert date and time" "ctime, localtime," "ctime(2)" 337
 .xx "" "crop, iconv \- frame, crop, and" "convert image" "" "crop(1)" 54
 .xx "" "yuv, ico, togif, toppm, topng, toico \- view and" "convert pictures" "/gif, png, ppm, bmp, v210," "jpg(1)" 111
@@ -786,14 +785,12 @@
 .xx "" "/mkhosts, cs, csquery, dns, dnstcp, dnsquery," "dnsdebug, inform \- network database" "" "ndb(8)" 893
 .xx "" "/ndbhash, ndbparse, csgetvalue, ndbfindattr," "dnsquery, ndbdiscard, ndbconcatenate,/" "" "ndb(2)" 469
 .xx "mswordstrings, msexceltables \- extract/" "" "doc2txt, doc2ps, wdoc2txt, xls2txt, olefs," "" "doc2txt(1)" 69
-.xx "a document" "" "doctype \- intuit command line for formatting" "" "doctype(1)" 70
 .xx "fmtstrcpy, fmtrunestrcpy,/" "fmtinstall," "dofmt, dorfmt, fmtprint, fmtvprint, fmtrune," "" "fmtinstall(2)" 385
 .xx "" "/duvel, leffe, affligem, arend, koninck, kijkuit," "doom, kapellen \- Antwerp Plan 9 servers" "" 
 .xx "" "/quotestrfmt, quoterunestrfmt, quotefmtinstall," "doquote, needsrcquote \- quoted character/" "" "quote(2)" 501
 .xx "fmtstrcpy, fmtrunestrcpy,/" "fmtinstall, dofmt," "dorfmt, fmtprint, fmtvprint, fmtrune," "" "fmtinstall(2)" 385
 .xx "" "dossrv, 9660srv, a:, b:, c:, d:, 9fat_," "dosmnt, eject \- DOS and ISO9660 file systems" "" "dossrv(4)" 667
 .xx "" "add3, sub3, neg3, div3, mul3, eqpt3, closept3," "dot3, cross3, len3, dist3, unit3, midpt3,/" "" "arith3(2)" 294
-.xx "" "troff, nroff," "dpost \- text formatting and typesetting" "" "troff(1)" 244
 .xx "" "at," "drain, expect, pass \- dialer scripting tools" "" "expect(1)" 81
 .xx "" "" "draw \- screen graphics" "" "draw(3)" 593
 .xx "" "graph \-" "draw a graph" "" "graph(1)" 96
@@ -881,7 +878,6 @@
 .xx "" "getenv, putenv \- access" "environment variables" "" "getenv(2)" 405
 .xx "plumbsendtext, plumblookup, plumbpack,/" "" "eplumb, plumbfree, plumbopen, plumbsend," "" "plumb(2)" 480
 .xx "" "nsec \- time in seconds and nanoseconds since" "epoch" "time," "time(2)" 549
-.xx "" "" "eqn \- typeset mathematics" "" "eqn(1)" 79
 .xx "unit3, midpt3,/" "add3, sub3, neg3, div3, mul3," "eqpt3, closept3, dot3, cross3, len3, dist3," "" "arith3(2)" 294
 .xx "" "/rectsubpt, insetrect, canonrect, eqpt," "eqrect, ptinrect, rectinrect, rectXrect, rectclip,/" "" "addpt(2)" 286
 .xx "" "/myipaddr, myetheraddr, maskip, equivip4," "equivip6, defmask, isv4, v4tov6, v6tov4,/" "" "ip(2)" 437
@@ -1128,7 +1124,6 @@
 .xx "" "scanmail, testscan \- spam" "filters" "" "scanmail(8)" 932
 .xx "" "look \-" "find lines in a sorted list" "" "look(1)" 121
 .xx "" "leak, kmem, umem \- help" "find memory leaks" "" "leak(1)" 116
-.xx "" "man, lookman, sig \- print or" "find pages of this manual" "" "man(1)" 128
 .xx "" "src \-" "find source code for executable" "" "src(1)" 218
 .xx "" "spell, sprog \-" "find spelling errors" "" "spell(1)" 214
 .xx "" "/classname, closedev, configdev, devctl," "finddevs, loaddevstr, matchdevcsp, opendev,/" "" "usb(2)" 551
@@ -1172,7 +1167,6 @@
 .xx "flashes" "prep, fdisk," "format, mbr \- prepare disks, floppies and" "" "prep(8)" 920
 .xx "" "plumb \-" "format of plumb messages and rules" "" "plumb(6)" 785
 .xx "" "rsa2pub, rsa2ssh, rsa2x509 \- generate and" "format rsa keys" "rsagen, rsafill, asn12rsa," "rsa(8)" 929
-.xx "" "tbl \-" "format tables for nroff or troff" "" "tbl(1)" 231
 .xx "" "intro \- introduction to file" "formats" "" "intro(6)" 751
 .xx "" "map \- digitized map" "formats" "" "map(6)" 773
 .xx "" "vtparsescore, vtscorefmt \- venti data" "formats" "/vtrootpack, vtrootunpack," "venti-fcall(2)" 565
@@ -1181,11 +1175,9 @@
 .xx "" "vfprintf, vprintf, vsprintf, vsnprintf \- print" "formatted output" "/printf, sprintf, snprintf," "fprintf(2)" 393
 .xx "" "runevseprint, runevsmprint \- print" "formatted output" "/vsmprint, runevsnprint," "print(2)" 487
 .xx "" "fmt, htmlfmt \- simple text" "formatters" "" "fmt(1)" 89
-.xx "" "doctype \- intuit command line for" "formatting a document" "" "doctype(1)" 70
 .xx "" "marshal \-" "formatting and sending mail" "" "marshal(1)" 129
 .xx "" "htmlroff \- HTML" "formatting and typesetting" "" "htmlroff(1)" 108
 .xx "" "htmlroff \- HTML" "formatting and typesetting" "" "htmlroff(6)" 763
-.xx "" "troff, nroff, dpost \- text" "formatting and typesetting" "" "troff(1)" 244
 .xx "" "mhtml \- macros for" "formatting HTML" "" "mhtml(6)" 774
 .xx "" "ms \- macros for" "formatting manuscripts" "" "ms(6)" 777
 .xx "" "deroff, delatex \- remove" "formatting requests" "" "deroff(1)" 67
@@ -1365,12 +1357,12 @@
 .xx "" "/Hio, Htmlesc, HttpHead, HttpReq, HRange," "HSPairs, hmydomain, hversion, htmlesc,/" "" "httpd(2)" 427
 .xx "" "/hreqcleanup, hrevhfields, hrevspairs," "hstrdup, http11, httpfmt, httpunesc,/" "" "httpd(2)" 427
 .xx "" "mhtml \- macros for formatting" "HTML" "" "mhtml(6)" 774
-.xx "" "\- convert between troff's ms macros and" "html" "ms2html, html2ms" "ms2html(1)" 141
+.xx "" "\- convert between ms macros and" "html" "ms2html, html2ms" "ms2html(1)" 141
 .xx "" "troff2html \- convert troff output into" "HTML" "" "troff2html(1)" 246
 .xx "" "htmlroff \-" "HTML formatting and typesetting" "" "htmlroff(1)" 108
 .xx "" "htmlroff \-" "HTML formatting and typesetting" "" "htmlroff(6)" 763
 .xx "" "targetid, targetname, fromStr, toStr \-" "HTML parser" "/dimenkind, dimenspec," "html(2)" 415
-.xx "and html" "ms2html," "html2ms \- convert between troff's ms macros" "" "ms2html(1)" 141
+.xx "and html" "ms2html," "html2ms \- convert between ms macros" "" "ms2html(1)" 141
 .xx "" "/HRange, HSPairs, hmydomain, hversion," "htmlesc, halloc, hbodypush, hbuflen,/" "" "httpd(2)" 427
 .xx "" "/HContent, HContents, HETag, HFields, Hio," "Htmlesc, HttpHead, HttpReq, HRange,/" "" "httpd(2)" 427
 .xx "" "fmt," "htmlfmt \- simple text formatters" "" "fmt(1)" 89
@@ -1473,7 +1465,6 @@
 .xx "" "intro \-" "introduction to system administration" "" "intro(8)" 821
 .xx "" "intro \-" "introduction to the Plan 9 devices" "" "intro(3)" 579
 .xx "" "intro \-" "introduction to the Plan 9 File Protocol, 9P" "" "intro(5)" 735
-.xx "document" "doctype \-" "intuit command line for formatting a" "" "doctype(1)" 70
 .xx "" "assert \- check program" "invariants" "" "assert(2)" 296
 .xx "" "ident, matmul, matmulr, determinant, adjoint," "invertmat, xformpoint, xformpointd,/" "" "matrix(2)" 450
 .xx "" "iostats \- file system to measure" "I/O" "" "iostats(4)" 690
@@ -1600,7 +1591,6 @@
 .xx "" "ar \- archive and" "library maintainer" "" "ar(1)" 24
 .xx "time wasters" "4s, 5s, festoon, juggle," "life, mahjongg, memo, sokoban, sudoku \-" "" "games(1)" 92
 .xx "bitsy-specific utilities" "bitsyload," "light, pencal, keyboard, params, prompter \-" "" "bitsyload(1)" 35
-.xx "" "doctype \- intuit command" "line for formatting a document" "" "doctype(1)" 70
 .xx "" "getflags, usage \-" "line parsing for shell scripts" "" "getflags(8)" 867
 .xx "" "gendraw, drawreplxy, drawrepl, replclipr," "line, poly, fillpoly, bezier, bezspline,/" "/draw," "draw(2)" 350
 .xx "" "/getsym, symbase, pc2sp, pc2line, textseg," "line2addr, lookup, findlocal, getauto,/" "" "symbol(2)" 542
@@ -1651,7 +1641,6 @@
 .xx "" "tel, iwhois \-" "look in phone book" "" "tel(1)" 236
 .xx "bridging-and-tunnelling clients" "findviaduct \-" "look up data about Viaduct" "" "findviaduct(8)" 850
 .xx "" "/rot, qrot, scale, move, xform, ixform, persp," "look, viewport \- Geometric transformations" "" "matrix(2)" 450
-.xx "manual" "man," "lookman, sig \- print or find pages of this" "" "man(1)" 128
 .xx "" "/symbase, pc2sp, pc2line, textseg, line2addr," "lookup, findlocal, getauto, findsym, localsym,/" "" "symbol(2)" 542
 .xx "endwalk - AVL tree/" "mkavltree, insertavl," "lookupavl, deleteavl, avlwalk, avlnext, avlprev," "" "avl(2)" 304
 .xx "" "Cmdbuf, parsecmd, respondcmderror," "lookupcmd \- control message parsing" "" "9pcmdbuf(2)" 278
@@ -1674,11 +1663,10 @@
 .xx "" "/leieeesftos, leieeedftos, ieeesftos, ieeedftos \-" "machine-independent debugger functions" "" "debugger(2)" 340
 .xx "" "emacs \- editor" "macros" "" "emacs(1)" 78
 .xx "" "mpictures \- picture inclusion" "macros" "" "mpictures(6)" 776
-.xx "" "html2ms \- convert between troff's ms" "macros and html" "ms2html," "ms2html(1)" 141
+.xx "" "html2ms \- convert between ms" "macros and html" "ms2html," "ms2html(1)" 141
 .xx "" "mhtml \-" "macros for formatting HTML" "" "mhtml(6)" 774
 .xx "" "ms \-" "macros for formatting manuscripts" "" "ms(6)" 777
 .xx "" "mnihongo \-" "macros for typesetting Japanese" "" "mnihongo(6)" 775
-.xx "" "man \-" "macros to typeset manual" "" "man(6)" 771
 .xx "" "lens \- interactive screen" "magnifier" "" "lens(1)" 118
 .xx "wasters" "4s, 5s, festoon, juggle, life," "mahjongg, memo, sokoban, sudoku \- time" "" "games(1)" 92
 .xx "" "filter, list, deliver, token, vf \- filtering" "mail" "" "filter(1)" 87
@@ -1713,8 +1701,6 @@
 .xx "" "mk, membername \- maintain" "make) related files" "" "mk(1)" 131
 .xx "" "/setrealloctag, getmalloctag, getrealloctag," "malloctopoolblock \- memory allocator" "" "malloc(2)" 448
 .xx "setmalloctag,/" "malloc, mallocalign," "mallocz, free, realloc, calloc, msize," "" "malloc(2)" 448
-.xx "" "" "man \- macros to typeset manual" "" "man(6)" 771
-.xx "this manual" "" "man, lookman, sig \- print or find pages of" "" "man(1)" 128
 .xx "" "httpd, save, imagemap," "man2html, webls \- HTTP server" "" "httpd(8)" 871
 .xx "" "privfree \- per-process private storage" "management" "privalloc," "privalloc(2)" 490
 .xx "" "pull, push, scan \- client-server replica" "management" "changes," "replica(1)" 187
@@ -1729,8 +1715,6 @@
 .xx "" "webcookies \- HTTP cookie" "manager" "" "webcookies(4)" 728
 .xx "" "strsubfontwidth, mkfont \- subfont" "manipulation" "/writesubfont, stringsubfont," "subfont(2)" 540
 .xx "" "frexp, ldexp, modf \- split into" "mantissa and exponent" "" "frexp(2)" 399
-.xx "" "man, lookman, sig \- print or find pages of this" "manual" "" "man(1)" 128
-.xx "" "man \- macros to typeset" "manual" "" "man(6)" 771
 .xx "" "6in4 - configure and run automatic or" "manual 6to4 tunnel of IPv6 through IPv4" "" "6in4(8)" 822
 .xx "" "ms \- macros for formatting" "manuscripts" "" "ms(6)" 777
 .xx "" "getmap, colors \- display color" "map" "" "colors(1)" 46
@@ -1746,7 +1730,6 @@
 .xx "" "" "marshal \- formatting and sending mail" "" "marshal(1)" 129
 .xx "v4tov6,/" "/parseether, myipaddr, myetheraddr," "maskip, equivip4, equivip6, defmask, isv4," "" "ip(2)" 437
 .xx "" "/configdev, devctl, finddevs, loaddevstr," "matchdevcsp, opendev, opendevdata,/" "" "usb(2)" 551
-.xx "" "eqn \- typeset" "mathematics" "" "eqn(1)" 79
 .xx "xformpoint, xformpointd,/" "ident, matmul," "matmulr, determinant, adjoint, invertmat," "" "matrix(2)" 450
 .xx "" "prep, fdisk, format," "mbr \- prepare disks, floppies and flashes" "" "prep(8)" 920
 .xx "" "" "mc \- multicolumn print" "" "mc(1)" 130
@@ -2000,8 +1983,6 @@
 .xx "auth_allocrpc,/" "amount, newns, addns, login," "noworld, auth_proxy, fauth_proxy," "" "auth(2)" 299
 .xx "" "exec, execl, _privates," "_nprivates, _tos \- execute a file" "" "exec(2)" 371
 .xx "genrandom, prng,/" "rand, lrand, frand," "nrand, lnrand, srand, truerand, ntruerand," "" "rand(2)" 502
-.xx "" "troff," "nroff, dpost \- text formatting and typesetting" "" "troff(1)" 244
-.xx "" "tbl \- format tables for" "nroff or troff" "" "tbl(1)" 231
 .xx "" "" "ns \- display name space" "" "ns(1)" 155
 .xx "since epoch" "time," "nsec \- time in seconds and nanoseconds" "" "time(2)" 549
 .xx "" "/lrand, frand, nrand, lnrand, srand, truerand," "ntruerand, genrandom, prng, fastrand,/" "" "rand(2)" 502
@@ -2067,7 +2048,6 @@
 .xx "buffers" "/packetsize, packetsplit, packetstats," "packettrailer, packettrim \- zero-copy network" "" "venti-packet(2)" 571
 .xx "and typesetter output files" "" "page \- view FAX, image, graphic," "" "page(1)" 157
 .xx "" "hget \- retrieve a web" "page corresponding to a url" "" "hget(1)" 105
-.xx "" "man, lookman, sig \- print or find" "pages of this manual" "" "man(1)" 128
 .xx "" "p \-" "paginate" "" "p(1)" 156
 .xx "" "" "paqfs \- compressed read-only file system" "" "paqfs(4)" 703
 .xx "" "lpt \-" "parallel port interface for PC's" "" "lpt(3)" 618
@@ -2228,7 +2208,6 @@
 .xx "runesprint, runesnprint, runeseprint,/" "" "print, fprint, sprint, snprint, seprint, smprint," "" "print(2)" 487
 .xx "" "freq \-" "print histogram of character frequencies" "" "freq(1)" 91
 .xx "" "news \-" "print news items" "" "news(1)" 153
-.xx "" "man, lookman, sig \-" "print or find pages of this manual" "" "man(1)" 128
 .xx "" "pci \-" "print PCI bus configuration" "" "pci(8)" 903
 .xx "Universal Serial/" "audio, ccid, disk, ether, kb," "print, probe, serial, usbeject, usbfat_ \-" "" "usb(4)" 722
 .xx "" "seq \-" "print sequences of numbers" "" "seq(1)" 208
@@ -2671,7 +2650,6 @@
 .xx "switch between them." "kbmap \-" "show a list of available keyboard maps and" "" "kbmap(1)" 113
 .xx "" "uptime \-" "show how long the system has been running" "" "uptime(1)" 251
 .xx "" "trace \-" "show (real-time) process behavior" "" "trace(1)" 243
-.xx "" "man, lookman," "sig \- print or find pages of this manual" "" "man(1)" 128
 .xx "" "dsasigalloc, dsasigfree, dsaprivtopub - digital" "signature algorithm" "/dsaprivfree," "dsa(2)" 356
 .xx "" "waserror, poperror, nexterror, error, fmterror," "silenterror \- exception handling for threaded/" "" "error(2)" 365
 .xx "" "loopback \- network link" "simulation" "" "loopback(3)" 617
@@ -2897,7 +2875,6 @@
 .xx "" "fshalt, reboot \- halt any local file" "systems and optionally reboot the system" "" "fshalt(8)" 866
 .xx "" "nm \- name list (symbol" "table)" "" "nm(1)" 154
 .xx "" "fileelem, filesym, fileline, fnbound \- symbol" "table access functions" "/textsym, file2pc," "symbol(2)" 542
-.xx "" "tbl \- format" "tables for nroff or troff" "" "tbl(1)" 231
 .xx "" "" "tagrd \- plumb a Mifare Ultralight tag" "" "tagrd(1)" 227
 .xx "" "" "tail \- deliver the last part of a file" "" "tail(1)" 228
 .xx "functions" "sin, cos," "tan, asin, acos, atan, atan2 \- trigonometric" "" "sin(2)" 530
@@ -2907,7 +2884,6 @@
 .xx "" "scuzz \- SCSI" "target control" "" "scuzz(8)" 936
 .xx "" "/freedocinfo, dimenkind, dimenspec, targetid," "targetname, fromStr, toStr \- HTML parser" "" "html(2)" 415
 .xx "" "ainc, adec, cas, casv, casp, loadlink, storecond," "_tas \- atomic RMW operations" "" "atom(2)" 298
-.xx "" "" "tbl \- format tables for nroff or troff" "" "tbl(1)" 231
 .xx "" "rtcp, stcp \- measure" "TCP bandwidth" "" "rtcp(8)" 931
 .xx "" "ip, esp, gre, icmp, icmpv6, ipmux, rudp," "tcp, udp \- network protocols over IP" "" "ip(3)" 606
 .xx "" "/tcp9, tcp19, tcp21, tcp22, tcp23, tcp25, tcp53," "tcp110, tcp113, tcp143, tcp513, tcp515,/" "" "listen(8)" 882
@@ -2939,7 +2915,6 @@
 .xx "" "frdrawsel, frdrawsel0, frgetmouse \- frames of" "text" "/frdelete, frselect, frtick, frselectpaint," "frame(2)" 396
 .xx "" "ed \-" "text editor" "" "ed(1)" 74
 .xx "" "fmt, htmlfmt \- simple" "text formatters" "" "fmt(1)" 89
-.xx "" "troff, nroff, dpost \-" "text formatting and typesetting" "" "troff(1)" 244
 .xx "" "/msexceltables \- extract printable" "text from Microsoft documents" "" "doc2txt(1)" 69
 .xx "" "strtod, strtol, strtoll, strtoul, strtoull \- convert" "text to numbers" "/atoi, atol, atoll, charstod," "atof(2)" 297
 .xx "" "9pcon \- 9P to" "text translator" "" "9pcon(8)" 826
@@ -3026,13 +3001,11 @@
 .xx "" "avlwalk, avlnext, avlprev, endwalk - AVL" "tree routines" "/insertavl, lookupavl, deleteavl," "avl(2)" 304
 .xx "" "sin, cos, tan, asin, acos, atan, atan2 \-" "trigonometric functions" "" "sin(2)" 530
 .xx "" "/des56to64, des64to56, setupDES3state," "triple_block_cipher - single and triple digital/" "" "des(2)" 343
-.xx "" "tbl \- format tables for nroff or" "troff" "" "tbl(1)" 231
 .xx "pictures" "pic, tpic \-" "troff and tex preprocessors for drawing" "" "pic(1)" 164
 .xx "" "soelim \- preprocess so inclusion commands in" "troff input" "" "soelim(1)" 211
-.xx "typesetting" "" "troff, nroff, dpost \- text formatting and" "" "troff(1)" 244
 .xx "" "proof \-" "troff output interpreter" "" "proof(1)" 175
 .xx "" "" "troff2html \- convert troff output into HTML" "" "troff2html(1)" 246
-.xx "" "ms2html, html2ms \- convert between" "troff's ms macros and html" "" "ms2html(1)" 141
+.xx "" "ms2html, html2ms \- convert between" "ms macros and html" "" "ms2html(1)" 141
 .xx "" "rand, lrand, frand, nrand, lnrand, srand," "truerand, ntruerand, genrandom, prng,/" "" "rand(2)" 502
 .xx "" "vtzeroextend, vtzeroscore \- Venti block" "truncation" "vtzerotruncate," "venti-zero(2)" 574
 .xx "" "acid," "truss, trump \- debugger" "" "acid(1)" 11
@@ -3043,12 +3016,9 @@
 .xx "inter-integrated circuit (I⁲C) interface" "" "twsi - two-wire serial interface (TWS) and" "" "twsi(3)" 643
 .xx "" "file \- determine file" "type" "" "file(1)" 86
 .xx "" "keyboard \- how to" "type characters" "" "keyboard(6)" 768
-.xx "" "man \- macros to" "typeset manual" "" "man(6)" 771
-.xx "" "eqn \-" "typeset mathematics" "" "eqn(1)" 79
 .xx "" "view FAX, image, graphic, and" "typesetter output files" "page \-" "page(1)" 157
 .xx "" "htmlroff \- HTML formatting and" "typesetting" "" "htmlroff(1)" 108
 .xx "" "htmlroff \- HTML formatting and" "typesetting" "" "htmlroff(6)" 763
-.xx "" "troff, nroff, dpost \- text formatting and" "typesetting" "" "troff(1)" 244
 .xx "" "mnihongo \- macros for" "typesetting Japanese" "" "mnihongo(6)" 775
 .xx "" "" "u9fs \- serve 9P from Unix" "" "u9fs(4)" 718
 .xx "" "" "uart, eia \- serial communication control" "" "uart(3)" 644

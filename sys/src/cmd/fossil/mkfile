@@ -112,9 +112,6 @@ flfmt%.$O: flfmt9660.h
 %.page:V: %.ps
 	page -w $stem.ps
 
-%.ps:D: %.ms
-	tbl $stem.ms | pic | eqn | troff -ms | lp -dstdout >$target
-
 bundle:V:
 	rfork n
 	ramfs -m /n/kremvax >[2]/dev/null
