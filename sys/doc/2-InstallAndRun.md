@@ -1,84 +1,188 @@
 # 2. Install and Run
 
+Sources: `boot/mkdirs`, `boot/getbin`, `boot/qemu`, `boot/test`, `sys/src/cmd/init.c`, `rc/bin/termrc`, `usr/glenda/lib/profile`.
+
 ## 2.1 Starting the terminal and CPU
 
 ### Host requirements
-- `bash` and `qemu-system-x86_64`. KVM is used automatically when `/dev/kvm` is writable.
-- [plan9port](https://github.com/9fans/plan9port), for `9660srv` and `9p` (used by `boot/getbin`).
-- `curl` and `bunzip2` to download the CD image.
-- `expect` for `boot/test`.
+| Tool | Needed by |
+|---|---|
+| `bash` | all scripts in `boot/` |
+| `qemu-system-x86_64` | `boot/qemu` |
+| [plan9port](https://github.com/9fans/plan9port) (`9660srv`, `9p`) | `boot/getbin` |
+| `curl`, `bunzip2` | `boot/getbin` when downloading the image |
+| `expect` | `boot/test` |
+| `sudo` | only `boot/getbin -linux` |
 
-### Prepare the tree (once)
+The CI job on Ubuntu installs `qemu-system-x86 expect curl bzip2 build-essential libx11-dev libxext-dev libxt-dev libfontconfig1-dev`; the X11 and font packages are for building plan9port.
+
+### Step 1: clone
 ```sh
 git clone https://github.com/PeteleOS/PeteleOS.git
 cd PeteleOS
-./boot/mkdirs     # create directories Git cannot store, and a blank nvram
-./boot/getbin     # import amd64 binaries, libraries and kernels
 ```
-`getbin` accepts an existing image (`./boot/getbin 9legacy.iso`). With `-linux` it mounts the image with `sudo mount -t 9p` instead of using the `9p` client.
 
-It fills `amd64/bin`, `amd64/lib`, `amd64/9k*.elf`, `amd64/init` and `acme/bin/amd64`.
-
-### Boot the terminal
+### Step 2: create the directory skeleton
 ```sh
-./boot/qemu              # serial console, 4 CPUs, 4 GB of memory
-./boot/qemu -smp 8       # eight CPUs
-./boot/qemu -vga         # graphics window, 1920x1080
+./boot/mkdirs
 ```
-Quit with `Ctrl-a x`. The only options are `-amd64`, `-vga` and `-smp n`. To change the resolution or memory, edit `vgasize` or `mem` at the top of the script.
+Git cannot store empty directories. The script creates binary directories for each architecture, mount points under `mnt/` and `n/`, spool and log directories, `tmp/`, and `usr/glenda/tmp`. It also creates a 512-byte zero file `sys/src/9k/root/nvram` if missing, which the kernel build embeds.
 
-The script boots `amd64/9k10f.elf` with multiboot and provides:
+### Step 3: import binaries
+```sh
+./boot/getbin                  # download the 9legacy image and import
+./boot/getbin 9legacy.iso      # use a local image
+./boot/getbin -linux           # mount with the Linux 9p client (needs sudo)
+```
+What it does:
+1. downloads `http://9legacy.org/download/9legacy.iso.bz2` unless an image is given;
+2. serves the ISO with `9660srv` in a temporary plan9port name space;
+3. copies `amd64/bin`, `amd64/lib`, `amd64/9k*.elf`, `amd64/init` and `acme/bin/amd64`, converting Plan 9 permission strings to Unix modes;
+4. on exit, unmounts, runs `killall 9660srv` and removes the temporary directory.
 
-| Item | Value |
+The download is over plain HTTP and the script does not verify a checksum. Use a local image you trust if that matters to you.
+
+### Step 4: boot
+```sh
+./boot/qemu                 # serial console in this terminal
+./boot/qemu -smp 8          # 8 processors
+./boot/qemu -vga            # graphics window
+```
+| Option | Effect |
 |---|---|
-| Root file system | the repository, over virtio-9p (mount tag `root`) |
-| Network | virtio-net with QEMU user networking (slirp) |
-| Kernel arguments | `nobootprompt=virtio9p sysname=9legacy-amd64 user=glenda factotumopts=-n` |
-| Serial mode | adds `console=0 b115200` |
-| Graphics mode | adds `monitor=vesa vgasize=... mouseport=ps2intellimouse` |
+| `-amd64` | the default and only architecture |
+| `-smp n` | number of processors (default 4; the kernel supports up to 32) |
+| `-vga` | standard VGA window instead of `-display none` |
 
-The export uses `security_model=none`: the guest writes real files in your checkout.
+Settings at the top of the script: `mem=4G`, `smp=4`, `mac=52:54:00:12:34:56`, `vgasize=1920x1080x32`. KVM is enabled when `/dev/kvm` is writable.
 
-### About the "CPU"
-In Plan 9 terminology a *CPU server* is a machine role. PeteleOS does not ship that role: the kernel configuration sets `cpuserver = 0`, so `init` starts in terminal mode. Processors are just the machine's cores (`-smp`, at most 32 in the amd64 kernel). Some scripts still contain `cpu` branches inherited from Plan 9; they are not a supported setup.
+Press `Ctrl-a x` to quit QEMU.
 
-### Testing
-```sh
-./boot/test build           # boot, build amd64 and arm64 userland and kernels, then clean
-./boot/test smoke -amd64    # compile and run usr/glenda/src/smoke/smoke.c
+### What the script passes to the machine
+- **Kernel:** `-kernel amd64/9k10f.elf` (multiboot).
+- **Root:** `-fsdev local,path=$PWD,security_model=none` with device `virtio-9p-pci`, mount tag `root`.
+- **Network:** `virtio-net-pci` with user-mode (slirp) networking.
+- **Command line:**
+
+| Argument | Read by | Meaning |
+|---|---|---|
+| `nobootprompt=virtio9p` | `boot` | root file system method, do not ask |
+| `sysname=9legacy-amd64` | system | machine name |
+| `user=glenda` | system | host owner |
+| `factotumopts=-n` | `boot` | run factotum without secstore |
+| `console=0 b115200` | kernel | serial console (non-VGA) |
+| `monitor=vesa vgasize=... mouseport=ps2intellimouse` | `termrc` | graphics (VGA) |
+
+Because of `security_model=none`, the guest creates and modifies real files in your checkout. Commit before experiments.
+
+### The terminal and the CPU
+In Plan 9, *terminal* and *CPU server* are machine roles. PeteleOS has only the terminal: `k10f` sets `cpuserver = 0`, the kernel sets `$service` to `terminal`, and `boot` runs `init -t`. You do not start a CPU server. Physical processors are started by the kernel itself (`sipi()` in `sys/src/9k/k10/main.c`); choose how many with `-smp`. Code paths for `service=cpu` in `init.c`, `rcmain` and the profile are inherited and unsupported.
+
+### A first session
+```rc
+term% cat /dev/user
+glenda
+term% echo $cputype $service
+amd64 terminal
+term% ls /proc | wc -l
+term% ns | sed 10q
 ```
-The serial log goes to `/tmp/9legacy-<task>-<pid>.log`, or to `$SERIAL` if set. The smoke test needs network access to `example.com`. CI (`.github/workflows/ci.yml`) runs both steps only when started manually.
+
+### Automated testing
+```sh
+./boot/test build           # build both userlands and kernels, then clean
+./boot/test smoke -amd64    # compile and run the smoke program
+```
+`boot/test` runs `boot/qemu` under `expect`, waits for a `% ` prompt, types the guest command and waits for `BUILD-OK`/`SMOKE-OK` or `...-FAIL`.
+
+| Task | Guest script | Timeout |
+|---|---|---|
+| `build` | `/usr/glenda/bin/rc/buildall` | 5400 s |
+| `smoke` | `/usr/glenda/bin/rc/smoke` | 600 s |
+
+The serial log is `/tmp/9legacy-<task>-<pid>.log`, or `$SERIAL`. On failure the last 40 lines are printed. The smoke program (`usr/glenda/src/smoke/smoke.c`) checks compiler output, the allocator, processes, pipes, the file system and the network (it dials `example.com:80`, so it needs Internet access).
 
 ## 2.2 Runtime environment and profile
 
-### Startup scripts, in order
-1. `init` builds the name space from `/lib/namespace` (section 3).
-2. It runs `rc -c ". /rc/bin/termrc; home=/usr/$user; cd; . lib/profile"`.
-3. `/rc/bin/termrc` sources `/rc/bin/termrc.local`, starts `ndb/cs`, sources `/cfg/$sysname/termrc` if present, configures IP, starts DNS and time synchronisation, partitions disks, starts USB.
-4. `/usr/glenda/lib/profile` sets up the user environment.
+### Startup chain
+```
+kernel -> /boot/boot -> /amd64/init -t -> rc
+   rc -c ". /rc/bin/termrc; home=/usr/$user; cd; . lib/profile"
+```
+If that shell exits, `init` prints the exit status and starts a plain `/bin/rc`.
 
-### The user profile
-The profile adds `$home/bin/rc` and `$home/bin/$cputype` to `/bin`, binds `$home/tmp` onto `/tmp` (starting `ramfs` if `/tmp` is not writable), and, for the `terminal` service, sets the `term% ` prompt.
+### What `init` sets before the shell
+1. priority 10 for itself;
+2. `$objtype` = `$cputype`, `$service`, `$timezone` (from `/adm/timezone/local`);
+3. the name space from `/lib/namespace`, which also sets `$user` and `$home`.
+
+### What `termrc` does (`rc/bin/termrc`)
+In order:
+1. sets `TIMESYNCARGS`, `NDBFILE=/lib/ndb/local`;
+2. starts `mntgen` for `/n`;
+3. sets `NPROC` from `/dev/sysstat` (parallel jobs for `mk`);
+4. binds optional devices into `/dev`;
+5. partitions disks (`diskparts`) and enables a swap partition if present;
+6. sources `/rc/bin/termrc.local`;
+7. starts `ndb/cs`; if the system has no name, uses `gnot`;
+8. sources `/cfg/$sysname/termrc` if present;
+9. runs `ip/ipconfig` when the network is not yet configured, then `ndb/dns -r`;
+10. starts `9aux/timesync`, adds the loopback interface;
+11. sets up mouse and VGA if present, starts USB (`usbstart`) and APM;
+12. marks essential daemons with `dontkill`.
+
+### The user profile (`usr/glenda/lib/profile`)
+```rc
+bind -a $home/bin/rc /bin        # your scripts
+bind -a $home/bin/$cputype /bin  # your binaries
+bind -c tmp /tmp                 # private /tmp
+```
+If `/tmp` is not writable it starts `ramfs`. It redefines `cd` as the builtin, and for `service=terminal` sets `prompt=('term% ' '	')`.
 
 ### Environment variables
-Environment variables are files in `/env`. Important ones:
+Each variable is a file in `/env`. An `rc` list is stored as NUL-separated strings.
 
-| Variable | Meaning |
-|---|---|
-| `cputype` | architecture of the running machine |
-| `objtype` | architecture to build for (starts equal to `cputype`) |
-| `service` | `terminal` here |
-| `user`, `sysname` | user and machine names |
-| `home` | home directory |
-| `timezone` | copied from `/adm/timezone/local` (US Eastern by default) |
+| Variable | Set by | Meaning |
+|---|---|---|
+| `cputype` | kernel | running architecture |
+| `objtype` | `init` | target architecture for builds |
+| `service` | kernel/`init` | `terminal` |
+| `terminal` | kernel | architecture and kernel configuration |
+| `user`, `home` | `newns` | user name and home directory |
+| `sysname` | boot arguments | machine name |
+| `timezone` | `init` | time zone table |
+| `status` | `rc` | exit status of the last command |
+| `path` | `rcmain` | command search list (`. /bin` by default) |
+| `NPROC` | `termrc` | build parallelism |
 
-### Where to customise
-| Change | File |
+A kernel command-line `name=value` pair also appears in `/env`.
+
+### Customising
+| Goal | Edit |
 |---|---|
-| Your shell setup | `usr/glenda/lib/profile` |
-| Your scripts | `usr/glenda/bin/rc/` |
+| Aliases, prompt, personal binds | `usr/glenda/lib/profile` |
+| Personal scripts / programs | `usr/glenda/bin/rc/`, `usr/glenda/bin/amd64/` |
 | Machine-wide startup | `rc/bin/termrc.local` |
-| Per-machine settings | `cfg/$sysname/termrc`, `cfg/$sysname/namespace` (see `cfg/example`) |
-| Network database | `lib/ndb/local` |
+| One machine only | `cfg/<sysname>/termrc`, `cfg/<sysname>/namespace` (examples in `cfg/example`) |
+| Name space for everyone | `lib/namespace`, or create `lib/namespace.local` |
+| Network database | `lib/ndb/local`, `lib/ndb/common` |
+| Time zone | copy a table into `adm/timezone/local` |
 
-The shell is `rc`; its own startup script is `rc/lib/rcmain`. Note that `rc` variables are lists (`$#x` is the length, `~` matches a pattern) and quoting uses single quotes only.
+A mistake in `lib/namespace` or `termrc` can leave the system without a usable shell. Because the files are on the host, you can simply revert them there.
+
+### `rc` essentials
+| Syntax | Meaning |
+|---|---|
+| `x=(a b c)` | variables are lists |
+| `$#x`, `$x(2)`, `$"x` | length, element, joined string |
+| `'it''s'` | only single quotes; double a quote to include it |
+| `` `{cmd} `` | command substitution |
+| `a ^ b` | concatenation |
+| `if(cmd) ...; if not ...` | conditional and else |
+| `for(i in $list) ...`, `while(cmd) ...` | loops |
+| `switch($x){ case pat ... }`, `~ $x pat*` | matching |
+| `fn name { ... }` | function |
+| `>[2]file`, `>[1=2]`, `\|[2]` | descriptor redirection |
+| `@{ ... }` | run in a subshell |
+
+Builtins (`sys/src/cmd/rc/plan9.c`): `cd`, `whatis`, `eval`, `exec`, `exit`, `shift`, `wait`, `.`, `finit`, `flag`, `rfork`.

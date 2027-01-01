@@ -21,7 +21,6 @@ UPDATE=\
 	$HFILES\
 	${OFILES:%.$O=%.c}\
 	mkfile\
-	/sys/man/3/usb\
 
 BIN=/$objtype/bin/usb
 </sys/src/cmd/mkone

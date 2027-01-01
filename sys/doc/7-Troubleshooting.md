@@ -2,79 +2,144 @@
 
 ## 7.1 Error messages and exit status
 
-Exit status is a **string**. Empty means success. In `rc` it is `$status`:
-
+### Exit status
+A process exits with a string; empty means success. In `rc` it is `$status`. In a pipeline the statuses are joined with `|`.
 ```rc
-grep foo file
-if(! ~ $status '') echo failed: $status
+cmp a b >/dev/null
+if(! ~ $status '') echo differ: $status
+grep -s foo file || echo no match
+exit 'reason'
 ```
+A parent sees a failure as `name pid: message`.
 
-Common kernel error strings come from `sys/src/9k/port/error.h`, for example "file does not exist", "permission denied", "bad arg in system call". Faults arrive as notes beginning `sys: trap:`.
-
-### Host-side messages
-| Message | Fix |
+### Host messages
+| Message | Cause and fix |
 |---|---|
-| `9660srv: command not found` / `9p: command not found` | install plan9port and put it on `PATH` |
-| `boot/qemu: amd64/9k10f.elf missing` | run `./boot/getbin`. The script also suggests `boot/qemu -9fat`, which is not a valid option |
-| `usage: boot/qemu [-amd64] [-vga] [-smp n]` | unsupported option |
-| `boot/test: no shell prompt` / `console rc never became ready` | read the serial log |
-| `boot/test: ... failed` or `timed out` | the last 40 log lines are printed |
+| `9660srv: command not found`, `9p: command not found` | install plan9port and add it to `PATH` |
+| `boot/getbin: X: no such file` | wrong image path |
+| `boot/qemu: amd64/9k10f.elf missing` | run `./boot/getbin` or restore your kernel. The script's hint about `boot/qemu -9fat` is wrong: that option does not exist |
+| `boot/qemu: -smp needs a number` | give a number |
+| `usage: boot/qemu [-amd64] [-vga] [-smp n]` | unknown option |
+| `boot/test: no shell prompt` / `console rc never became ready` | the guest did not reach `rc`: read the log |
+| `boot/test: ... failed` / `timed out` / `qemu exited` | read the last lines of the log |
 
-### Guest-side symptoms
-| Symptom | Check |
+### Boot messages
+| Message | Meaning |
 |---|---|
-| `can't open #9/0` | QEMU's virtio-9p device options |
-| `file does not exist` for a program | was it built or imported for this `objtype`? Is it bound into `/bin`? |
-| Missing `/mnt`, `/tmp` or `/n` directories | run `./boot/mkdirs` |
-| No network | `cat /net/ipifc/0/ctl`, `ip/ipconfig`, `ndb/dns -r` |
-| Cannot write files | host permissions, or a union with no `MCREATE` element |
-| `exec header invalid` | binary for another architecture, or a damaged file |
+| `boot method X not found` | wrong `nobootprompt` |
+| `can't connect to file server` / `can't open #9/0` | the virtio-9p device is missing |
+| `can't init 9P` | version negotiation failed |
+| `mount /`, `bind /`, `second bind /` (fatal) | the root tree could not be attached |
+| `panic: boot process died: ...` | the first process exited |
+| `init: exec error` | `rc` cannot be run: check `amd64/bin/rc` |
+| `init: rc exit status: ...` | the startup shell failed |
+
+### Guest errors
+| Message | What to check |
+|---|---|
+| `file does not exist` | path, and the name space (`ns`); for commands, the binary for this `objtype` |
+| `permission denied` | owner and mode (`ls -l`), host permissions |
+| `mounted directory forbids creation` | no union member bound with `-c` |
+| `exec header invalid` | wrong architecture or damaged file |
+| `i/o on hungup channel` | the server behind a mount has died |
+| `mount rpc error` | the server sent an invalid reply |
+| `mount/attach disallowed` | the process group has `RFNOMNT` |
+| `no living children` | `wait` without children |
+| `interrupted` | a note arrived during a system call |
+| `virtual memory allocation failed` | address space or limit exceeded |
+| `suicide: sys: trap: ...` | the program crashed; see 6.3 |
+| `bad sys call number N` | binary does not match the kernel |
+
+### Common problems
+| Symptom | Action |
+|---|---|
+| Commands missing from `/bin` | `bind /$cputype/bin /bin; bind -a /rc/bin /bin` |
+| `/n/x` or `/mnt` directory missing | run `./boot/mkdirs` on the host |
+| No network | `cat /net/ipifc/0/ctl`; `ip/ipconfig`; `ndb/dns -r`; `ndb/csquery` |
+| Wrong time | `$timezone`, `adm/timezone/local`, `9aux/timesync` |
+| Broken startup after editing a script | revert the file on the host with `git checkout -- <file>` |
+| New kernel does not boot | restore the old `amd64/9k10f.elf` on the host |
+| Very slow guest | make `/dev/kvm` writable |
 
 ## 7.2 Known limitations
 
-- Single user (`glenda`); no CPU server, auth server, rio or APE.
-- Only amd64 can be booted with `boot/qemu`. arm64 is built, and its kernel targets the Raspberry Pi 5. riscv64 is not exercised.
-- `boot/getbin` imports only amd64 binaries, and needs a third-party download site (or a local image). It runs `killall 9660srv` on exit, which also stops other `9660srv` processes on the host.
-- Some tools exist only as imported binaries (`awk`, `compress`, `eqn`, `troff`, and others whose source is not in the tree).
-- The smoke test needs Internet access.
-- CI is manual only.
-- Some inherited scripts and configuration files still mention servers or hardware PeteleOS does not use.
-- Limits: 32 CPUs (amd64 kernel), 128-byte error strings, 16 path elements per 9P walk, 16 MB user stack.
-- The guest has direct write access to the checkout. Commit your work before risky experiments.
+### By design
+- One user, no login password, no CPU or auth server, no rio, no APE.
+- `factotum` runs without secstore.
 
-## 7.3 Failed processes and clean-up
+### Platform
+- `boot/qemu` boots only amd64. arm64 is compiled and has a Raspberry Pi 5 kernel; riscv64 has headers and build rules only.
+- `boot/getbin` imports only amd64 binaries.
 
-### Process states
-| State | Meaning | Action |
+### Tooling
+- The build depends on binaries from a third-party CD image, downloaded over HTTP without verification.
+- `boot/getbin` runs `killall 9660srv`; `boot/getbin` and `boot/test` assume a Unix-like host.
+- Some programs exist only as imported binaries (`acid`, `awk`, `compress`, `eqn`, `troff` among them).
+- The smoke test needs Internet access; CI is manual.
+- Header dependencies are not tracked automatically.
+
+### Fixed limits
+| Limit | Value |
+|---|---|
+| processors (amd64) | 32 |
+| error string | 128 bytes |
+| names per 9P walk | 16 |
+| default 9P message | 16 KiB + 24 |
+| queued notes per process | 5 |
+| queued wait records per parent | 128 |
+| retained broken processes | 4 |
+| kernel error labels | 64 |
+| user stack (amd64) | 16 MiB |
+
+### Other cautions
+- The guest writes directly into your checkout.
+- Some inherited files still refer to CPU servers, venti, or hardware this system does not use (`rc/bin/termrc.local` contains placeholders such as `DOM.EXAMPLE.COM`; `lib/ndb/local` names an old Bell Labs server).
+- Fixes may need to be made twice, in `sys/src/9k` and `sys/src/9`.
+
+## 7.3 Failed processes and cleanup
+
+### States that need attention
+| `ps` state | Meaning | Action |
 |---|---|---|
-| `Broken` | crashed, kept for debugging | examine, then remove |
-| `Stopped` | stopped by a debugger or `stop` | `start name` |
-| Waiting on I/O or a rendezvous for too long | possible hang or deadlock | `acid`, `stk()` |
+| `Broken` | crashed, kept for debugging | inspect, then remove |
+| `Stopped` | stopped by debugger or `stop` | `start name` |
+| `Rendez`, `Wakeme`, `Queueing` for a long time | possibly deadlocked | `acid pid`, `stk()` |
 
-At most **4** broken processes are kept. When a fifth breaks, the oldest is released, so debug promptly.
+Only 4 broken processes are kept; a new one releases the oldest.
 
 ### Removing processes
-The helper scripts **print** commands; pipe them to `rc` to run them:
+These scripts **print** commands. Inspect them, then pipe to `rc`:
+
+| Script | Prints |
+|---|---|
+| `broke [user]` | `kill` commands for broken processes |
+| `kill name` | writes of `kill` to `note` (a note that a program can catch) |
+| `slay name` | writes of `kill` to `ctl` (cannot be caught) |
+| `stop name`, `start name` | `stop` / `start` control messages |
 
 ```rc
-broke            # show commands that would remove your broken processes
-broke | rc       # run them
-kill name | rc   # send a kill note
-slay name | rc   # force kill through /proc/pid/ctl
-stop name | rc
-start name | rc
+broke            # review
+broke | rc       # execute
+slay myserver | rc
+echo kill >/proc/123/ctl
+echo kill >/proc/123/notepg    # the whole note group
 ```
+They only match processes owned by you. Never kill `fossil`, `factotum`, `mntgen`, `cs` or `dns` casually; `termrc` marks them with `dontkill`.
 
-By hand: `echo kill >/proc/123/ctl`.
+### Cleaning up
+| Leftover | Remedy |
+|---|---|
+| stale `/srv/name` | `rm /srv/name` |
+| dead mount | `unmount /n/name` |
+| objects from a build | `mk clean` or `mk nuke` in that directory, `git status` on the host |
+| experimental binds | exit the shell that did `rfork n` |
+| stray QEMU on the host | `pkill -f 'qemu-system-x86_64.*mac=52:54:00:12:34:56'` |
 
-### Cleaning up after a failed server or build
-```rc
-rm /srv/name              # remove a stale service entry
-unmount /n/name           # detach a dead mount ("i/o on hungup channel")
-mk clean                  # remove objects (mk nuke also removes more)
-```
-
-A private name space (`rfork n`) disappears with its processes, so mounts made there need no clean-up.
+### Memory exhaustion
+Allocation failures show up as errors such as "virtual memory allocation failed". If one process is taking all memory, typing `Ctrl-t Ctrl-t k` on the console kills the largest eligible process (`killbig` in `sys/src/9k/port/proc.c`). The console prints `pid: name killed: ...` and the process exits with `Killed: Insufficient physical memory`. To find leaks use `9aux/acidleak`.
 
 ### Shutting down
-Use `fshalt` to flush file servers before halting, or `reboot`. Under QEMU with the host directory as root, `Ctrl-a x` ends the machine; finish your writes first. On the host, if a test leaves QEMU running: `pkill -f qemu-system-x86_64` (this stops all such machines).
+`fshalt` syncs any fossil servers and halts; `reboot` restarts. With the host directory as root, finish writes and press `Ctrl-a x`.
+
+### Reporting a problem
+Include: the commit (`git rev-parse HEAD`), host OS and QEMU version, the exact command, the serial log, and for crashes the `stk()` output.

@@ -16,7 +16,6 @@ UPDATE=\
 	$HFILES\
 	${OFILES:%.$O=%.c}\
 	mkfile\
-	/sys/man/3/usb\
 
 LIB=../lib/usb.a$O
 

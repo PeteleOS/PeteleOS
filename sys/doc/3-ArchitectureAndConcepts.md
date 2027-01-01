@@ -1,127 +1,252 @@
 # 3. Architecture and Concepts
 
+Sources: `sys/src/9k/`, `lib/namespace`, `sys/src/libauth/newns.c`, `sys/src/lib9p/`.
+
 ## 3.1 System model: terminal, CPU, file system
 
 ```
- +------------------------ guest ------------------------+
- |  rc, commands, user file servers      (user space)    |
- |  ------------------- system calls ------------------- |
- |  kernel: processes, memory, name spaces, devices, IP  |
- |          mount driver (turns file operations into 9P) |
- +------------------------------|------------------------+
-                                | 9P over virtio
-                    host directory = the repository
++------------------------------ machine -------------------------------+
+| user space: rc | commands | 9P file servers (ramfs, factotum, ...)   |
+|----------------------------- system calls ---------------------------|
+| kernel: processes, scheduler, memory, notes                          |
+|         name space (mount table) --> device drivers (#c #p #e ...)   |
+|                                  --> mount driver (#M) --> 9P        |
+|         IP stack (#I), Ethernet (#l), virtio-9p (#9)                 |
++-----------------------------------|----------------------------------+
+                                    | 9P over a virtqueue
+                          host directory = this repository
 ```
 
-- The **terminal** is the machine you work at. It runs your shell and programs.
-- The **CPU** server role of classic Plan 9 is not part of PeteleOS.
-- The **file system** is whatever answers 9P at the root. Under QEMU it is the host directory. The fossil file server is also in the source (`sys/src/cmd/fossil`) for disk installs.
+- **Terminal:** the machine you sit at. It runs all your processes.
+- **CPU:** the processors of that machine. There is no separate CPU server.
+- **File system:** whatever 9P server is mounted as root. With QEMU it is the host directory. `sys/src/cmd/fossil` and `venti` provide disk-based file servers but are not used by the default boot.
 
-The amd64 kernel is configured by `sys/src/9k/k10/k10f`, which lists devices, network drivers, boot methods (`tcp`, `local`, `virtio9p`) and files embedded in the kernel (`boot`, `factotum`, `ipconfig`, `fossil`, `nvram`).
-
-## 3.2 Name space and directory layout
-
-A **name space** is the tree of names a process group sees. It is assembled at run time from kernel devices and file servers, and it can differ between processes.
-
-`init` builds the initial one from `/lib/namespace`:
-
-| Step | Effect |
+### Kernel layout
+| Directory | Contents |
 |---|---|
-| `mount -aC #s/boot /root` | mount the root file server |
-| `bind -a $rootdir /` | make its contents visible at `/` |
-| `bind #c /dev`, `#d /fd`, `#e /env`, `#p /proc`, `#s /srv` | attach kernel devices |
-| `bind /$cputype/bin /bin`, `bind -a /rc/bin /bin` | `/bin` is a union of native programs and scripts |
-| `bind -a #l /net`, `#I /net`, mounts of `cs`, `dns` | network tree |
-| `bind -c /usr/$user/tmp /tmp` | private `/tmp` |
+| `sys/src/9k/port/` | portable code: processes (`proc.c`), system calls (`sys*.c`), name resolution (`chan.c`), mount driver (`devmnt.c`), devices (`dev*.c`), faults, pages, segments |
+| `sys/src/9k/k10/` | amd64: boot entry (`l32p.s`, `multiboot.c`), `main.c`, traps, system call entry, MMU, APIC, PCI, drivers |
+| `sys/src/9k/ip/` | TCP, UDP, IP, ICMP |
+| `sys/src/9k/boot/` | the first user program |
+| `sys/src/9k/mk/` | scripts that generate tables from the configuration |
+| `sys/src/9/` | the other kernel tree, used for arm64 |
 
-It then reads `/lib/namespace.local`, `/lib/namespace.$sysname` and `/cfg/$sysname/namespace`.
+The amd64 and arm64 kernels are **separate trees**. A fix in `sys/src/9k/port` often needs a matching fix in `sys/src/9/port`.
 
-There is no `$PATH` search over many directories in the usual sense: programs are collected into `/bin` by binding.
+### Kernel configuration (`sys/src/9k/k10/k10f`)
+A configuration lists, by section: devices (`dev`), disk drivers (`sd`), serial drivers (`uart`), video (`vga`), protocols (`ip`), network links (`link`), machine and portable object files (`amd64`, `port`), boot methods (`boot`: `tcp`, `local`, `virtio9p`), files embedded in the kernel (`rootdir`: `boot`, `factotum`, `ipconfig`, `fossil`, `nvram`), constants (`conf`: `cpuserver = 0`), debug flags and libraries.
 
-## 3.3 Mounting and manipulating the name space
+### Kernel devices
+Each device is a small file server inside the kernel, named `#` plus a character.
 
-Three operations (system calls, and commands of the same names):
+| Name | Device | Name | Device |
+|---|---|---|---|
+| `#/` | root skeleton | `#p` | processes |
+| `#c` | console, time, ids | `#e` | environment |
+| `#s` | service registry `/srv` | `#d` | file descriptors |
+| `#\|` | pipes | `#M` | mount driver (internal) |
+| `#I` | IP stack | `#l` | Ethernet |
+| `#9` | virtio 9P | `#S` | storage |
+| `#P` | architecture (ports, CPU) | `#r` | real-time clock |
+| `#i` | draw (graphics) | `#v` | VGA |
+| `#m` | mouse | `#κ` | keyboard map |
+| `#t` | serial ports | `#K` | kernel profiling |
+| `#D` | SSL | `#a` | TLS |
+| `#¤` | capabilities | `#α` | ACPI |
 
-- `bind new old` makes an existing file or directory `new` appear at `old`.
-- `mount servefd old` attaches a 9P service (for example `/srv/name`) at `old`.
-- `unmount [new] old` removes a binding or mount.
+Other devices exist in the source (`#æ` AoE, `#σ` ptrace, `#T` trace, `#w` watchdog, `#ε` performance counters) and are available only if the configuration includes them.
 
-Flags:
+## 3.2 Name space and directory structure
 
-| Call flag | Command option | Meaning |
+A **name space** maps path names to files. It belongs to a *process group* and consists of the root channel plus a **mount table** (`Pgrp`). Children share it unless they ask for a copy.
+
+### How a path is resolved (`namec` and `walk` in `chan.c`)
+1. A name starts at `/`, at the current directory, or, if it begins with `#`, at a device root (no mount table).
+2. The kernel walks element by element, sending up to 16 elements per request.
+3. At each point where something is mounted, it switches to the mounted channel.
+4. In a union, if the first member does not have the name, the others are tried in order.
+
+### The initial name space (`/lib/namespace`)
+| Lines | Effect |
+|---|---|
+| `mount -aC #s/boot /root $rootspec` | mount the root server, cached |
+| `bind -a $rootdir /` and `bind -c $rootdir/mnt /mnt` | expose it at `/` |
+| `bind #c /dev`, `bind #d /fd`, `bind -c #e /env`, `bind #p /proc`, `bind -c #s /srv` | core devices |
+| `bind -a #¤ /dev`, `#S`, `#κ`, `#u`, `bind -b #k`, `#P` | more devices (a missing one is ignored) |
+| `mount -a /srv/slashn /n`, `mount -a /srv/factotum /mnt` | on-demand mount points, keys |
+| `bind /$cputype/bin /bin`, `bind -a /rc/bin /bin` | commands |
+| `bind -a #l /net`, `bind -a #I /net`, mounts of `cs`, `dns`, `net`, `ssh` | network |
+| `mount /srv/usb /n/usb` | USB |
+| `bind -c /usr/$user/tmp /tmp`, `cd /usr/$user` | private scratch and home |
+| `. /lib/namespace.local`, `. /lib/namespace.$sysname`, `. /cfg/$sysname/namespace` | local additions |
+
+`newns` (`libauth/newns.c`) interprets this file. It is **not** an `rc` script: it supports only `bind`, `mount`, `unmount`, `import`, `cd`, `clear` and `.`, with `$variable` expansion and single quotes. Failed lines are silently ignored.
+
+### Directory structure
+| Path | Contents |
+|---|---|
+| `/bin` | union of native binaries, scripts, and your own |
+| `/dev` | union of device files |
+| `/env` | environment |
+| `/proc/<pid>` | processes |
+| `/srv` | posted file descriptors |
+| `/net` | network |
+| `/fd` | open descriptors |
+| `/mnt` | mount points for services (`factotum`, `plumb`, ...) |
+| `/n` | mount points for file trees |
+| `/tmp` | per-user temporary files |
+| `/usr/glenda` | home |
+| `/lib` | system data, name space, network database |
+| `/adm` | users, time zone |
+| `/rc` | scripts |
+| `/sys` | sources, headers, libraries, logs |
+| `/$objtype` | per-architecture binaries, libraries, headers |
+
+## 3.3 Mounting and working with the name space
+
+| Operation | Command | System call |
 |---|---|---|
-| `MREPL` | (default) | replace what is at `old` |
-| `MBEFORE` | `-b` | add to a union directory, searched first |
-| `MAFTER` | `-a` | add to a union directory, searched last |
-| `MCREATE` | `-c` | allow file creation in this element |
-| `MCACHE` | `-C` | cache data |
+| alias a file or directory | `bind [-abc] new old` | `bind(name, old, flag)` |
+| attach a 9P service | `mount [-abcC] servefd old [spec]` | `mount(fd, afd, old, flag, aname)` |
+| remove | `unmount [new] old` | `unmount(name, old)` |
 
-A **union directory** shows several directories as one. A lookup takes the first match. A new file is created in the first element that has `MCREATE`.
+| Flag | Option | Meaning |
+|---|---|---|
+| `MREPL` (0) | none | replace |
+| `MBEFORE` | `-b` | add at the front of a union |
+| `MAFTER` | `-a` | add at the end of a union |
+| `MCREATE` | `-c` | new files may be created in this member |
+| `MCACHE` | `-C` | cache file data |
 
-Name space changes affect every process sharing the group. To experiment safely, fork a private copy first: `rfork n` in `rc`, or `rfork(RFNAMEG)` in C. Inspect with `ns`.
+Rules enforced by `cmount`:
+- a file can only replace a file, a directory only a directory;
+- unions are allowed only on directories;
+- creation in a union goes to the first member bound with `-c`; if there is none, creation fails ("mounted directory forbids creation").
 
+### Examples
 ```rc
-rfork n
-bind -b $home/mybin /bin      # only this shell and its children see it
-ns | grep /bin
+rfork n                          # private copy of the name space
+bind -b $home/test/bin /bin      # try your own versions first
+bind /dev/null /dev/cons         # redirect one file
+ns                               # print the recipe for this name space
+unmount $home/test/bin /bin
 ```
+Always `rfork n` before experiments so other windows of your session are not affected.
 
-`RFNOMNT` forbids further mounts and device attaches, which is useful for sandboxing.
+### Sandboxing
+`rfork(RFNOMNT)` sets a flag on the process group after which device attaches by `#` name are refused, except `#|`, `#d`, `#e`, `#c` and `#p`. The mount device `#M` can never be attached by name.
 
 ## 3.4 File services and how to connect
 
-A file service is a program (or kernel device) that answers 9P. To publish one, it posts a file descriptor in `/srv`. Clients mount that entry.
+A **file server** reads 9P requests from one file descriptor and writes replies. A client turns that descriptor into part of its name space with `mount`. `/srv` lets unrelated processes find the descriptor: writing a descriptor number to a new file in `/srv` *posts* it.
 
 ```rc
-ramfs -S mem                 # serve and post /srv/mem
-mount -c /srv/mem /n/mem     # attach it (mntgen provides /n/mem)
+ramfs -S scratch                 # post /srv/scratch
+mount -c /srv/scratch /n/scratch # use it
+echo hi >/n/scratch/a
+unmount /n/scratch
+rm /srv/scratch                  # remove the posting
 ```
 
-Common helpers:
-
-| Tool | Purpose |
+| Program | Serves |
 |---|---|
-| `srv tcp!host!port name` | dial a remote server and post it in `/srv` |
-| `9fs name` | dial and mount well-known services |
-| `mount`, `unmount` | attach and detach |
-| `ramfs`, `dossrv`, `9660srv`, `ext2srv`, `vacfs`, `tapefs` | serve memory or other formats as files |
-| `mntgen` | creates mount points on demand (`/n`) |
-| `factotum` | holds authentication keys (run with `-n`, without secstore) |
+| `ramfs` | memory files (`-m mtpt`, `-S name`, `-u` unlimited) |
+| `mntgen` | empty mount points on demand |
+| `dossrv`, `9660srv`, `ext2srv` | FAT, ISO 9660, ext2 |
+| `tapefs`, `vacfs`, `paqfs` | archives |
+| `srvfs` | export a directory through `/srv` |
+| `factotum` | authentication keys under `/mnt/factotum` |
+| `ndb/cs`, `ndb/dns` | name translation under `/net` |
+| `fossil` | a disk file system |
 
-To write your own server, use `lib9p` (`/sys/include/9p.h`): fill in the callbacks of a `Srv` (`attach`, `walk1`, `open`, `read`, `write`, `stat`, ...), answer each request with `respond(req, nil)` or `respond(req, errorstring)`, and call `postmountsrv()` (or `threadpostmountsrv()` in threaded programs). See `sys/src/lib9p/ramfs.c`.
+### Connecting to remote servers
+```rc
+srv tcp!host!564 name       # dial and post /srv/name
+mount /srv/name /n/name
+9fs 9legacy                 # shortcut: dial sources.9legacy.org, post and mount
+```
+Dial strings have the form `net!host!service` (`netmkaddr` adds defaults). Connections can be protected with `tlsclient`/`tlssrv`.
 
-## 3.5 Terminology and directory meanings
+### Writing a file server with `lib9p`
+`sys/include/9p.h`, `sys/src/lib9p/`. Fill in a `Srv` with callbacks and let the library handle fids and protocol checks.
 
-### Terms
+| Callback | Called for |
+|---|---|
+| `attach`, `auth` | new client |
+| `walk1`, `clone`, `walk` | path traversal (not needed with a `Tree`) |
+| `open`, `create`, `remove` | file lifecycle |
+| `read`, `write` | data |
+| `stat`, `wstat` | metadata |
+| `flush` | cancel |
+| `destroyfid`, `destroyreq`, `end` | cleanup |
+
+Every request must be answered exactly once with `respond(r, nil)` or `respond(r, "error text")` (the library asserts this).
+
+A minimal in-memory server, following `sys/src/lib9p/ramfs.c`:
+```c
+#include <u.h>
+#include <libc.h>
+#include <fcall.h>
+#include <thread.h>
+#include <9p.h>
+
+static char msg[] = "hello\n";
+
+static void
+fsread(Req *r)
+{
+	readstr(r, msg);
+	respond(r, nil);
+}
+
+Srv fs = {
+	.read=	fsread,
+};
+
+void
+main(void)
+{
+	fs.tree = alloctree(nil, nil, DMDIR|0555, nil);
+	createfile(fs.tree->root, "hello", nil, 0444, nil);
+	postmountsrv(&fs, nil, "/n/hello", MREPL);
+	exits(nil);
+}
+```
+`postmountsrv` creates a pipe, optionally posts it, starts the server in a child with a private name space, and mounts it. Run with `chatty9p++` to print every message.
+
+## 3.5 Terminology and meaning of directories
+
 | Term | Meaning |
 |---|---|
-| 9P / 9P2000 | the file protocol |
-| fid | client's handle for a file within a 9P connection |
-| qid | server's unique identity for a file (type, version, path) |
-| channel (`Chan`) | kernel object for an open file or location |
-| device (`#x`) | kernel file tree named by a sharp sign and a letter |
-| note | asynchronous message to a process, a string |
-| note group | processes that receive a group note together |
-| union | several directories bound at one point |
-| `glenda` | the single user (also the host owner) |
+| 9P, 9P2000 | the file protocol |
+| fid | client-chosen number naming a file on one connection |
+| tag | number matching a reply to its request |
+| qid | server's identity for a file: `path`, `vers`, `type` |
+| Chan | kernel object for a file reference |
+| Mnt, Mhead, Mount | kernel mount connection, mount point, union member |
+| Proc | kernel process structure |
+| Pgrp, Fgrp, Egrp, Rgrp | shareable groups: name space, descriptors, environment, rendezvous |
+| note, note group | asynchronous string message; set of processes receiving it together |
+| segment | a region of a process's memory: stack, text, data, bss, shared |
+| eve / host owner | the user who owns the machine (`glenda`) |
+| device | kernel file server named `#x` |
+| union | several directories at one name |
 
-### Repository layout
-| Path | Contents |
+### Repository map
+| Path | Meaning |
 |---|---|
-| `amd64/`, `arm64/`, `riscv64/` | per-architecture `mkfile`, headers, and (after build or import) `bin`, `lib` |
+| `boot/` | host-side bash scripts; not part of the guest |
+| `.github/workflows/` | manual CI and CodeQL |
 | `sys/include/` | portable headers |
-| `sys/src/9k/` | amd64 kernel: `port/`, `k10/`, `ip/`, `boot/` |
-| `sys/src/9/` | kernel for arm64: `port/`, `bcm64/`, `ip/`, `boot/` |
-| `sys/src/cmd/` | commands |
-| `sys/src/lib*/` | libraries |
-| `sys/lib/`, `lib/` | system data, `namespace`, `ndb` |
-| `rc/bin/`, `rc/lib/` | shell scripts and `rcmain` |
-| `adm/` | users (`adm/users`), time zone |
+| `$objtype/include/` | machine headers (`u.h`, `ureg.h`) |
+| `$objtype/mkfile` | names of compiler, assembler, linker |
+| `$objtype/bin`, `lib` | build output and imported binaries |
+| `sys/src/cmd/` | command sources |
+| `sys/src/lib*/` | library sources |
+| `sys/lib/` | data used by programs |
+| `lib/` | name space files, network database, Unicode data |
+| `rc/bin/`, `rc/lib/rcmain` | scripts and shell startup |
+| `adm/users` | user and group list (`id:name:leader:members`) |
 | `cfg/` | per-machine configuration |
 | `cron/` | per-user cron tables |
-| `usr/glenda/` | home directory |
-| `boot/` | host-side scripts (bash), not part of the guest OS |
-
-Directories such as `/mnt`, `/n`, `/srv`, `/proc`, `/env`, `/fd` and `/tmp` are mount points.
-
-`riscv64` has headers and build rules, but it is not built by the test scripts and cannot be booted here.
+| `usr/glenda/` | home, including the smoke test and test scripts |

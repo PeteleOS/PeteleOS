@@ -37,7 +37,7 @@ devenv.$O:	../port/error.h
 devkprof.$O:	../port/error.h
 devmnt.$O:	../port/error.h
 devpipe.$O:	../port/error.h
-devprobe.$O:	../port/netif.h probe.h
+devprobe.$O:	../port/netif.h
 devproc.$O:	../port/error.h ../port/edf.h
 devproc.$O:	/sys/include/tos.h /sys/include/trace.h /$objtype/include/ureg.h
 devsd.$O:	../port/error.h ../port/sd.h

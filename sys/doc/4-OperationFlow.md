@@ -1,39 +1,81 @@
 # 4. Operation Flow
 
-## Boot sequence
-1. QEMU loads the kernel (multiboot).
-2. The kernel starts `/boot` (`sys/src/9k/boot/boot.c`), which is embedded in the kernel.
-3. `boot` picks a method (here `virtio9p`, which opens `#9/0`), starts authentication (factotum), negotiates the 9P version, posts the connection as `#s/boot` and mounts the root.
-4. `boot` executes `/amd64/init -t` (the `init` environment variable overrides this).
-5. `init` (`sys/src/cmd/init.c`) raises its priority, sets `cputype`, `objtype`, `service` and `timezone`, builds the name space, and starts `rc` to run `termrc` and the profile. If that shell exits, `init` starts another.
+## Overview: from power-on to a prompt
 
-QEMU serves the 9P2000.u dialect while Plan 9 speaks plain 9P2000. A small shim in `sys/src/9k/k10/devvirtio9p.c` translates between them.
+```
+QEMU (multiboot)
+ -> kernel main()                sys/src/9k/k10/main.c
+ -> userinit(): process 1        runs initcode (port/initcode.c)
+ -> /boot/boot                   sys/src/9k/boot/boot.c
+ -> /amd64/init -t               sys/src/cmd/init.c
+ -> rc: termrc, then profile
+```
+
+### Kernel initialisation (`main`)
+In order: memory map and boot arguments (`asminit`, `multiboot`, `options`), early console, per-CPU tables, kernel mappings and MMU, memory allocators (`meminit`), architecture and traps, console queues, interrupt controllers, ACPI and MP tables, timers, keyboard, FPU, process table (`psinit`), image cache, network links, device reset, page system, `userinit`, then the other processors (`sipi`), and finally the scheduler.
+
+`userinit` builds the first process by hand: groups, a user stack holding the boot arguments, and one text page containing `initcode`. When it is first scheduled, `init0` attaches `#/`, initialises devices, creates `$terminal`, `$cputype`, `$service` and jumps to user mode. `initcode` opens the console as descriptors 0, 1, 2, binds the basic devices and executes `/boot/boot`.
+
+### `boot`
+1. Opens the console, binds `#ec` (kernel configuration variables), `#e`, `#s`.
+2. Initialises USB unless `nousbboot` is set.
+3. Picks a root method: `$nobootprompt` if set, otherwise it prompts `root is from (tcp, local, virtio9p)`.
+4. Binds storage devices and reads partition tables.
+5. **Authentication** (`bootauth.c`): starts `/boot/factotum` (with `$factotumopts`) and waits for `/mnt/factotum`. If the kernel has no factotum, it writes `glenda` to `#c/hostowner`.
+6. **Connect** (`connectroot`): the method returns a descriptor (`virtio9p` opens `#9/0`), `fversion` negotiates 9P, and the descriptor is posted as `#s/boot`.
+7. **Name space** (`nsinit`): `fauth`, `mount` on `/root`, then bind `$rootdir` over `/`.
+8. Sets the clock, starts swapping.
+9. `execinit`: runs `$init` if set, else `/$cputype/init -t` (`-c` for CPU mode, `m` for manual).
+
+### The virtio-9p shim
+QEMU serves only the `9P2000.u` dialect; Plan 9 speaks `9P2000`. `sys/src/9k/k10/devvirtio9p.c` rewrites messages in the kernel: it changes the version string and adds the extra fields to `Tattach`, `Tcreate` and `Twstat` on the way out, and converts errors and stat records on the way back. One descriptor chain on the virtqueue carries one request and its reply.
 
 ## 4.1 Process creation and execution
 
-Processes are created with `rfork(flags)` and replaced with `exec`. `fork()` is `rfork` with a standard set of flags.
+Sources: `sys/src/9k/port/sysproc.c`, `proc.c`; `sys/src/libc/9sys/fork.c`.
 
-| Flag | Effect |
+### `rfork(flags)`
+| Flag | Effect | Valid without `RFPROC` |
+|---|---|---|
+| `RFPROC` | create a process | |
+| `RFNOWAIT` | child leaves no exit record | no |
+| `RFMEM` | share data and bss | no |
+| `RFFDG` / `RFCFDG` | copy / empty descriptor table | yes |
+| `RFNAMEG` / `RFCNAMEG` | copy / empty name space | yes |
+| `RFENVG` / `RFCENVG` | copy / empty environment | yes |
+| `RFNOTEG` | new note group | yes |
+| `RFREND` | new rendezvous group | yes |
+| `RFNOMNT` | forbid attaches | yes |
+
+A resource without a flag is shared. Asking for both copy and clean is `Ebadarg`. `fork()` is exactly `rfork(RFPROC|RFFDG|RFREND)`: note that the child **shares** the name space and environment.
+
+`rfork` returns the child's pid to the parent and 0 to the child. The child is made ready and the parent yields.
+
+### `exec(name, argv)`
+1. Look up `name` with execute permission.
+2. Read the header. For `#!`, tokenize the first line (it must fit in the size of an a.out header), add the script path as an argument and open the interpreter.
+3. Validate the a.out magic, entry point and segment sizes (`Ebadexec` otherwise).
+4. Build the new stack in a temporary segment: a `Tos` structure, argument strings, `argv`.
+5. Replace the old segments, close `OCEXEC` descriptors and start at the entry point.
+
+Descriptors, name space, environment and groups survive `exec`.
+
+### Address space (amd64)
+| Segment | Location / size |
 |---|---|
-| `RFPROC` | create a new process (without it, the flags change the caller) |
-| `RFFDG` / `RFCFDG` | copy / start with an empty file descriptor table |
-| `RFNAMEG` / `RFCNAMEG` | copy / start with an empty name space |
-| `RFENVG` / `RFCENVG` | copy / start with an empty environment |
-| `RFMEM` | share data and bss with the parent |
-| `RFNOTEG` | new note group |
-| `RFREND` | new rendezvous group |
-| `RFNOWAIT` | parent will not wait for the child |
-| `RFNOMNT` | forbid further mounts |
+| text | starts at 2 MiB (`UTZERO`), read-only, shared between processes running the same image |
+| data, bss | after text; heap grows with `brk`/`sbrk` |
+| stack | 16 MiB (`USTKSIZE`) below `USTKTOP` |
 
-Without a copy or clean flag, the resource is **shared**. Each copy/clean pair is mutually exclusive, and `RFMEM` and `RFNOWAIT` require `RFPROC`. The kernel code is `sysrfork` in `sys/src/9k/port/sysproc.c`.
+Pages are loaded on demand and copied on write. Page size is 4 KiB.
 
-`exec(name, argv)`:
-1. opens the file with execute permission;
-2. if it starts with `#!`, opens the named interpreter and passes the script as an argument;
-3. checks the a.out header and segment sizes;
-4. builds a new stack (up to 16 MB) with the arguments and switches to the new image.
+### Scheduling
+Processes have priorities (normal base 10, kernel processes 13); the priority of a CPU-bound process decays. A process tends to return to the processor it last used. Deadline (EDF) scheduling is available through `/proc/<pid>/ctl` (`period`, `deadline`, `cost`, `admit`). Kernel process states are `Dead, Moribund, Ready, Scheding, Running, Queueing, QueueingR, QueueingW, Wakeme, Broken, Stopped, Rendez, Waitrelease`.
 
-A process ends with `exits(msg)`. `nil` or `""` means success; any other string describes the failure. The parent collects it with `wait()` (a `Waitmsg` with `pid`, times and `msg`) or `waitpid()`.
+### Termination and waiting
+`exits(msg)` ends a process; `nil` or `""` is success. If it has a living parent, the kernel queues a wait record (at most 128 per parent; extra ones are discarded).
+
+`await` returns one line: `pid utime stime rtime 'msg'` (times in milliseconds). `wait()` parses it into a `Waitmsg`. For a failure, `msg` is prefixed by the kernel: `name pid: your message`, so test it with `strstr`, or only for being empty. `wait` with no children fails with "no living children".
 
 ```c
 #include <u.h>
@@ -43,19 +85,24 @@ void
 main(void)
 {
 	Waitmsg *w;
+	int pid;
 
-	switch(fork()){
+	switch(pid = fork()){
 	case -1:
 		sysfatal("fork: %r");
 	case 0:
 		execl("/bin/echo", "echo", "hello", nil);
 		sysfatal("exec: %r");
 	}
-	w = wait();
+	while((w = wait()) != nil){
+		if(w->pid == pid)
+			break;
+		free(w);
+	}
 	if(w == nil)
 		sysfatal("wait: %r");
 	if(w->msg[0])
-		fprint(2, "child failed: %s\n", w->msg);
+		sysfatal("child: %s", w->msg);
 	free(w);
 	exits(nil);
 }
@@ -63,18 +110,28 @@ main(void)
 
 ## 4.2 Communication and notification
 
-| Mechanism | Use |
-|---|---|
-| `pipe(fd)` | bidirectional byte stream between related processes |
-| `/srv` | publish a descriptor so unrelated processes can use it |
-| `rendezvous(tag, value)` | two processes meet on a tag and swap values |
-| `semacquire`, `semrelease` | counting semaphores in shared memory |
-| `lock`, `QLock`, `RWLock` | locks for processes sharing memory |
-| notes | asynchronous signals carrying text |
-| channels (libthread) | typed message passing |
+### Choosing a mechanism
+| Mechanism | Between | Carries |
+|---|---|---|
+| `pipe` | processes sharing descriptors | bytes, both directions |
+| `/srv` | unrelated processes | a descriptor |
+| `rendezvous` | same rendezvous group | one pointer-sized value each way |
+| `semacquire`/`semrelease` | shared memory | counts |
+| `Lock`, `QLock`, `RWLock`, `Rendez` | shared memory | mutual exclusion, conditions |
+| notes | any process with permission | a short string |
+| libthread channels | threads and procs of one program | typed values |
+
+### System call path
+The user stub puts the call number (`sys/src/libc/9syscall/sys.h`) in a register and traps. `syscall()` in `k10/syscall.c` copies the arguments from the user stack, runs `systab[n]` under `waserror`, and on failure swaps the kernel error string into place for `errstr`. Before returning it delivers pending notes.
+
+### Sleeping and waking in the kernel
+`sleep(r, cond, arg)` blocks on a `Rendez` until `wakeup(r)` or a note. An interrupted sleep raises `error(Eintr)`. Only one process may sleep on a `Rendez` at a time. Do not sleep while holding a spin lock.
 
 ### Notes
-Send with `postnote(PNPROC, pid, "interrupt")`, or `PNGROUP` for a whole group, or write to `/proc/<pid>/note` or `/proc/<pid>/notepg`. Catch them with `notify` or `atnotify`. A handler must finish with `noted()`:
+- Send: `postnote(PNPROC, pid, "interrupt")`, `PNGROUP` for the group, or write to `/proc/<pid>/note` / `notepg`.
+- Receive: register with `notify(f)` or `atnotify(f, 1)`.
+- A process queues at most 5 notes (`NNOTE`).
+- Kernel notes begin with `sys:` and have the program counter appended.
 
 ```c
 void
@@ -82,37 +139,78 @@ handler(void *ureg, char *msg)
 {
 	USED(ureg);
 	if(strcmp(msg, "interrupt") == 0)
-		noted(NCONT);	/* continue */
-	noted(NDFLT);		/* default: terminate */
+		noted(NCONT);	/* carry on */
+	noted(NDFLT);		/* take the default action */
 }
 ```
 
-Kernel-generated notes start with `sys:` (for example a memory fault). A note interrupts a blocking system call, which then fails.
+| `noted` argument | Meaning |
+|---|---|
+| `NCONT` | resume where interrupted |
+| `NDFLT` | terminate |
+| `NSAVE`, `NRSTR` | used by runtime code to switch context inside a handler |
+
+A handler must leave through `noted` (or `notejmp`); returning normally is an error. Without a handler the process exits. A process killed by a fault it did not handle prints `suicide: ...` and stays in the `Broken` state for debugging.
+
+### Rendezvous
+The first caller with a given tag sleeps; the second exchanges values with it and both continue. A note breaks the wait and the result is `~0`.
 
 ## 4.3 The 9P protocol
 
-9P is a request/response protocol. Every request is a `T` message and its reply an `R` message with the same **tag**. An error reply is `Rerror` with a text string. Definitions are in `sys/include/fcall.h`.
+Sources: `sys/include/fcall.h`, `sys/src/libc/9sys/convS2M.c`, `convM2S.c`, `sys/src/9k/port/devmnt.c`, `sys/src/lib9p/srv.c`.
 
-| Messages | Purpose |
+### Encoding
+Integers are little-endian. A message is `size[4] type[1] tag[2] body`, where `size` includes itself. Strings are `len[2]` followed by UTF-8 bytes without NUL.
+
+| Constant | Value |
 |---|---|
-| `version` | agree on message size and protocol (`9P2000`); first exchange |
-| `auth` | obtain a fid for authentication |
-| `attach` | connect a user to the root of a tree |
-| `walk` | follow up to 16 path elements, creating a new fid |
-| `open`, `create` | prepare a fid for I/O |
-| `read`, `write` | transfer data at an offset |
-| `clunk` | release a fid |
-| `remove` | delete the file and release the fid |
-| `stat`, `wstat` | read or change metadata |
-| `flush` | cancel an outstanding request |
+| version | `9P2000` |
+| `MAXWELEM` | 16 names per walk |
+| `NOTAG`, `NOFID` | all ones |
+| `IOHDRSZ` | 24 |
+| default maximum message (kernel and lib9p) | 16 KiB + 24 |
 
-A `cat file` on a mounted service becomes:
+### Messages
+| T (type) | Fields | R fields |
+|---|---|---|
+| `Tversion` 100 | msize, version | msize, version |
+| `Tauth` 102 | afid, uname, aname | aqid |
+| `Tattach` 104 | fid, afid, uname, aname | qid |
+| `Rerror` 107 | | ename (string) |
+| `Tflush` 108 | oldtag | |
+| `Twalk` 110 | fid, newfid, names | qids |
+| `Topen` 112 | fid, mode | qid, iounit |
+| `Tcreate` 114 | fid, name, perm, mode | qid, iounit |
+| `Tread` 116 | fid, offset, count | count, data |
+| `Twrite` 118 | fid, offset, count, data | count |
+| `Tclunk` 120 | fid | |
+| `Tremove` 122 | fid | |
+| `Tstat` 124 | fid | stat |
+| `Twstat` 126 | fid, stat | |
 
+### Rules a server must follow
+- `version` comes first and resets the connection.
+- A walk that fails on the first name returns an error; one that fails later returns the qids reached, and `newfid` is not created.
+- `clunk` and `remove` always release the fid, even on error.
+- After `Rflush`, no reply to the old tag may follow.
+- Directory reads return whole stat records, starting at offset 0 or where the previous read ended.
+
+### Qid and stat
+`Qid { uvlong path; ulong vers; uchar type; }`. Type bits: `QTDIR 0x80`, `QTAPPEND 0x40`, `QTEXCL 0x20`, `QTAUTH 0x08`, `QTTMP 0x04`. A `Dir` adds mode (`DMDIR`, `DMAPPEND`, ...), times, length, name, owner, group, last modifier.
+
+### Inside the mount driver
+1. A system call on a mounted file reaches `devmnt`, which builds a `T` message with a fresh tag.
+2. It writes the message to the server channel.
+3. One waiting process at a time reads replies and hands each to its owner by tag.
+4. `Rerror` becomes the system call's error string; a reply of the wrong type is "mount rpc error".
+5. If a note interrupts the wait, the driver sends `Tflush`.
+
+### Trace of `cat /n/x/file`
 ```
-Twalk  fid=root newfid=1 "file"
+Twalk  fid=0 newfid=1 names="file"
+Rwalk  qid
 Topen  fid=1 mode=OREAD
-Tread  fid=1 offset=0 count=n      (repeated until count 0)
+Ropen  qid iounit
+Tread  fid=1 offset=0 count=n      (repeat until count 0)
 Tclunk fid=1
 ```
-
-The kernel side is the mount driver, `sys/src/9k/port/devmnt.c`. User-space marshalling uses `convS2M` and `convM2S`.

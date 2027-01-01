@@ -14,7 +14,6 @@ UPDATE=\
 	$HFILES\
 	${OFILES:%.$O=%.c}\
 	${TARG:%=%.c}\
-	/sys/man/1/9con\
 
 </sys/src/cmd/mkmany
 

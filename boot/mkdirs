@@ -176,7 +176,6 @@ lst=( \
 	./sys/lib/lp/tmp \
 	./sys/lib/postscript/afm \
 	./sys/lib/ssh \
-	./sys/lib/troff/contour \
 	./sys/log/timesync.d \
 	./sys/src/cmd/ip/rtcp \
 	./tmp \

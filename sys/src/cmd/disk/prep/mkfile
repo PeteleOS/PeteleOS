@@ -11,7 +11,6 @@ BIN=/$objtype/bin/disk
 
 UPDATE=\
 	mkfile\
-	/sys/man/8/prep\
 	edit.c\
 	calc_parse.c\
 	${TARG:%=%.c}\

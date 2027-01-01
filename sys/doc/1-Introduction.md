@@ -1,33 +1,54 @@
 # 1. Introduction
-
-Read these documents in order: [1](1-Introduction.md) · [2](2-InstallAndRun.md) · [3](3-ArchitectureAndConcepts.md) · [4](4-OperationFlow.md) · [5](5-ProgrammingInterface.md) · [6](6-ToolsAndWorkflow.md) · [7](7-Troubleshooting.md)
-
 ## 1.1 What is this operating system?
 
-PeteleOS is a small, single-user personal operating system derived from Plan 9 from Bell Labs (through the 9legacy distribution). It is a trimmed **terminal** system:
+PeteleOS is a small, single-user personal operating system derived from **Plan 9 from Bell Labs** through the 9legacy distribution. It is a trimmed *terminal* system.
 
-- The main target is **amd64**, using the kernel in `sys/src/9k`. It boots under QEMU.
-- An **arm64** userland and a Raspberry Pi 5 kernel (`sys/src/9/bcm64`, configuration `pi5`) are also built.
-- There is one user, `glenda`.
-- There is no CPU server, no authentication server, no window system (rio) and no APE (the POSIX compatibility layer).
+| Property | PeteleOS |
+|---|---|
+| Users | one: `glenda` |
+| Machine role | terminal only |
+| User interface | the `rc` shell on a serial line or a text display |
+| Primary architecture | amd64 (kernel `sys/src/9k`) |
+| Secondary | arm64 (kernel `sys/src/9/bcm64`, Raspberry Pi 5 configuration `pi5`) |
+| Headers only | riscv64 (not built by the test scripts) |
+| File protocol | 9P2000 |
 
-The source tree you clone *is* the root file system of the running OS. Under QEMU, the guest mounts the repository directory, so an edit on the host is immediately visible in the guest.
+The repository you clone **is the root file system** of the running system. Under QEMU the guest mounts the host directory, so there is no disk image to rebuild: edit a file on the host and the guest sees it.
 
-Git holds the source and configuration, not the amd64 binaries. Those are imported from the 9legacy CD image (see section 2).
+Git holds source code, scripts and configuration. It does not hold the amd64 binaries: `boot/getbin` imports them from the 9legacy CD image.
+
+### What makes it different other OS?
+- **Everything is a file tree.** Processes, devices, environment variables, the network and user services are files served by the kernel or by programs.
+- **Name spaces are per process group.** Any user can rearrange what `/bin`, `/net` or `/dev` mean for a group of processes, without special privilege.
+- **One protocol.** Local servers, remote servers and the QEMU host share all speak 9P.
+- **No signals, no errno.** Processes receive *notes* (strings); failed calls set an *error string*.
+- **Its own C.** A different dialect, different headers, compilers and build tool.
 
 ### Licensing
-Original Plan 9 and 9legacy code is MIT licensed (`LICENSE_PLAN9FOUNDATION`). New PeteleOS code uses the Blue Oak Model License 1.0.0 (`LICENSE.md`), unless a file or directory says otherwise. Keep these files and `NOTICE`.
+| Code | License |
+|---|---|
+| Original Plan 9 and 9legacy code | MIT | 
+| New PeteleOS code | Blue Oak Model License 1.0.0 |
+
+A file or directory may state otherwise (for example `sys/src/libsunrpc/COPYING`). Keep the license files and `NOTICE` even if other documentation is removed.
 
 ## 1.2 Design goals
 
-These goals are what the current code and configuration show:
+The following goals are inferred from the code and configuration.
 
-- **Simplicity.** One user, one machine, one role (terminal). Unneeded subsystems have been removed.
-- **Everything is a file.** Devices, processes, the network and services appear as file trees.
-- **Per-process name spaces.** Each process group can arrange its own view of the system.
-- **One protocol.** Local and remote file services speak 9P.
-- **Self-hosting.** The system compiles its own libraries, commands and kernels with its own compilers and `mk`.
-- **Easy to hack on.** The host directory is the guest root, and scripts in `boot/` boot and test it.
+1. **Simplicity.** One user, one machine, one role. Code paths for CPU and auth servers are removed (`sys/src/9k/boot/bootauth.c`: "terminal only").
+2. **Small, readable kernel.** Behaviour is selected by a short configuration file (`sys/src/9k/k10/k10f`).
+3. **Uniform interfaces.** New functionality should be exposed as files served over 9P rather than as new system calls.
+4. **Self-hosting.** The tree contains the compilers, linkers, `mk`, `rc` and libraries needed to build the system.
+5. **Fast development loop.** Boot, build and test from the host with the scripts in `boot/`.
 
-### What a contributor should know first
-C here is Plan 9 C, not POSIX C. The headers (`u.h`, `libc.h`), the system calls, the error model and the build tool are different. Read sections 3 to 6 before writing code.
+### Where to start in the code
+| If you want to work on... | Start in |
+|---|---|
+| a command | `sys/src/cmd/<name>.c` or `sys/src/cmd/<name>/` |
+| the shell | `sys/src/cmd/rc/`, `rc/lib/rcmain` |
+| a library | `sys/src/lib<name>/`, header in `sys/include/` |
+| the amd64 kernel | `sys/src/9k/port/` (portable), `sys/src/9k/k10/` (machine) |
+| the network stack | `sys/src/9k/ip/`, `sys/src/cmd/ip/` |
+| startup | `sys/src/9k/boot/`, `sys/src/cmd/init.c`, `rc/bin/termrc` |
+| host tooling | `boot/`, `.github/workflows/` |

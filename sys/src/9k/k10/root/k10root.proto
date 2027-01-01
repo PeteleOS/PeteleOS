@@ -1,5 +1,5 @@
 adm d775 sys sys /tmp/empty
-	nvram 400 sys sys ./root/nvram
+	nvram 400 sys sys ../root/nvram
 	timezone d775 sys sys /tmp/empty
 lib d775 sys sys /tmp/empty
 	namespace 664 sys sys ./root/k10root.namespace
@@ -38,7 +38,6 @@ rc d775 sys sys /tmp/empty
 	bin d775 sys sys /tmp/empty
 		service d775 sys sys /tmp/empty
 			tcp23 775 sys sys ../root/tcp23
-			tcp17007 775 sys sys /bin/service/tcp17007
 			tcp17010 775 sys sys ./root/tcp17010
 	lib d775 sys sys /tmp/empty
 		rcmain 775 sys sys

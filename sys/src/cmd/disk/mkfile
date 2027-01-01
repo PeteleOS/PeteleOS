@@ -18,8 +18,6 @@ BIN=/$objtype/bin/disk
 UPDATE=\
 	mkfile\
 	${TARG:%=%.c}\
-	/sys/man/8/prep\
-	/sys/man/8/mkfs\
 	${TARG:%=/amd64/bin/disk/%}\
 
 </sys/src/cmd/mkmany

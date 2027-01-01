@@ -20,8 +20,6 @@
 #include	"../port/error.h"
 #include	"../port/usb.h"
 #include	"../port/portusbehci.h"
-#include	"usbehci.h"
-#include	"uncached.h"
 
 #define diprint		if(ehcidebug || iso->debug)print
 #define ddiprint	if(ehcidebug>1 || iso->debug>1)print

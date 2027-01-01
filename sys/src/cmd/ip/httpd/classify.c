@@ -2,7 +2,6 @@
 #include <libc.h>
 #include <bio.h>
 #include <ndb.h>
-#include "whois.h"
 
 typedef struct Country Country;
 

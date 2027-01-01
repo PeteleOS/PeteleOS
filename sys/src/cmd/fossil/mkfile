@@ -117,8 +117,6 @@ bundle:V:
 	ramfs -m /n/kremvax >[2]/dev/null
 	bind -a /n/kremvax .
 	cp /sys/doc/fossil.ms /sys/doc/fossil.ps /n/kremvax
-	cp /sys/man/4/fossil /n/kremvax/fossil.4.man
-	cp /sys/man/8/fossilcons /n/kremvax/fossilcons.8.man
 	x=`{ls |grep -v 'TODO|test.tar|fossil.tar.gz'}
 	tar c $x | gzip > fossil.tar.gz
 

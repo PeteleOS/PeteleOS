@@ -2,7 +2,6 @@
 #include <libc.h>
 #include <bio.h>
 #include <libsec.h>
-#include <libproto.h>
 #include <ctype.h>
 
 #include "iso9660.h"
