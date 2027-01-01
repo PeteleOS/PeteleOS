@@ -22,7 +22,6 @@ CLIB=`{ls lib/*.c}
 UPDATE=\
 	mkfile\
 	$HFILES\
-	rsa2any.h\
 	${OTHEROFILES:%.$O=%.c}\
 
 </sys/src/cmd/mkmany

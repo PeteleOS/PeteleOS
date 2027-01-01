@@ -17,5 +17,3 @@ UPDATE=\
 </sys/src/cmd/mkone
 
 $O.out:
-
-9660srv.$O: iso9660.h

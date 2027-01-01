@@ -7,7 +7,6 @@ OFILES=\
 	iotrack.$O\
 
 HFILES=dat.h\
-	dosfs.h\
 	fns.h\
 	iotrack.h\
 
@@ -20,5 +19,3 @@ UPDATE=\
 	${TARG:%=/amd64/bin/%}\
 
 </sys/src/cmd/mkone
-
-dos_fileserver.$O:	errstr.h

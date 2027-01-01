@@ -5,7 +5,6 @@ OFILES=\
 	ndb_database_query.$O
 HFILES=\
 	/sys/include/ndb.h\
-	ndbhf.h
 
 UPDATE=\
 	mkfile\

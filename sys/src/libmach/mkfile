@@ -11,7 +11,7 @@ FILES=\
 	6obj\
 	7obj\
 	jobj
-HFILES=/sys/include/mach.h elf.h obj.h
+HFILES=/sys/include/mach.h obj.h
 
 CFILES=${FILES:%=%.c}
 

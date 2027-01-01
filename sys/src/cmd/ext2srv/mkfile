@@ -10,5 +10,3 @@ HFILES=dat.h\
 
 BIN=/$objtype/bin
 </sys/src/cmd/mkone
-
-ext2_fileserver.$O:	errstr.h

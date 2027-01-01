@@ -3,7 +3,7 @@
 TARG=ratfs
 OFILES=ratfs_server.$O\
 
-HFILES=ratfs.h\
+HFILES=
 
 BIN=/$objtype/bin/upas
 </sys/src/cmd/mkone

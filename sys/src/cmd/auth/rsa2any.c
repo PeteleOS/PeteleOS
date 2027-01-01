@@ -1,10 +1,16 @@
 #include <u.h>
 #include <libc.h>
-#include <bio.h>
 #include <auth.h>
-#include <mp.h>
+#include <bio.h>
 #include <libsec.h>
-#include "rsa2any.h"
+#include <mp.h>
+
+DSApriv*getdsakey(int argc, char **argv, int needprivate, Attr **pa);
+RSApriv*getkey(int argc, char **argv, int needprivate, Attr **pa);
+uchar*	put4(uchar *p, uint n);
+uchar*	putmp2(uchar *p, mpint *b);
+uchar*	putn(uchar *p, void *v, uint n);
+uchar*	putstr(uchar *p, char *s);
 
 RSApriv*
 getkey(int argc, char **argv, int needprivate, Attr **pa)

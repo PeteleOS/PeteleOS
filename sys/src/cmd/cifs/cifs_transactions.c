@@ -1,13 +1,699 @@
+/*++
+
+Copyright (c) 1991-1992  Microsoft Corporation
+
+Module Name:
+
+    RemSmb.h
+
+Abstract:
+
+    Definition of descriptor strings for Net API remote calls.
+    Names defined in this file follow the format:
+
+                RemSmb_RemDescriptor
+
+           RemDescriptor follows one of the following formats:
+
+             StructureName_level         -  info structures
+             StructureName_level_suffix  -  special info structures
+             ApiName_P                   -  parameter descriptors
+
+Notes:
+
+    1. While the above formats should be followed, the equate names
+       cannot exceed 32 characters, and abbreviated forms should be used.
+
+    2. The remote API mechanism requires that the return parameter length
+       is less than or equal to the send parameter length. This assumption
+       is made in order to reduce the overhead in the buffer management
+       required for the API call. This restriction is not unreasonable
+       as the APIs were designed to return data in the data buffer and just
+       use return parameters for data lengths & file handles etc.
+       HOWEVER, if it has been spec'ed to return a large parameter field, it
+       is possible to pad the size of the send parameter using a REM_FILL_BYTES
+       field to meet the above restriction.
+
+Author:
+
+Environment:
+
+    Portable to just about anything.
+    Requires ANSI C extensions: slash-slash comments, long external
+names.
+
+Revision History:
+
+--*/
 #include <u.h>
 #include <libc.h>
+#include "cifs.h"
+#include <9p.h>
 #include <auth.h>
 #include <fcall.h>
-#include <thread.h>
 #include <libsec.h>
-#include <9p.h>
-#include "cifs.h"
-#include "remsmb.h"
-#include "apinums.h"
+#include <thread.h>
+
+#ifndef _REMDEF_
+#define _REMDEF_
+/*
+ * ====================================================================
+ * SMB XACT message descriptors.
+ * ====================================================================
+ */
+
+#define	REMSmb_share_info_0		"B13"
+#define	REMSmb_share_info_1		"B13BWz"
+#define	REMSmb_share_info_2		"B13BWzWWWzB9B"
+
+#define	REMSmb_share_info_90		"B13BWz"
+#define	REMSmb_share_info_92		"zzz"
+#define	REMSmb_share_info_93		"zzz"
+
+#define	REMSmb_share_info_0_setinfo	"B13"
+#define	REMSmb_share_info_1_setinfo	"B13BWz"
+#define	REMSmb_share_info_2_setinfo	"B13BWzWWOB9B"
+
+#define	REMSmb_share_info_90_setinfo	"B13BWz"
+#define	REMSmb_share_info_91_setinfo	"B13BWzWWWOB9BB9BWzWWzWW"
+
+#define	REMSmb_NetShareEnum_P		"WrLeh"
+#define	REMSmb_NetShareGetInfo_P	"zWrLh"
+#define	REMSmb_NetShareSetInfo_P	"zWsTP"
+#define	REMSmb_NetShareAdd_P		"WsT"
+#define	REMSmb_NetShareDel_P		"zW"
+#define	REMSmb_NetShareCheck_P		"zh"
+
+#define	REMSmb_session_info_0		"z"
+#define	REMSmb_session_info_1		"zzWWWDDD"
+#define	REMSmb_session_info_2		"zzWWWDDDz"
+#define	REMSmb_session_info_10		"zzDD"
+
+#define	REMSmb_NetSessionEnum_P		"WrLeh"
+#define	REMSmb_NetSessionGetInfo_P	"zWrLh"
+#define	REMSmb_NetSessionDel_P		"zW"
+
+#define	REMSmb_connection_info_0	"W"
+#define	REMSmb_connection_info_1	"WWWWDzz"
+
+#define	REMSmb_NetConnectionEnum_P	"zWrLeh"
+
+#define	REMSmb_file_info_0		"W"
+#define	REMSmb_file_info_1		"WWWzz"
+#define	REMSmb_file_info_2		"D"
+#define	REMSmb_file_info_3		"DWWzz"
+
+#define	REMSmb_NetFileEnum_P		"zWrLeh"
+#define	REMSmb_NetFileEnum2_P		"zzWrLehb8g8"
+#define	REMSmb_NetFileGetInfo_P		"WWrLh"
+#define	REMSmb_NetFileGetInfo2_P	"DWrLh"
+#define	REMSmb_NetFileClose_P		"W"
+#define	REMSmb_NetFileClose2_P		"D"
+
+#define	REMSmb_server_info_0		"B16"
+#define	REMSmb_server_info_1		"B16BBDz"
+#define	REMSmb_server_info_2		"B16BBDzDDDWWzWWWWWWWB21BzWWWWWWWWWWWWWWWWWWWWWWz"
+#define	REMSmb_server_info_3		"B16BBDzDDDWWzWWWWWWWB21BzWWWWWWWWWWWWWWWWWWWWWWzDWz"
+
+#define	REMSmb_server_info_1_setinfo	"B16BBDz"
+#define	REMSmb_server_info_2_setinfo	"B16BBDzDDDWWzWWWWWWWB21BOWWWWWWWWWWWWWWWWWWWWWWz"
+
+#define	REMSmb_server_admin_command	"B"
+
+#define	REMSmb_server_diskenum_0	"B3"
+
+#define	REMSmb_authenticator_info_0	"B8D"
+
+#define	REMSmb_server_diskft_100	"B"
+#define	REMSmb_server_diskft_101	"BBWWWWDW"
+#define	REMSmb_server_diskft_102	"BBWWWWDN"
+#define	REMSmb_server_diskfterr_0	"DWWDDW"
+#define	REMSmb_ft_info_0		"WWW"
+#define	REMSmb_ft_drivestats_0		"BBWDDDDDDD"
+#define	REMSmb_ft_error_info_1		"DWWDDWBBDD"
+
+#define	REMSmb_I_NetServerDiskEnum_P	"WrLeh"
+#define	REMSmb_I_NetServerDiskGetInfo_P	"WWrLh"
+#define	REMSmb_I_FTVerifyMirror_P	"Wz"
+#define	REMSmb_I_FTAbortVerify_P	"W"
+#define	REMSmb_I_FTGetInfo_P		"WrLh"
+#define	REMSmb_I_FTSetInfo_P		"WsTP"
+#define	REMSmb_I_FTLockDisk_P		"WWh"
+#define	REMSmb_I_FTFixError_P		"Dzhh2"
+#define	REMSmb_I_FTAbortFix_P		"D"
+#define	REMSmb_I_FTDiagnoseError_P	"Dhhhh"
+#define	REMSmb_I_FTGetDriveStats_P	"WWrLh"
+#define	REMSmb_I_FTErrorGetInfo_P	"DWrLh"
+
+#define	REMSmb_NetServerEnum_P		"WrLeh"
+#define	REMSmb_I_NetServerEnum_P	"WrLeh"
+#define	REMSmb_NetServerEnum2_P		"WrLehDz"
+#define	REMSmb_I_NetServerEnum2_P	"WrLehDz"
+#define	REMSmb_NetServerEnum3_P		"WrLehDzz"
+#define	REMSmb_NetServerGetInfo_P	"WrLh"
+#define	REMSmb_NetServerSetInfo_P	"WsTP"
+#define	REMSmb_NetServerDiskEnum_P	"WrLeh"
+#define	REMSmb_NetServerAdminCommand_P	"zhrLeh"
+#define	REMSmb_NetServerReqChalleng_P	"zb8g8"
+#define	REMSmb_NetServerAuthenticat_P	"zb8g8"
+#define	REMSmb_NetServerPasswordSet_P	"zb12g12b16"
+
+#define	REMSmb_NetAuditOpen_P		"h"
+#define	REMSmb_NetAuditClear_P		"zz"
+#define	REMSmb_NetAuditRead_P		"zb16g16DhDDrLeh"
+
+#define	REMSmb_AuditLogReturnBuf	"K"
+
+#define	REMSmb_NetErrorLogOpen_P	"h"
+#define	REMSmb_NetErrorLogClear_P	"zz"
+#define	REMSmb_NetErrorLogRead_P	"zb16g16DhDDrLeh"
+
+#define	REMSmb_ErrorLogReturnBuf	"K"
+
+#define	REMSmb_chardev_info_0		"B9"
+#define	REMSmb_chardev_info_1		"B10WB22D"
+#define	REMSmb_chardevQ_info_0		"B13"
+#define	REMSmb_chardevQ_info_1		"B14WzWW"
+
+#define	REMSmb_NetCharDevEnum_P		"WrLeh"
+#define	REMSmb_NetCharDevGetInfo_P	"zWrLh"
+#define	REMSmb_NetCharDevControl_P	"zW"
+#define	REMSmb_NetCharDevQEnum_P	"zWrLeh"
+#define	REMSmb_NetCharDevQGetInfo_P	"zzWrLh"
+#define	REMSmb_NetCharDevQSetInfo_P	"zWsTP"
+#define	REMSmb_NetCharDevQPurge_P	"z"
+#define	REMSmb_NetCharDevQPurgeSelf_P	"zz"
+
+#define	REMSmb_msg_info_0		"B16"
+#define	REMSmb_msg_info_1		"B16BBB16"
+#define	REMSmb_send_struct		"K"
+
+#define	REMSmb_NetMessageNameEnum_P	"WrLeh"
+#define	REMSmb_NetMessageNameGetInfo_P	"zWrLh"
+#define	REMSmb_NetMessageNameAdd_P	"zW"
+#define	REMSmb_NetMessageNameDel_P	"zW"
+#define	REMSmb_NetMessageNameFwd_P	"zzW"
+#define	REMSmb_NetMessageNameUnFwd_P	"z"
+#define	REMSmb_NetMessageBufferSend_P	"zsT"
+#define	REMSmb_NetMessageFileSend_P	"zz"
+#define	REMSmb_NetMessageLogFileSet_P	"zW"
+#define	REMSmb_NetMessageLogFileGet_P	"rLh"
+
+#define	REMSmb_service_info_0		"B16"
+#define	REMSmb_service_info_1		"B16WDW"
+#define	REMSmb_service_info_2		"B16WDWB64"
+#define	REMSmb_service_cmd_args		"K"
+
+#define	REMSmb_NetServiceEnum_P		"WrLeh"
+#define	REMSmb_NetServiceControl_P	"zWWrL"
+#define	REMSmb_NetServiceInstall_P	"zF88sg88T"	/* See NOTE 2 */
+#define	REMSmb_NetServiceGetInfo_P	"zWrLh"
+
+#define	REMSmb_access_info_0		"z"
+#define	REMSmb_access_info_0_setinfo	"z"
+#define	REMSmb_access_info_1		"zWN"
+#define	REMSmb_access_info_1_setinfo	"OWN"
+#define	REMSmb_access_list		"B21BW"
+
+#define	REMSmb_NetAccessEnum_P		"zWWrLeh"
+#define	REMSmb_NetAccessGetInfo_P	"zWrLh"
+#define	REMSmb_NetAccessSetInfo_P	"zWsTP"
+#define	REMSmb_NetAccessAdd_P		"WsT"
+#define	REMSmb_NetAccessDel_P		"z"
+#define	REMSmb_NetAccessGetUserPerms_P	"zzh"
+
+#define	REMSmb_group_info_0		"B21"
+#define	REMSmb_group_info_1		"B21Bz"
+#define	REMSmb_group_users_info_0	"B21"
+#define	REMSmb_group_users_info_1	"B21BN"
+
+#define	REMSmb_NetGroupEnum_P		"WrLeh"
+#define	REMSmb_NetGroupAdd_P		"WsT"
+#define	REMSmb_NetGroupDel_P		"z"
+#define	REMSmb_NetGroupAddUser_P	"zz"
+#define	REMSmb_NetGroupDelUser_P	"zz"
+#define	REMSmb_NetGroupGetUsers_P	"zWrLeh"
+#define	REMSmb_NetGroupSetUsers_P	"zWsTW"
+#define	REMSmb_NetGroupGetInfo_P	"zWrLh"
+#define	REMSmb_NetGroupSetInfo_P	"zWsTP"
+
+#define	REMSmb_user_info_0		"B21"
+#define	REMSmb_user_info_1		"B21BB16DWzzWz"
+#define	REMSmb_user_info_2		"B21BB16DWzzWzDzzzzDDDDWb21WWzWW"
+#define	REMSmb_user_info_10		"B21Bzzz"
+#define	REMSmb_user_info_11		"B21BzzzWDDzzDDWWzWzDWb21W"
+
+#define	REMSmb_user_info_100		"DWW"
+#define	REMSmb_user_info_101		"B60"
+#define	REMSmb_user_modals_info_0	"WDDDWW"
+#define	REMSmb_user_modals_info_1	"Wz"
+#define	REMSmb_user_modals_info_100	"B50"
+#define	REMSmb_user_modals_info_101	"zDDzDD"
+#define	REMSmb_user_logon_info_0	"B21B"
+#define	REMSmb_user_logon_info_1	"WB21BWDWWDDDDDDDzzzD"
+#define	REMSmb_user_logon_info_2	"B21BzzzD"
+#define	REMSmb_user_logoff_info_1	"WDW"
+
+#define	REMSmb_NetUserEnum_P		"WrLeh"
+#define	REMSmb_NetUserAdd_P		"WsTW"
+#define	REMSmb_NetUserAdd2_P		"WsTWW"
+#define	REMSmb_NetUserDel_P		"z"
+#define	REMSmb_NetUserGetInfo_P		"zWrLh"
+#define	REMSmb_NetUserSetInfo_P		"zWsTPW"
+#define	REMSmb_NetUserSetInfo2_P	"zWsTPWW"
+#define	REMSmb_NetUserPasswordSet_P	"zb16b16W"
+#define	REMSmb_NetUserPasswordSet2_P	"zb16b16WW"
+#define	REMSmb_NetUserGetGroups_P	"zWrLeh"
+#define	REMSmb_NetUserSetGroups_P	"zWsTW"
+#define	REMSmb_NetUserModalsGet_P	"WrLh"
+#define	REMSmb_NetUserModalsSet_P	"WsTP"
+#define	REMSmb_NetUserEnum2_P		"WrLDieh"
+#define	REMSmb_NetUserValidate2_P	"Wb62WWrLhWW"
+
+#define	REMSmb_wksta_info_0		"WDzzzzBBDWDWWWWWWWWWWWWWWWWWWWzzW"
+#define	REMSmb_wksta_info_0_setinfo	"WDOOOOBBDWDWWWWWWWWWWWWWWWWWWWzzW"
+#define	REMSmb_wksta_info_1		"WDzzzzBBDWDWWWWWWWWWWWWWWWWWWWzzWzzW"
+#define	REMSmb_wksta_info_1_setinfo	"WDOOOOBBDWDWWWWWWWWWWWWWWWWWWWzzWzzW"
+#define	REMSmb_wksta_info_10		"zzzBBzz"
+#define	REMSmb_wksta_annc_info		"K"
+
+#define	REMSmb_NetWkstaLogon_P		"zzirL"
+#define	REMSmb_NetWkstaLogoff_P		"zD"
+#define	REMSmb_NetWkstaSetUID_P		"zzzW"
+#define	REMSmb_NetWkstaGetInfo_P	"WrLh"
+#define	REMSmb_NetWkstaSetInfo_P	"WsTP"
+#define	REMSmb_NetWkstaUserLogon_P	"zzWb54WrLh"
+#define	REMSmb_NetWkstaUserLogoff_P	"zzWb38WrLh"
+
+#define	REMSmb_use_info_0		"B9Bz"
+#define	REMSmb_use_info_1		"B9BzzWWWW"
+
+#define	REMSmb_use_info_2		"B9BzzWWWWWWWzB16"
+
+#define	REMSmb_NetUseEnum_P		"WrLeh"
+#define	REMSmb_NetUseAdd_P		"WsT"
+#define	REMSmb_NetUseDel_P		"zW"
+#define	REMSmb_NetUseGetInfo_P		"zWrLh"
+
+#define	REMSmb_printQ_0			"B13"
+#define	REMSmb_printQ_1			"B13BWWWzzzzzWW"
+#define	REMSmb_printQ_2			"B13BWWWzzzzzWN"
+#define	REMSmb_printQ_3			"zWWWWzzzzWWzzl"
+#define	REMSmb_printQ_4			"zWWWWzzzzWNzzl"
+#define	REMSmb_printQ_5			"z"
+
+#define	REMSmb_DosPrintQEnum_P		"WrLeh"
+#define	REMSmb_DosPrintQGetInfo_P	"zWrLh"
+#define	REMSmb_DosPrintQSetInfo_P	"zWsTP"
+#define	REMSmb_DosPrintQAdd_P		"WsT"
+#define	REMSmb_DosPrintQDel_P		"z"
+#define	REMSmb_DosPrintQPause_P		"z"
+#define	REMSmb_DosPrintQPurge_P		"z"
+#define	REMSmb_DosPrintQContinue_P	"z"
+
+#define	REMSmb_print_job_0		"W"
+#define	REMSmb_print_job_1		"WB21BB16B10zWWzDDz"
+#define	REMSmb_print_job_2		"WWzWWDDzz"
+#define	REMSmb_print_job_3		"WWzWWDDzzzzzzzzzzlz"
+
+#define	REMSmb_print_job_info_1_setinfo	"WB21BB16B10zWWODDz"
+#define	REMSmb_print_job_info_3_setinfo	"WWzWWDDzzzzzOzzzzlO"
+
+#define	REMSmb_DosPrintJobEnum_P	"zWrLeh"
+#define	REMSmb_DosPrintJobGetInfo_P	"WWrLh"
+#define	REMSmb_DosPrintJobSetInfo_P	"WWsTP"
+#define	REMSmb_DosPrintJobAdd_P		"zsTF129g129h"	/* See note 2 */
+#define	REMSmb_DosPrintJobSchedule_P	"W"
+#define	REMSmb_DosPrintJobDel_P		"W"
+#define	REMSmb_DosPrintJobPause_P	"W"
+#define	REMSmb_DosPrintJobContinue_P	"W"
+
+#define	REMSmb_print_dest_0		"B9"
+#define	REMSmb_print_dest_1		"B9B21WWzW"
+#define	REMSmb_print_dest_2		"z"
+#define	REMSmb_print_dest_3		"zzzWWzzzWW"
+#define	REMSmb_print_dest_info_3_setinfo "zOzWWOzzWW"
+
+#define	REMSmb_DosPrintDestEnum_P	"WrLeh"
+#define	REMSmb_DosPrintDestGetInfo_P	"zWrLh"
+#define	REMSmb_DosPrintDestControl_P	"zW"
+#define	REMSmb_DosPrintDestAdd_P	"WsT"
+#define	REMSmb_DosPrintDestSetInfo_P	"zWsTP"
+#define	REMSmb_DosPrintDestDel_P	"z"
+
+#define	REMSmb_NetProfileSave_P		"zDW"
+#define	REMSmb_NetProfileLoad_P		"zDrLD"
+
+#define	REMSmb_profile_load_info	"WDzD"
+
+#define	REMSmb_statistics_info		"B"
+
+#define	REMSmb_statistics2_info_W	"B120"
+#define	REMSmb_stat_workstation_0	"DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+#define	REMSmb_statistics2_info_S	"B68"
+#define	REMSmb_stat_server_0		"DDDDDDDDDDDDDDDDD"
+
+#define	REMSmb_NetStatisticsGet_P	"rLeh"
+#define	REMSmb_NetStatisticsClear_P	""
+
+#define	REMSmb_NetStatisticsGet2_P	"zDWDrLh"
+
+#define	REMSmb_NetRemoteTOD_P		"rL"
+
+#define	REMSmb_time_of_day_info		"DDBBBBWWBBWB"
+
+#define	REMSmb_netbios_info_0		"B17"
+#define	REMSmb_netbios_info_1		"B17B9BBWWDWWW"
+
+#define	REMSmb_NetBiosEnum_P		"WrLeh"
+#define	REMSmb_NetBiosGetInfo_P		"zWrLh"
+
+#define	REMSmb_Spl_open_data		"zzlzzzzzz"
+#define	REMSmb_plain_data		"K"
+
+#define	REMSmb_NetSplQmAbort_P		"Di"
+#define	REMSmb_NetSplQmClose_P		"Di"
+#define	REMSmb_NetSplQmEndDoc_P		"Dhi"
+#define	REMSmb_NetSplQmOpen_P		"zTsWii"
+#define	REMSmb_NetSplQmStartDoc_P	"Dzi"
+#define	REMSmb_NetSplQmWrite_P		"DTsi"
+
+#define	REMSmb_configgetall_info	"B"
+#define	REMSmb_configget_info		"B"
+#define	REMSmb_configset_info_0		"zz"
+
+#define	REMSmb_NetConfigGetAll_P	"zzrLeh"
+#define	REMSmb_NetConfigGet_P		"zzzrLe"
+#define	REMSmb_NetConfigSet_P		"zzWWsTD"
+
+#define	REMSmb_NetBuildGetInfo_P	"DWrLh"
+#define	REMSmb_build_info_0		"WD"
+
+#define	REMSmb_NetGetDCName_P		"zrL"
+#define	REMSmb_dc_name			"B18"
+
+#define	REMSmb_challenge_info_0	"B8"
+#define	REMSmb_account_delta_info_0	"K"
+#define	REMSmb_account_sync_info_0	"K"
+
+#define	REMSmb_NetAccountDeltas_P	"zb12g12b24WWrLehg24"
+#define	REMSmb_NetAccountSync_P		"zb12g12DWrLehig24"
+
+#define	REMSmb_NetLogonEnum_P		"WrLeh"
+
+#define	REMSmb_I_NetPathType_P		"ziD"
+#define	REMSmb_I_NetPathCanonicalize_P	"zrLziDD"
+#define	REMSmb_I_NetPathCompare_P	"zzDD"
+#define	REMSmb_I_NetNameValidate_P	"zWD"
+#define	REMSmb_I_NetNameCanonicalize_P	"zrLWD"
+#define	REMSmb_I_NetNameCompare_P	"zzWD"
+
+#define	REMSmb_LocalOnlyCall		""
+
+/*
+ * The following definitions exist for DOS LANMAN--Windows 3.0.
+ * Normally, there is a  const char far * servername
+ * as the first parameter, but this will be ignored (sort of).
+ */
+#define	REMSmb_DosPrintJobGetId_P	"WrL"
+#define	REMSmb_GetPrintId		"WB16B13B"
+#define	REMSmb_NetRemoteCopy_P		"zzzzWWrL"
+#define	REMSmb_copy_info		"WB1"
+#define	REMSmb_NetRemoteMove_P		"zzzzWWrL"
+#define	REMSmb_move_info		"WB1"
+#define	REMSmb_NetHandleGetInfo_P	"WWrLh"
+#define	REMSmb_NetHandleSetInfo_P	"WWsTP"
+#define	REMSmb_handle_info_1		"DW"
+#define	REMSmb_handle_info_2		"z"
+#define	REMSmb_WWkstaGetInfo_P		"WrLhOW"
+
+/* The following strings are defined for RIPL APIs */
+
+#define	REMSmb_RplWksta_info_0		"z"
+#define	REMSmb_RplWksta_info_1		"zz"
+#define	REMSmb_RplWksta_info_2		"b13b16b15b15zN"
+#define	REMSmb_RplWksta_info_3		"b16b49"
+
+#define	REMSmb_RplWkstaEnum_P		"WzWrLehb4g4"
+#define	REMSmb_RplWkstaGetInfo_P	"zWrLh"
+#define	REMSmb_RplWkstaSetInfo_P	"zWsTPW"
+#define	REMSmb_RplWkstaAdd_P		"WsTW"
+#define	REMSmb_RplWkstaDel_P		"zW"
+
+#define	REMSmb_RplProfile_info_0	"z"
+#define	REMSmb_RplProfile_info_1	"zz"
+#define	REMSmb_RplProfile_info_2	"b16b47"
+#define	REMSmb_RplProfile_info_3	"b16b47b16"
+
+#define	REMSmb_RplProfileEnum_P		"WzWrLehb4g4"
+#define	REMSmb_RplProfileGetInfo_P	"zWrLh"
+#define	REMSmb_RplProfileSetInfo_P	"zWsTP"
+#define	REMSmb_RplProfileAdd_P		"WzsTW"
+#define	REMSmb_RplProfileDel_P		"zW"
+#define	REMSmb_RplProfileClone_P	"WzsTW"
+#define	REMSmb_RplBaseProfileEnum_P	"WrLehb4g4"
+
+
+/* LAN Manager 3.0 API strings go here */
+
+#define	REMSmb_I_GuidGetAgent_P	"g6i"
+#define	REMSmb_I_GuidSetAgent_P	"b6D"
+
+
+/* update support */
+
+#define	REMSmb_NetAccountUpdate_P	"b12g12WWrLh"
+#define	REMSmb_NetAccountConfirmUpd_P	"b12g12D"
+#define	REMSmb_update_info_0	"K"
+
+/*
+ * SamrOemChangePasswordUser2 api support
+ */
+#define	REMSmb_SamOEMChgPasswordUser2	"B516B16"  /* data that is passed */
+
+#endif	/* ndef	_REMDEF_ */
+/********************************************************************/
+/**                     Microsoft LAN Manager                      **/
+/**            Copyright(c) Microsoft Corp., 1987-1991             **/
+/********************************************************************/
+
+#define API_WShareEnum			0
+#define API_WShareGetInfo		1
+#define API_WShareSetInfo		2
+#define API_WShareAdd			3
+#define API_WShareDel			4
+#define API_NetShareCheck		5
+#define API_WSessionEnum		6
+#define API_WSessionGetInfo		7
+#define API_WSessionDel			8
+#define API_WConnectionEnum		9
+#define API_WFileEnum			10
+#define API_WFileGetInfo		11
+#define API_WFileClose			12
+#define API_WServerGetInfo		13
+#define API_WServerSetInfo		14
+#define API_WServerDiskEnum		15
+#define API_WServerAdminCommand		16
+#define API_NetAuditOpen		17
+#define API_WAuditClear			18
+#define API_NetErrorLogOpen		19
+#define API_WErrorLogClear		20
+#define API_NetCharDevEnum		21
+#define API_NetCharDevGetInfo		22
+#define API_WCharDevControl		23
+#define API_NetCharDevQEnum		24
+#define API_NetCharDevQGetInfo		25
+#define API_WCharDevQSetInfo		26
+#define API_WCharDevQPurge		27
+#define API_WCharDevQPurgeSelf		28
+#define API_WMessageNameEnum		29
+#define API_WMessageNameGetInfo		30
+#define API_WMessageNameAdd		31
+#define API_WMessageNameDel		32
+#define API_WMessageNameFwd		33
+#define API_WMessageNameUnFwd		34
+#define API_WMessageBufferSend		35
+#define API_WMessageFileSend		36
+#define API_WMessageLogFileSet		37
+#define API_WMessageLogFileGet		38
+#define API_WServiceEnum		39
+#define API_WServiceInstall		40
+#define API_WServiceControl		41
+#define API_WAccessEnum			42
+#define API_WAccessGetInfo		43
+#define API_WAccessSetInfo		44
+#define API_WAccessAdd			45
+#define API_WAccessDel			46
+#define API_WGroupEnum			47
+#define API_WGroupAdd			48
+#define API_WGroupDel			49
+#define API_WGroupAddUser		50
+#define API_WGroupDelUser		51
+#define API_WGroupGetUsers		52
+#define API_WUserEnum			53
+#define API_WUserAdd			54
+#define API_WUserDel			55
+#define API_WUserGetInfo		56
+#define API_WUserSetInfo		57
+#define API_WUserPasswordSet		58
+#define API_WUserGetGroups		59
+#define API_DeadTableEntry		60
+/* This line and number replaced a Dead Entry */
+#define API_WWkstaSetUID		62
+#define API_WWkstaGetInfo		63
+#define API_WWkstaSetInfo		64
+#define API_WUseEnum			65
+#define API_WUseAdd			66
+#define API_WUseDel			67
+#define API_WUseGetInfo			68
+#define API_WPrintQEnum			69
+#define API_WPrintQGetInfo		70
+#define API_WPrintQSetInfo		71
+#define API_WPrintQAdd			72
+#define API_WPrintQDel			73
+#define API_WPrintQPause		74
+#define API_WPrintQContinue		75
+#define API_WPrintJobEnum		76
+#define API_WPrintJobGetInfo		77
+#define API_WPrintJobSetInfo_OLD	78
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+#define API_WPrintJobDel		81
+#define API_WPrintJobPause		82
+#define API_WPrintJobContinue		83
+#define API_WPrintDestEnum		84
+#define API_WPrintDestGetInfo		85
+#define API_WPrintDestControl		86
+#define API_WProfileSave		87
+#define API_WProfileLoad		88
+#define API_WStatisticsGet		89
+#define API_WStatisticsClear		90
+#define API_NetRemoteTOD		91
+#define API_WNetBiosEnum		92
+#define API_WNetBiosGetInfo		93
+#define API_NetServerEnum		94
+#define API_I_NetServerEnum		95
+#define API_WServiceGetInfo		96
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+#define API_WPrintQPurge		103
+#define API_NetServerEnum2		104
+#define API_WAccessGetUserPerms		105
+#define API_WGroupGetInfo		106
+#define API_WGroupSetInfo		107
+#define API_WGroupSetUsers		108
+#define API_WUserSetGroups		109
+#define API_WUserModalsGet		110
+#define API_WUserModalsSet		111
+#define API_WFileEnum2			112
+#define API_WUserAdd2			113
+#define API_WUserSetInfo2		114
+#define API_WUserPasswordSet2		115
+#define API_I_NetServerEnum2		116
+#define API_WConfigGet2			117
+#define API_WConfigGetAll2		118
+#define API_WGetDCName			119
+#define API_NetHandleGetInfo		120
+#define API_NetHandleSetInfo		121
+#define API_WStatisticsGet2		122
+#define API_WBuildGetInfo		123
+#define API_WFileGetInfo2		124
+#define API_WFileClose2			125
+#define API_WNetServerReqChallenge	126
+#define API_WNetServerAuthenticate	127
+#define API_WNetServerPasswordSet	128
+#define API_WNetAccountDeltas		129
+#define API_WNetAccountSync		130
+#define API_WUserEnum2			131
+#define API_WWkstaUserLogon		132
+#define API_WWkstaUserLogoff		133
+#define API_WLogonEnum			134
+#define API_WErrorLogRead		135
+#define API_WI_NetPathType		136
+#define API_WI_NetPathCanonicalize	137
+#define API_WI_NetPathCompare		138
+#define API_WI_NetNameValidate		139
+#define API_WI_NetNameCanonicalize	140
+#define API_WI_NetNameCompare		141
+#define API_WAuditRead			142
+#define API_WPrintDestAdd		143
+#define API_WPrintDestSetInfo		144
+#define API_WPrintDestDel		145
+#define API_WUserValidate2		146
+#define API_WPrintJobSetInfo		147
+#define API_TI_NetServerDiskEnum	148
+#define API_TI_NetServerDiskGetInfo	149
+#define API_TI_FTVerifyMirror		150
+#define API_TI_FTAbortVerify		151
+#define API_TI_FTGetInfo		152
+#define API_TI_FTSetInfo		153
+#define API_TI_FTLockDisk		154
+#define API_TI_FTFixError		155
+#define API_TI_FTAbortFix		156
+#define API_TI_FTDiagnoseError		157
+#define API_TI_FTGetDriveStats		158
+/* This line and number replaced a Dead Entry */
+#define API_TI_FTErrorGetInfo		160
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+#define API_NetAccessCheck		163
+#define API_NetAlertRaise		164
+#define API_NetAlertStart		165
+#define API_NetAlertStop		166
+#define API_NetAuditWrite		167
+#define API_NetIRemoteAPI		168
+#define API_NetServiceStatus		169
+#define API_I_NetServerRegister		170
+#define API_I_NetServerDeregister	171
+#define API_I_NetSessionEntryMake	172
+#define API_I_NetSessionEntryClear	173
+#define API_I_NetSessionEntryGetInfo	174
+#define API_I_NetSessionEntrySetInfo	175
+#define API_I_NetConnectionEntryMake	176
+#define API_I_NetConnectionEntryClear	177
+#define API_I_NetConnectionEntrySetInfo	178
+#define API_I_NetConnectionEntryGetInfo	179
+#define API_I_NetFileEntryMake		180
+#define API_I_NetFileEntryClear		181
+#define API_I_NetFileEntrySetInfo	182
+#define API_I_NetFileEntryGetInfo	183
+#define API_AltSrvMessageBufferSend	184
+#define API_AltSrvMessageFileSend	185
+#define API_wI_NetRplWkstaEnum		186
+#define API_wI_NetRplWkstaGetInfo	187
+#define API_wI_NetRplWkstaSetInfo	188
+#define API_wI_NetRplWkstaAdd		189
+#define API_wI_NetRplWkstaDel		190
+#define API_wI_NetRplProfileEnum	191
+#define API_wI_NetRplProfileGetInfo	192
+#define API_wI_NetRplProfileSetInfo	193
+#define API_wI_NetRplProfileAdd		194
+#define API_wI_NetRplProfileDel		195
+#define API_wI_NetRplProfileClone	196
+#define API_wI_NetRplBaseProfileEnum	197
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+#define API_WIServerSetInfo		201
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+/* This line and number replaced a Dead Entry */
+#define API_WPrintDriverEnum		205
+#define API_WPrintQProcessorEnum	206
+#define API_WPrintPortEnum		207
+#define API_WNetWriteUpdateLog		208
+#define API_WNetAccountUpdate		209
+#define API_WNetAccountConfirmUpdate	210
+#define API_WConfigSet			211
+#define API_WAccountsReplicate		212
+/*   213 is used by WfW  */
+#define API_SamOEMChgPasswordUser2_P	214
+#define API_NetServerEnum3		215
+#define MAX_API				215
 
 /* ---- main.c ---- */
 #define max(a,b)	(((a) > (b))? (a): (b))

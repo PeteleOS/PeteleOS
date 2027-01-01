@@ -17,5 +17,3 @@ UPDATE=\
 	${TARG:%=%.c}\
 
 </sys/src/cmd/mkmany
-
-zipfs.$O:	zip.h

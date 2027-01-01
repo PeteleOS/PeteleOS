@@ -4,7 +4,6 @@ TARG=cpp
 OFILES=\
 	cpp_preprocessor.$O\
 
-HFILES=cpp.h
 
 BIN=/$objtype/bin
 </sys/src/cmd/mkone

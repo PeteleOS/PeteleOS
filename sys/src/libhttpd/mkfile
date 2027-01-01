@@ -7,7 +7,6 @@ OFILES=\
 	parsereq.$O
 HFILES=\
 	/sys/include/httpd.h\
-	escape.h\
 
 UPDATE=\
 	mkfile\

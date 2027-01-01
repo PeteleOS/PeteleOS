@@ -4,8 +4,7 @@ TARG=cb
 OFILES=\
 	c_beautifier_core.$O\
 
-HFILES=cb.h\
-	cbtype.h\
+HFILES=
 
 BIN=/$objtype/bin
 
