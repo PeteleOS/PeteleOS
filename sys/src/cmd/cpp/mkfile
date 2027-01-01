@@ -2,14 +2,7 @@
 
 TARG=cpp
 OFILES=\
-	cpp.$O\
-	lex.$O\
-	nlist.$O\
-	tokens.$O\
-	macro.$O\
-	eval.$O\
-	include.$O\
-	hideset.$O\
+	cpp_preprocessor.$O\
 
 HFILES=cpp.h
 

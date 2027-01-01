@@ -1,11 +1,8 @@
 </$objtype/mkfile
 
 TARG=lex
-OFILES=lmain.$O\
+OFILES=lex_generator.$O\
 	parser_parse.$O\
-	sub1.$O\
-	sub2.$O\
-	header.$O\
 
 HFILES=ldefs.h\
 
@@ -14,10 +11,7 @@ BIN=/$objtype/bin
 UPDATE=\
 	mkfile\
 	$HFILES\
-	lmain.c\
-	sub1.c\
-	sub2.c\
-	header.c\
+	lex_generator.c\
 	${TARG:%=/amd64/bin/%}\
 
 </sys/src/cmd/mkone

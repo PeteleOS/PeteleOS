@@ -3,19 +3,13 @@
 TARG=jc
 
 OFILES=\
-	cgen.$O\
+	riscv_codegen_listing.$O\
 	enam.$O\
-	list.$O\
-	mul.$O\
-	peep.$O\
 	pgen.$O\
 	pswt.$O\
-	reg.$O\
-	sgen.$O\
-	swt.$O\
+	riscv_regalloc_switch.$O\
 	txt.$O\
 	lex.$O\
-	machcap.$O\
 
 HFILES=\
 	gc.h\

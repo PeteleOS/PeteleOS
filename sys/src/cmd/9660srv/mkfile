@@ -3,11 +3,8 @@
 TARG=9660srv
 
 OFILES=\
-	main.$O\
+	iso9660srv_core.$O\
 	9660srv.$O\
-	xfile.$O\
-	iobuf.$O\
-	data.$O\
 
 HFILES=dat.h fns.h
 BIN=/$objtype/bin

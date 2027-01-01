@@ -2,10 +2,8 @@
 
 TARG=audio
 OFILES=\
-	audiofs.$O\
-	audiosub.$O\
+	usb_audio_device.$O\
 	audio.$O\
-	audioctl.$O\
 
 HFILES=\
 	audio.h\

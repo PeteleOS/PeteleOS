@@ -3,16 +3,9 @@
 TARG=jl
 
 OFILES=\
-	asm.$O\
-	compress.$O\
-	list.$O\
-	noop.$O\
-	obj.$O\
-	optab.$O\
-	pass.$O\
-	span.$O\
+	riscvld_asm_passes.$O\
+	riscvld_objects_span.$O\
 	enam.$O\
-	compat.$O\
 	elf.$O\
 
 HFILES=\

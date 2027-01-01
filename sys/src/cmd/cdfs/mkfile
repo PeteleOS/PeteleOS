@@ -3,10 +3,8 @@
 TARG=cdfs
 
 OFILES=\
-	buf.$O\
-	main.$O\
-	mmc.$O\
-	scsi.$O\
+	cdfs_server_buffers.$O\
+	cdfs_mmc_scsi.$O\
 
 HFILES=\
 	dat.h\

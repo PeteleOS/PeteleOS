@@ -3,10 +3,7 @@
 TARG=execnet
 
 OFILES=\
-	client.$O\
-	fs.$O\
-	main.$O\
-	note.$O\
+	execnet_fileserver.$O\
 
 HFILES=dat.h
 

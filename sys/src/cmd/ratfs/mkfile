@@ -1,10 +1,7 @@
 </$objtype/mkfile
 
 TARG=ratfs
-OFILES=main.$O\
-	proto.$O\
-	misc.$O\
-	ctlfiles.$O\
+OFILES=ratfs_server.$O\
 
 HFILES=ratfs.h\
 

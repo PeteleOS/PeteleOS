@@ -3,18 +3,12 @@ CFLAGS = $CFLAGS -DIOUNIT=8192
 
 TARG=7c
 OFILES=\
-	cgen.$O\
+	arm64_codegen_listing.$O\
 	enam.$O\
-	list.$O\
-	machcap.$O\
-	mul.$O\
-	peep.$O\
+	arm64_peephole_switch.$O\
 	pgen.$O\
 	pswt.$O\
-	reg.$O\
-	sgen.$O\
-	swt.$O\
-	txt.$O\
+	arm64_regalloc_text.$O\
 
 HFILES=\
 	gc.h\

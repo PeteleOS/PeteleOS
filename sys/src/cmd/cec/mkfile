@@ -3,8 +3,7 @@
 TARG=cec
 
 OFILES=\
-	cec.$O\
-	plan9.$O\
+	cec_console_client.$O\
 	mux.$O\
 	utils.$O\
 

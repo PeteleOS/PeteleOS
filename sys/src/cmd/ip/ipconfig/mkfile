@@ -3,9 +3,8 @@
 TARG=ipconfig\
 
 OFILES=\
-	main.$O\
+	ipconfig_ppp_setup.$O\
 	ipv6.$O\
-	ppp.$O\
 
 HFILES=\
 	../dhcp.h\

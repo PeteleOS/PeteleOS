@@ -2,9 +2,8 @@
 
 TARG=ftpfs
 HFILES=ftpfs.h
-OFILES=ftpfs.$O\
+OFILES=ftp_filesystem.$O\
 	proto.$O\
-	file.$O\
 
 BIN=/$objtype/bin
 

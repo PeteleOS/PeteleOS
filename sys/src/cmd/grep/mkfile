@@ -6,9 +6,7 @@ HFILES=\
 
 OFILES=\
 	grep_parse.$O\
-	main.$O\
-	comp.$O\
-	sub.$O\
+	grep_engine.$O\
 
 BIN=/$objtype/bin
 </sys/src/cmd/mkone

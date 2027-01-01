@@ -2,11 +2,7 @@
 
 TARG=ext2srv
 OFILES=\
-	xfssrv.$O\
-	xfile.$O\
-	ext2fs.$O\
-	ext2subs.$O\
-	chat.$O\
+	ext2_fileserver.$O\
 	iobuf.$O\
 
 HFILES=dat.h\
@@ -15,4 +11,4 @@ HFILES=dat.h\
 BIN=/$objtype/bin
 </sys/src/cmd/mkone
 
-xfssrv.$O:	errstr.h
+ext2_fileserver.$O:	errstr.h

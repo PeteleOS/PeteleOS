@@ -2,13 +2,9 @@
 
 TARG=ppp
 OFILES=ppp.$O\
-	compress.$O\
-	block.$O\
-	mppc.$O\
-	ipaux.$O\
+	ppp_thwack_compress.$O\
+	ppp_mppc_unthwack.$O\
 	thw.$O\
-	thwack.$O\
-	unthwack.$O\
 
 HFILES=ppp.h\
 

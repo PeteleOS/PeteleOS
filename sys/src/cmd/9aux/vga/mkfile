@@ -3,28 +3,23 @@ BIN=/$objtype/bin/9aux
 
 TARG=vga
 OFILES=\
-	3dfx.$O\
-	ark2000pv.$O\
+	vga_pci_database.$O\
+	vga_ark_portio.$O\
 	att20c49x.$O\
 	att21c498.$O\
 	bt485.$O\
-	ch9294.$O\
+	vga_ch9294_ibm8514.$O\
 	clgd542x.$O\
 	clgd546x.$O\
 	ct65540.$O\
 	cyber938x.$O\
-	data.$O\
-	db.$O\
-	error.$O\
 	et4000.$O\
-	et4000hwgc.$O\
+	vga_et4000_vesa.$O\
 	hiqvideo.$O\
 	i81x.$O\
-	ibm8514.$O\
 	icd2061a.$O\
 	ics2494.$O\
 	ics534x.$O\
-	io.$O\
 	mach32.$O\
 	mach64.$O\
 	mach64xx.$O\
@@ -35,7 +30,6 @@ OFILES=\
 	nvidia.$O\
 	radeon.$O\
 	palette.$O\
-	pci.$O\
 	rgb524.$O\
 	rgb524mn.$O\
 	s3801.$O\
@@ -52,8 +46,6 @@ OFILES=\
 	tvp3025clock.$O\
 	tvp3026.$O\
 	tvp3026clock.$O\
-	vesa.$O\
-	vesadb.$O\
 	vga.$O\
 	virge.$O\
 	vision864.$O\

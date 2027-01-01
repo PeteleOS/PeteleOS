@@ -2,14 +2,9 @@
 
 TARG=dossrv
 OFILES=\
-	xfssrv.$O\
-	xfile.$O\
-	dosfs.$O\
+	dos_fileserver.$O\
 	dossubs.$O\
 	iotrack.$O\
-	lock.$O\
-	chat.$O\
-	devio.$O\
 
 HFILES=dat.h\
 	dosfs.h\
@@ -26,4 +21,4 @@ UPDATE=\
 
 </sys/src/cmd/mkone
 
-xfssrv.$O:	errstr.h
+dos_fileserver.$O:	errstr.h

@@ -7,10 +7,7 @@ HFILES=\
 
 OFILES=\
 	hoc_parse.$O\
-	code.$O\
-	init.$O\
-	math.$O\
-	symbol.$O\
+	hoc_interpreter.$O\
 
 BIN=/$objtype/bin
 </sys/src/cmd/mkone

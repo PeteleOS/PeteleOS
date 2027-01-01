@@ -2,19 +2,12 @@
 
 TARG=6c
 OFILES=\
-	cgen.$O\
+	x86_codegen_listing.$O\
 	enam.$O\
-	list.$O\
-	sgen.$O\
-	swt.$O\
-	txt.$O\
-	reg.$O\
-	peep.$O\
+	x86_switch_peephole.$O\
+	x86_regalloc_muldiv.$O\
 	pgen.$O\
 	pswt.$O\
-	machcap.$O\
-	div.$O\
-	mul.$O\
 
 HFILES=\
 	gc.h\

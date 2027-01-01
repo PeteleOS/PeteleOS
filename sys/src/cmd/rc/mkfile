@@ -2,22 +2,11 @@
 
 TARG=rc
 COMMONOFILES=\
-	code.$O\
-	exec.$O\
-	glob.$O\
-	here.$O\
-	io.$O\
-	lex.$O\
+	rc_exec_builtins.$O\
+	rc_parser_variables.$O\
 	pcmd.$O\
-	pfnc.$O\
-	simple.$O\
-	subr.$O\
-	trap.$O\
-	tree.$O\
-	var.$O\
-	havefork.$O\
 
-PLAN9OFILES=plan9.$O\
+PLAN9OFILES=
 
 UNIXOFILES=unix.$O\
 

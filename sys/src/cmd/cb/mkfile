@@ -2,8 +2,7 @@
 
 TARG=cb
 OFILES=\
-	cb.$O\
-	cbtype.$O\
+	c_beautifier_core.$O\
 
 HFILES=cb.h\
 	cbtype.h\

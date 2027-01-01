@@ -2,14 +2,10 @@
 
 TARG=6l
 OFILES=\
-	asm.$O\
-	obj.$O\
-	optab.$O\
-	pass.$O\
+	x86ld_asm_passes.$O\
+	x86ld_optab_listing.$O\
 	span.$O\
-	list.$O\
 	enam.$O\
-	compat.$O\
 	elf.$O\
 
 HFILES=\
