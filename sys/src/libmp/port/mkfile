@@ -2,46 +2,17 @@
 
 LIB=/$objtype/lib/libmp.a
 FILES=\
-	mpaux\
-	mpfmt\
-	strtomp\
-	mptobe\
-	mptober\
-	mptole\
-	mptolel\
-	betomp\
-	letomp\
-	mpadd\
-	mpsub\
-	mpcmp\
-	mpsel\
-	mpfactorial\
-	mpmul\
-	mpleft\
-	mpright\
+	mp_integer_arithmetic\
+	mp_format_convert\
+	mp_string_uint_convert\
 	mpvecadd\
 	mpvecsub\
 	mpvecdigmuladd\
-	mpveccmp\
-	mpvectscmp\
+	mp_vector_compare\
 	mpdigdiv\
-	mpdiv\
-	mpexp\
-	mpmod\
-	mpmodop\
-	mpextendedgcd\
 	mpinvert\
-	mprand\
-	mpnrand\
-	crt\
-	mptoi\
-	mptoui\
-	mptov\
-	mptouv\
-	mpfield\
-	cnfield\
-	gmfield\
-
+	mp_field_crt\
+	gmfield
 ALLOFILES=${FILES:%=%.$O}
 # cull things in the per-machine directories from this list
 OFILES=	`{rc ./reduce $O $objtype $ALLOFILES}
