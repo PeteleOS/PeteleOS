@@ -26,7 +26,19 @@ FOFILES=\
 HFILES=\
 	dat.h\
 
-LIB=/$objtype/lib/libauth.a
+# Link the current libauth objects directly: the installed archive may be
+# stale and not contain the merged objects.
+AUTH_OBJS = \
+	../../../libauth/auth_client_core.$O\
+	../../../libauth/auth_proxy_dialogue.$O\
+	../../../libauth/auth_server_reply.$O\
+	../../../libauth/convA2M.$O\
+	../../../libauth/convM2A.$O\
+	../../../libauth/convM2T.$O\
+	../../../libauth/convT2M.$O\
+	../../../libauth/convTR2M.$O\
+	../../../libauth/passtokey.$O
+
 BIN=/$objtype/bin/auth
 
 UPDATE=\
@@ -36,5 +48,24 @@ UPDATE=\
 
 </sys/src/cmd/mkmany
 
-$O.factotum: $FOFILES $LIB
+$O.factotum: $FOFILES $AUTH_OBJS
 	$LD -o $target $prereq
+
+../../../libauth/auth_client_core.$O: ../../../libauth/auth_client_core.c
+	cd ../../../libauth && $CC $CFLAGS auth_client_core.c
+../../../libauth/auth_proxy_dialogue.$O: ../../../libauth/auth_proxy_dialogue.c
+	cd ../../../libauth && $CC $CFLAGS auth_proxy_dialogue.c
+../../../libauth/auth_server_reply.$O: ../../../libauth/auth_server_reply.c
+	cd ../../../libauth && $CC $CFLAGS auth_server_reply.c
+../../../libauth/convA2M.$O: ../../../libauth/convA2M.c
+	cd ../../../libauth && $CC $CFLAGS convA2M.c
+../../../libauth/convM2A.$O: ../../../libauth/convM2A.c
+	cd ../../../libauth && $CC $CFLAGS convM2A.c
+../../../libauth/convM2T.$O: ../../../libauth/convM2T.c
+	cd ../../../libauth && $CC $CFLAGS convM2T.c
+../../../libauth/convT2M.$O: ../../../libauth/convT2M.c
+	cd ../../../libauth && $CC $CFLAGS convT2M.c
+../../../libauth/convTR2M.$O: ../../../libauth/convTR2M.c
+	cd ../../../libauth && $CC $CFLAGS convTR2M.c
+../../../libauth/passtokey.$O: ../../../libauth/passtokey.c
+	cd ../../../libauth && $CC $CFLAGS passtokey.c
