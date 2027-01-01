@@ -1,3 +1,4 @@
+#define	EXTERN
 #include "l.h"
 #include	<ar.h>
 
@@ -659,7 +660,6 @@ nocache(Prog *p)
 }
 
 /* ---- obj.c ---- */
-#define	EXTERN
 
 #ifndef	DEFAULT
 #define	DEFAULT	'9'

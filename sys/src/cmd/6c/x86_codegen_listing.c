@@ -1,5 +1,6 @@
 /* ,x/^(print|prtree)\(/i/\/\/ */
 
+#define EXTERN
 #include "gc.h"
 
 /* ---- cgen.c ---- */
@@ -1942,7 +1943,6 @@ cond(int op)
 }
 
 /* ---- list.c ---- */
-#define EXTERN
 
 void
 listinit(void)

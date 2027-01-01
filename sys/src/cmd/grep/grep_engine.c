@@ -1,7 +1,7 @@
+#define	EXTERN
 #include	"grep.h"
 
 /* ---- main.c ---- */
-#define	EXTERN
 
 char *validflags = "bchiLlnsv";
 void

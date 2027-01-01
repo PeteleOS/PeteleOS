@@ -1,3 +1,4 @@
+#define	EXTERN
 #include	"l.h"
 #include	<ar.h>
 
@@ -416,7 +417,6 @@ rnd(vlong v, vlong r)
 }
 
 /* ---- obj.c ---- */
-#define	EXTERN
 
 #ifndef	DEFAULT
 #define	DEFAULT	'9'

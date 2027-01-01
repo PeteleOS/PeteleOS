@@ -1,8 +1,8 @@
+#define	EXTERN
 #include	"l.h"
 #include	<ar.h>
 
 /* ---- obj.c ---- */
-#define	EXTERN
 
 #ifndef	DEFAULT
 #define	DEFAULT	'9'

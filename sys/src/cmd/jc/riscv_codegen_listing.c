@@ -1,3 +1,4 @@
+#define EXTERN
 #include "gc.h"
 
 /* ---- cgen.c ---- */
@@ -1218,7 +1219,6 @@ layout(Node *f, Node *t, int c, int cv, Node *cn)
 }
 
 /* ---- list.c ---- */
-#define EXTERN
 
 void
 listinit(void)
