@@ -8,8 +8,8 @@
 #include <libc.h>
 #include <bio.h>
 #include <ctype.h>
-#include <ip.h>
 #include <ndb.h>
+#include <ip.h>
 
 /* a hash file */
 struct Ndbhf

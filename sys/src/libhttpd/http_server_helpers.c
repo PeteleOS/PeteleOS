@@ -1,9 +1,9 @@
 #include <u.h>
 #include <libc.h>
-#include <bin.h>
 #include <ctype.h>
-#include <httpd.h>
 #include <libsec.h>
+#include <bin.h>
+#include <httpd.h>
 
 Htmlesc htmlesc[] =
 {

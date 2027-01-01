@@ -1,11 +1,11 @@
 #include <u.h>
 #include <libc.h>
-#include "dat.h"
-#include "fns.h"
-#include <9p.h>
 #include <bio.h>
 #include <fcall.h>
 #include <thread.h>
+#include <9p.h>
+#include "dat.h"
+#include "fns.h"
 
 char *errmsg[] = {
 	[Enevermind]	"never mind",

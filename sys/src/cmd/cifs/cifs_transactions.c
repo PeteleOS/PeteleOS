@@ -47,12 +47,12 @@ Revision History:
 --*/
 #include <u.h>
 #include <libc.h>
-#include "cifs.h"
-#include <9p.h>
 #include <auth.h>
 #include <fcall.h>
-#include <libsec.h>
 #include <thread.h>
+#include <libsec.h>
+#include <9p.h>
+#include "cifs.h"
 
 #ifndef _REMDEF_
 #define _REMDEF_

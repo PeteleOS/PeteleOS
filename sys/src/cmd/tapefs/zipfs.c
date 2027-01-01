@@ -1,11 +1,11 @@
 #include <u.h>
 #include <libc.h>
-#include "tapefs.h"
-#include <auth.h>
 #include <bio.h>
-#include <ctype.h>
-#include <fcall.h>
 #include <flate.h>
+#include <auth.h>
+#include <fcall.h>
+#include <ctype.h>
+#include "tapefs.h"
 
 typedef struct ZipHead	ZipHead;
 

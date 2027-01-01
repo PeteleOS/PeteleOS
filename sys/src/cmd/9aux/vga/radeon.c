@@ -47,9 +47,9 @@
  */
 #include <u.h>
 #include <libc.h>
+#include <bio.h>
 #include "pci.h"
 #include "vga.h"
-#include <bio.h>
 
 #define BIOS8(r, o)  ((uchar) (r->bios[o]))
 #define BIOS16(r, o) ((ushort)(r->bios[o] | (r->bios[(o) + 1] << 8)))

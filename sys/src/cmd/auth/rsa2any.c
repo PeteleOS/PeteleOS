@@ -1,9 +1,9 @@
 #include <u.h>
 #include <libc.h>
-#include <auth.h>
 #include <bio.h>
-#include <libsec.h>
+#include <auth.h>
 #include <mp.h>
+#include <libsec.h>
 
 DSApriv*getdsakey(int argc, char **argv, int needprivate, Attr **pa);
 RSApriv*getkey(int argc, char **argv, int needprivate, Attr **pa);

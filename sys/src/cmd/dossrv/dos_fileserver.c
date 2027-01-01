@@ -1,10 +1,10 @@
 #include <u.h>
 #include <libc.h>
-#include "dat.h"
-#include "fns.h"
-#include "iotrack.h"
 #include <auth.h>
 #include <fcall.h>
+#include "iotrack.h"
+#include "dat.h"
+#include "fns.h"
 
 enum
 {

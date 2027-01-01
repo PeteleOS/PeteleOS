@@ -1,9 +1,9 @@
 #include <u.h>
 #include <libc.h>
-#include "dat.h"
-#include "fns.h"
 #include <auth.h>
 #include <fcall.h>
+#include "dat.h"
+#include "fns.h"
 
 #define	VOLDESC	16	/* sector number */
 
