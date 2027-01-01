@@ -44,7 +44,7 @@ fpu.$O:		amd64.h
 fpu.$O:		/$objtype/include/ureg.h
 ioapic.$O:	apic.h io.h
 main.$O:	amd64.h io.h init.h
-memory.$O:	amd64.h
+amd64_pc_platform.$O:	amd64.h
 mmu.$O:		amd64.h
 mp.$O:		apic.h
 sipi.$O:	apic.h sipi.h
@@ -67,13 +67,13 @@ etherigbe.$O:	../port/error.h ../port/ethermii.h ../port/netif.h
 etherigbe.$O:	etherif.h io.h
 etherm10g.$O:	../port/error.h ../port/netif.h
 etherm10g.$O:	etherif.h io.h
-i8259.$O:	io.h
+amd64_pc_platform.$O:	io.h
 kbd.$O:		../port/error.h io.h
 pci.$O:		io.h
 pmc.$O:		../port/error.h amd64.h pmc.h
 sdiahci.$O:	ahci.h
 
-random.$O:	../port/error.h
+kern_memory_scheduling.$O:	../port/error.h
 
 ${objtype}l.h:DQ:	$objtype.h
 	rc ../mk/mkenum $objtype.h > $target

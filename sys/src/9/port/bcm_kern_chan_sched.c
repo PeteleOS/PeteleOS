@@ -4,6 +4,12 @@
 #include	"dat.h"
 #include	"fns.h"
 #include	"../port/error.h"
+#include	"../port/edf.h"
+#include	<trace.h>
+#include	<libsec.h>
+/* ---- chan.c ---- */
+int chandebug=0;		/* toggled by sysr1 */
+#define DBG if(chandebug)iprint
 
 enum
 {
@@ -33,6 +39,45 @@ struct Elemlist
 	int	prefix;
 };
 
+#define SEP(c) ((c) == 0 || (c) == '/')
+
+static void
+dumpmount(void)		/* DEBUGGING */
+{
+	Pgrp *pg;
+	Mount *t;
+	Mhead **h, **he, *f;
+
+	if(up == nil){
+		print("no process for dumpmount\n");
+		return;
+	}
+	pg = up->pgrp;
+	if(pg == nil){
+		print("no pgrp for dumpmount\n");
+		return;
+	}
+	rlock(&pg->ns);
+	if(waserror()){
+		runlock(&pg->ns);
+		nexterror();
+	}
+
+	he = &pg->mnthash[MNTHASH];
+	for(h = pg->mnthash; h < he; h++){
+		for(f = *h; f; f = f->hash){
+			print("head: %#p: %s %#llux.%lud %C %lud -> \n", f,
+				f->from->path->s, f->from->qid.path,
+				f->from->qid.vers, devtab[f->from->type]->dc,
+				f->from->dev);
+			for(t = f->mount; t; t = t->next)
+				print("\t%#p: %s (umh %#p) (path %#.8llux dev %C %lud)\n", t, t->to->path->s, t->to->umh, t->to->qid.path, devtab[t->to->type]->dc, t->to->dev);
+		}
+	}
+	poperror();
+	runlock(&pg->ns);
+}
+
 char*
 chanpath(Chan *c)
 {
@@ -49,6 +94,31 @@ int
 isdotdot(char *p)
 {
 	return p[0]=='.' && p[1]=='.' && p[2]=='\0';
+}
+
+long
+incref(Ref *r)
+{
+	long x;
+
+	lock(r);
+	x = ++r->ref;
+	unlock(r);
+	return x;
+}
+
+long
+decref(Ref *r)
+{
+	long x;
+
+	lock(r);
+	x = --r->ref;
+	unlock(r);
+	if(x < 0)
+		panic("decref pc=%#p", getcallerpc(&r));
+
+	return x;
 }
 
 /*
@@ -118,6 +188,54 @@ kstrdup(char **p, char *s)
 	free(prev);
 }
 
+static int debugstart = 1;
+
+void
+chandevreset(void)
+{
+	int i;
+
+	todinit();	/* avoid later reentry causing infinite recursion */
+	debugstart = getconf("*debugstart") != nil;
+	if(debugstart)
+		iprint("reset:");
+	for(i=0; devtab[i] != nil; i++) {
+		if(debugstart)
+			iprint(" %s", devtab[i]->name);
+		devtab[i]->reset();
+	}
+	if(debugstart)
+		iprint("\n");
+}
+
+void
+chandevinit(void)
+{
+	int i;
+
+	if(debugstart)
+		iprint("init:");
+	for(i=0; devtab[i] != nil; i++) {
+		if(debugstart)
+			iprint(" %s", devtab[i]->name);
+		devtab[i]->init();
+	}
+	if(debugstart)
+		iprint("\n");
+}
+
+void
+chandevshutdown(void)
+{
+	int i;
+	
+	/* shutdown in reverse order */
+	for(i=0; devtab[i] != nil; i++)
+		;
+	for(i--; i >= 0; i--)
+		devtab[i]->shutdown();
+}
+
 Chan*
 newchan(void)
 {
@@ -138,10 +256,12 @@ newchan(void)
 		unlock(&chanalloc);
 	}
 
-	c->dev = nil;
+	/* if you get an error before associating with a dev,
+	   close calls rootclose, a nop */
+	c->type = 0;
 	c->flag = 0;
 	c->ref = 1;
-	c->devno = 0;
+	c->dev = 0;
 	c->offset = 0;
 	c->devoffset = 0;
 	c->iounit = 0;
@@ -150,12 +270,12 @@ newchan(void)
 	c->dri = 0;
 	c->aux = 0;
 	c->mchan = 0;
-	c->mc = 0;
+	c->mcp = 0;
 	c->mux = 0;
 	memset(&c->mqid, 0, sizeof(c->mqid));
 	c->path = 0;
 	c->ismtpt = 0;
-
+	
 	return c;
 }
 
@@ -177,7 +297,7 @@ newpath(char *s)
 	incref(&npath);
 
 	/*
-	 * Cannot use newpath for arbitrary names because the mtpt
+	 * Cannot use newpath for arbitrary names because the mtpt 
 	 * array will not be populated correctly.  The names #/ and / are
 	 * allowed, but other names with / in them draw warnings.
 	 */
@@ -195,17 +315,17 @@ copypath(Path *p)
 {
 	int i;
 	Path *pp;
-
+	
 	pp = smalloc(sizeof(Path));
 	pp->ref = 1;
 	incref(&npath);
-	DBG("copypath %s %#p => %#p\n", p->s, p, pp);
-
+	DBG("copypath %s %p => %p\n", p->s, p, pp);
+	
 	pp->len = p->len;
 	pp->alen = p->alen;
 	pp->s = smalloc(p->alen);
 	memmove(pp->s, p->s, p->len+1);
-
+	
 	pp->mlen = p->mlen;
 	pp->malen = p->malen;
 	pp->mtpt = smalloc(p->malen*sizeof pp->mtpt[0]);
@@ -222,13 +342,13 @@ void
 pathclose(Path *p)
 {
 	int i;
-
+	
 	if(p == nil)
 		return;
 //XXX
-	DBG("pathclose %#p %s ref=%d =>", p, p->s, p->ref);
+	DBG("pathclose %p %s ref=%ld =>", p, p->s, p->ref);
 	for(i=0; i<p->mlen; i++)
-		DBG(" %#p", p->mtpt[i]);
+		DBG(" %p", p->mtpt[i]);
 	DBG("\n");
 
 	if(decref(p))
@@ -273,7 +393,7 @@ static Path*
 uniquepath(Path *p)
 {
 	Path *new;
-
+	
 	if(p->ref > 1){
 		/* copy on write */
 		new = copypath(p);
@@ -311,7 +431,7 @@ addelem(Path *p, char *s, Chan *from)
 	p->len += i;
 	if(isdotdot(s)){
 		fixdotdotname(p);
-		DBG("addelem %s .. => rm %#p\n", p->s, p->mtpt[p->mlen-1]);
+		DBG("addelem %s .. => rm %p\n", p->s, p->mtpt[p->mlen-1]);
 		if(p->mlen>1 && (c = p->mtpt[--p->mlen])){
 			p->mtpt[p->mlen] = nil;
 			cclose(c);
@@ -324,7 +444,7 @@ addelem(Path *p, char *s, Chan *from)
 			free(p->mtpt);
 			p->mtpt = tt;
 		}
-		DBG("addelem %s %s => add %#p\n", p->s, s, from);
+		DBG("addelem %s %s => add %p\n", p->s, s, from);
 		p->mtpt[p->mlen++] = from;
 		if(from)
 			incref(from);
@@ -360,11 +480,6 @@ chanfree(Chan *c)
 		c->mchan = nil;
 	}
 
-	if(c->dev != nil){				//XDYNX
-		//devtabdecr(c->dev);
-		c->dev = nil;
-	}
-
 	pathclose(c->path);
 	c->path = nil;
 
@@ -380,13 +495,12 @@ cclose(Chan *c)
 	if(c->flag&CFREE)
 		panic("cclose %#p", getcallerpc(&c));
 
-	DBG("cclose %#p name=%s ref=%d\n", c, c->path->s, c->ref);
+	DBG("cclose %p name=%s ref=%ld\n", c, c->path->s, c->ref);
 	if(decref(c))
 		return;
 
 	if(!waserror()){
-		if(c->dev != nil)			//XDYNX
-			c->dev->close(c);
+		devtab[c->type]->close(c);
 		poperror();
 	}
 	chanfree(c);
@@ -396,24 +510,23 @@ cclose(Chan *c)
  * Queue a chan to be closed by one of the clunk procs.
  */
 struct {
-	Chan	*head;
-	Chan	*tail;
-	int	nqueued;
-	int	nclosed;
-	Lock	l;
-	QLock	q;
-	Rendez	r;
+	Chan *head;
+	Chan *tail;
+	int nqueued;
+	int nclosed;
+	Lock l;
+	QLock q;
+	Rendez r;
 } clunkq;
-
-static void closeproc(void*);
+void closeproc(void*);
 
 void
 ccloseq(Chan *c)
 {
 	if(c->flag&CFREE)
-		panic("ccloseq %#p", getcallerpc(&c));
+		panic("cclose %#p", getcallerpc(&c));
 
-	DBG("ccloseq %#p name=%s ref=%d\n", c, c->path->s, c->ref);
+	DBG("ccloseq %p name=%s ref=%ld\n", c, c->path->s, c->ref);
 
 	if(decref(c))
 		return;
@@ -429,7 +542,7 @@ ccloseq(Chan *c)
 	unlock(&clunkq.l);
 
 	if(!wakeup(&clunkq.r))
-		kproc("closeproc", closeproc, nil);
+		kproc("closeproc", closeproc, nil);	
 }
 
 static int
@@ -438,7 +551,7 @@ clunkwork(void*)
 	return clunkq.head != nil;
 }
 
-static void
+void
 closeproc(void*)
 {
 	Chan *c;
@@ -462,8 +575,7 @@ closeproc(void*)
 		unlock(&clunkq.l);
 		qunlock(&clunkq.q);
 		if(!waserror()){
-			if(c->dev != nil)		//XDYNX
-				c->dev->close(c);
+			devtab[c->type]->close(c);
 			poperror();
 		}
 		chanfree(c);
@@ -490,33 +602,33 @@ cunique(Chan *c)
 int
 eqqid(Qid a, Qid b)
 {
-	return a.path == b.path && a.vers == b.vers;
+	return a.path==b.path && a.vers==b.vers;
 }
 
-static int
+int
 eqchan(Chan *a, Chan *b, int skipvers)
 {
 	if(a->qid.path != b->qid.path)
 		return 0;
-	if(!skipvers && a->qid.vers != b->qid.vers)
+	if(!skipvers && a->qid.vers!=b->qid.vers)
 		return 0;
-	if(a->dev->dc != b->dev->dc)
+	if(a->type != b->type)
 		return 0;
-	if(a->devno != b->devno)
+	if(a->dev != b->dev)
 		return 0;
 	return 1;
 }
 
 int
-eqchanddq(Chan *c, int dc, uint devno, Qid qid, int skipvers)
+eqchantdqid(Chan *a, int type, int dev, Qid qid, int skipvers)
 {
-	if(c->qid.path != qid.path)
+	if(a->qid.path != qid.path)
 		return 0;
-	if(!skipvers && c->qid.vers != qid.vers)
+	if(!skipvers && a->qid.vers!=qid.vers)
 		return 0;
-	if(c->dev->dc != dc)
+	if(a->type != type)
 		return 0;
-	if(c->devno != devno)
+	if(a->dev != dev)
 		return 0;
 	return 1;
 }
@@ -538,7 +650,7 @@ cmount(Chan **newp, Chan *old, int flag, char *spec)
 {
 	int order, flg;
 	Chan *new;
-	Mhead *mhead, **l, *mh;
+	Mhead *m, **l, *mh;
 	Mount *nm, *f, *um, **h;
 	Pgrp *pg;
 
@@ -550,14 +662,14 @@ cmount(Chan **newp, Chan *old, int flag, char *spec)
 
 	order = flag&MORDER;
 
-	if(!(old->qid.type & QTDIR) && order != MREPL)
+	if((old->qid.type&QTDIR)==0 && order != MREPL)
 		error(Emount);
 
 	new = *newp;
 	mh = new->umh;
 
 	/*
-	 * Not allowed to bind when the old directory is itself a union.
+	 * Not allowed to bind when the old directory is itself a union. 
 	 * (Maybe it should be allowed, but I don't see what the semantics
 	 * would be.)
 	 *
@@ -565,12 +677,12 @@ cmount(Chan **newp, Chan *old, int flag, char *spec)
 	 * simple mount points, so that things like
 	 *	mount -c fd /root
 	 *	bind -c /root /
-	 * work.
-	 *
+	 * work.  
+	 * 
 	 * The check of mount->mflag allows things like
 	 *	mount fd /root
 	 *	bind -c /root /
-	 *
+	 * 
 	 * This is far more complicated than it should be, but I don't
 	 * see an easier way at the moment.
 	 */
@@ -582,35 +694,35 @@ cmount(Chan **newp, Chan *old, int flag, char *spec)
 	wlock(&pg->ns);
 
 	l = &MOUNTH(pg, old->qid);
-	for(mhead = *l; mhead; mhead = mhead->hash){
-		if(eqchan(mhead->from, old, 1))
+	for(m = *l; m; m = m->hash){
+		if(eqchan(m->from, old, 1))
 			break;
-		l = &mhead->hash;
+		l = &m->hash;
 	}
 
-	if(mhead == nil){
+	if(m == nil){
 		/*
 		 *  nothing mounted here yet.  create a mount
 		 *  head and add to the hash table.
 		 */
-		mhead = newmhead(old);
-		*l = mhead;
+		m = newmhead(old);
+		*l = m;
 
 		/*
 		 *  if this is a union mount, add the old
 		 *  node to the mount chain.
 		 */
 		if(order != MREPL)
-			mhead->mount = newmount(mhead, old, 0, 0);
+			m->mount = newmount(m, old, 0, 0);
 	}
-	wlock(&mhead->lock);
+	wlock(&m->lock);
 	if(waserror()){
-		wunlock(&mhead->lock);
+		wunlock(&m->lock);
 		nexterror();
 	}
 	wunlock(&pg->ns);
 
-	nm = newmount(mhead, new, flag, spec);
+	nm = newmount(m, new, flag, spec);
 	if(mh != nil && mh->mount != nil){
 		/*
 		 *  copy a union when binding it onto a directory
@@ -621,32 +733,32 @@ cmount(Chan **newp, Chan *old, int flag, char *spec)
 		h = &nm->next;
 		um = mh->mount;
 		for(um = um->next; um; um = um->next){
-			f = newmount(mhead, um->to, flg, um->spec);
+			f = newmount(m, um->to, flg, um->spec);
 			*h = f;
 			h = &f->next;
 		}
 	}
 
-	if(mhead->mount && order == MREPL){
-		mountfree(mhead->mount);
-		mhead->mount = 0;
+	if(m->mount && order == MREPL){
+		mountfree(m->mount);
+		m->mount = 0;
 	}
 
 	if(flag & MCREATE)
 		nm->mflag |= MCREATE;
 
-	if(mhead->mount && order == MAFTER){
-		for(f = mhead->mount; f->next; f = f->next)
+	if(m->mount && order == MAFTER){
+		for(f = m->mount; f->next; f = f->next)
 			;
 		f->next = nm;
 	}else{
 		for(f = nm; f->next; f = f->next)
 			;
-		f->next = mhead->mount;
-		mhead->mount = nm;
+		f->next = m->mount;
+		m->mount = nm;
 	}
 
-	wunlock(&mhead->lock);
+	wunlock(&m->lock);
 	poperror();
 	return nm->mountid;
 }
@@ -655,14 +767,14 @@ void
 cunmount(Chan *mnt, Chan *mounted)
 {
 	Pgrp *pg;
-	Mhead *mh, **l;
+	Mhead *m, **l;
 	Mount *f, **p;
 
 	if(mnt->umh)	/* should not happen */
-		print("cunmount newp extra umh %#p has %#p\n", mnt, mnt->umh);
+		print("cunmount newp extra umh %p has %p\n", mnt, mnt->umh);
 
 	/*
-	 * It _can_ happen that mounted->umh is non-nil,
+	 * It _can_ happen that mounted->umh is non-nil, 
 	 * because mounted is the result of namec(Aopen)
 	 * (see sysfile.c:/^sysunmount).
 	 * If we open a union directory, it will have a umh.
@@ -674,30 +786,30 @@ cunmount(Chan *mnt, Chan *mounted)
 	wlock(&pg->ns);
 
 	l = &MOUNTH(pg, mnt->qid);
-	for(mh = *l; mh; mh = mh->hash){
-		if(eqchan(mh->from, mnt, 1))
+	for(m = *l; m; m = m->hash){
+		if(eqchan(m->from, mnt, 1))
 			break;
-		l = &mh->hash;
+		l = &m->hash;
 	}
 
-	if(mh == 0){
+	if(m == 0){
 		wunlock(&pg->ns);
 		error(Eunmount);
 	}
 
-	wlock(&mh->lock);
+	wlock(&m->lock);
 	if(mounted == 0){
-		*l = mh->hash;
+		*l = m->hash;
 		wunlock(&pg->ns);
-		mountfree(mh->mount);
-		mh->mount = nil;
-		cclose(mh->from);
-		wunlock(&mh->lock);
-		putmhead(mh);
+		mountfree(m->mount);
+		m->mount = nil;
+		cclose(m->from);
+		wunlock(&m->lock);
+		putmhead(m);
 		return;
 	}
 
-	p = &mh->mount;
+	p = &m->mount;
 	for(f = *p; f; f = f->next){
 		/* BUG: Needs to be 2 pass */
 		if(eqchan(f->to, mounted, 1) ||
@@ -705,21 +817,21 @@ cunmount(Chan *mnt, Chan *mounted)
 			*p = f->next;
 			f->next = 0;
 			mountfree(f);
-			if(mh->mount == nil){
-				*l = mh->hash;
-				cclose(mh->from);
-				wunlock(&mh->lock);
+			if(m->mount == nil){
+				*l = m->hash;
+				cclose(m->from);
+				wunlock(&m->lock);
 				wunlock(&pg->ns);
-				putmhead(mh);
+				putmhead(m);
 				return;
 			}
-			wunlock(&mh->lock);
+			wunlock(&m->lock);
 			wunlock(&pg->ns);
 			return;
 		}
 		p = &f->next;
 	}
-	wunlock(&mh->lock);
+	wunlock(&m->lock);
 	wunlock(&pg->ns);
 	error(Eunion);
 }
@@ -730,7 +842,7 @@ cclone(Chan *c)
 	Chan *nc;
 	Walkqid *wq;
 
-	wq = c->dev->walk(c, nil, nil, 0);		//XDYNX?
+	wq = devtab[c->type]->walk(c, nil, nil, 0);
 	if(wq == nil)
 		error("clone failed");
 	nc = wq->clone;
@@ -743,36 +855,36 @@ cclone(Chan *c)
 
 /* also used by sysfile.c:/^mountfix */
 int
-findmount(Chan **cp, Mhead **mp, int dc, uint devno, Qid qid)
+findmount(Chan **cp, Mhead **mp, int type, int dev, Qid qid)
 {
 	Pgrp *pg;
-	Mhead *mh;
+	Mhead *m;
 
 	pg = up->pgrp;
 	rlock(&pg->ns);
-	for(mh = MOUNTH(pg, qid); mh; mh = mh->hash){
-		rlock(&mh->lock);
-		if(mh->from == nil){
-			print("mh %#p: mh->from nil\n", mh);
-			runlock(&mh->lock);
+	for(m = MOUNTH(pg, qid); m; m = m->hash){
+		rlock(&m->lock);
+		if(m->from == nil){
+			print("m %p m->from 0\n", m);
+			runlock(&m->lock);
 			continue;
 		}
-		if(eqchanddq(mh->from, dc, devno, qid, 1)){
+		if(eqchantdqid(m->from, type, dev, qid, 1)){
 			runlock(&pg->ns);
 			if(mp != nil){
-				incref(mh);
+				incref(m);
 				if(*mp != nil)
 					putmhead(*mp);
-				*mp = mh;
+				*mp = m;
 			}
 			if(*cp != nil)
 				cclose(*cp);
-			incref(mh->mount->to);
-			*cp = mh->mount->to;
-			runlock(&mh->lock);
+			incref(m->mount->to);
+			*cp = m->mount->to;
+			runlock(&m->lock);
 			return 1;
 		}
-		runlock(&mh->lock);
+		runlock(&m->lock);
 	}
 
 	runlock(&pg->ns);
@@ -788,7 +900,7 @@ domount(Chan **cp, Mhead **mp, Path **path)
 	Chan **lc;
 	Path *p;
 
-	if(findmount(cp, mp, (*cp)->dev->dc, (*cp)->devno, (*cp)->qid) == 0)
+	if(findmount(cp, mp, (*cp)->type, (*cp)->dev, (*cp)->qid) == 0)
 		return 0;
 
 	if(path){
@@ -798,8 +910,7 @@ domount(Chan **cp, Mhead **mp, Path **path)
 			print("domount: path %s has mlen==%d\n", p->s, p->mlen);
 		else{
 			lc = &p->mtpt[p->mlen-1];
-			DBG("domount %#p %s => add %#p (was %#p)\n",
-				p, p->s, (*mp)->from, p->mtpt[p->mlen-1]);
+DBG("domount %p %s => add %p (was %p)\n", p, p->s, (*mp)->from, p->mtpt[p->mlen-1]);
 			incref((*mp)->from);
 			if(*lc)
 				cclose(*lc);
@@ -821,11 +932,11 @@ undomount(Chan *c, Path *path)
 	Chan *nc;
 
 	if(path->ref != 1 || path->mlen == 0)
-		print("undomount: path %s ref %d mlen %d caller %#p\n",
+		print("undomount: path %s ref %ld mlen %d caller %#p\n",
 			path->s, path->ref, path->mlen, getcallerpc(&c));
 
 	if(path->mlen>0 && (nc=path->mtpt[path->mlen-1]) != nil){
-		DBG("undomount %#p %s => remove %p\n", path, path->s, nc);
+DBG("undomount %p %s => remove %p\n", path, path->s, nc);
 		cclose(c);
 		path->mtpt[path->mlen-1] = nil;
 		c = nc;
@@ -843,7 +954,7 @@ ewalk(Chan *c, Chan *nc, char **name, int nname)
 
 	if(waserror())
 		return nil;
-	wq = c->dev->walk(c, nc, name, nname);
+	wq = devtab[c->type]->walk(c, nc, name, nname);
 	poperror();
 	return wq;
 }
@@ -856,7 +967,7 @@ static char Edoesnotexist[] = "does not exist";
 int
 walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 {
-	int dc, devno, didmount, dotdot, i, n, nhave, ntry;
+	int dev, didmount, dotdot, i, n, nhave, ntry, type;
 	Chan *c, *nc, *mtpt;
 	Path *path;
 	Mhead *mh, *nmh;
@@ -884,7 +995,7 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 	 */
 	didmount = 0;
 	for(nhave=0; nhave<nnames; nhave+=n){
-		if(!(c->qid.type & QTDIR)){
+		if((c->qid.type&QTDIR)==0){
 			if(nerror)
 				*nerror = nhave;
 			pathclose(path);
@@ -911,9 +1022,9 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 
 		if(!dotdot && !nomount && !didmount)
 			domount(&c, &mh, &path);
-
-		dc = c->dev->dc;
-		devno = c->devno;
+		
+		type = c->type;
+		dev = c->dev;
 
 		if((wq = ewalk(c, nil, names+nhave, ntry)) == nil){
 			/* try a union mount, if any */
@@ -922,13 +1033,14 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 				 * mh->mount->to == c, so start at mh->mount->next
 				 */
 				rlock(&mh->lock);
-				for(f = mh->mount->next; f; f = f->next)
+				f = mh->mount;
+				for(f = (f? f->next: f); f; f = f->next)
 					if((wq = ewalk(f->to, nil, names+nhave, ntry)) != nil)
 						break;
 				runlock(&mh->lock);
 				if(f != nil){
-					dc = f->to->dev->dc;
-					devno = f->to->devno;
+					type = f->to->type;
+					dev = f->to->dev;
 				}
 			}
 			if(wq == nil){
@@ -942,7 +1054,6 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 			}
 		}
 
-		nmh = nil;
 		didmount = 0;
 		if(dotdot){
 			assert(wq->nqid == 1);
@@ -950,12 +1061,14 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 
 			path = addelem(path, "..", nil);
 			nc = undomount(wq->clone, path);
+			nmh = nil;
 			n = 1;
 		}else{
 			nc = nil;
+			nmh = nil;
 			if(!nomount){
 				for(i=0; i<wq->nqid && i<ntry-1; i++){
-					if(findmount(&nc, &nmh, dc, devno, wq->qid[i])){
+					if(findmount(&nc, &nmh, type, dev, wq->qid[i])){
 						didmount = 1;
 						break;
 					}
@@ -965,7 +1078,7 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
 				if(wq->clone == nil){
 					cclose(c);
 					pathclose(path);
-					if(wq->nqid==0 || (wq->qid[wq->nqid-1].type & QTDIR)){
+					if(wq->nqid==0 || (wq->qid[wq->nqid-1].type&QTDIR)){
 						if(nerror)
 							*nerror = nhave+wq->nqid+1;
 						strcpy(up->errstr, Edoesnotexist);
@@ -1027,20 +1140,20 @@ walk(Chan **cp, char **names, int nnames, int nomount, int *nerror)
  * c is a mounted non-creatable directory.  find a creatable one.
  */
 Chan*
-createdir(Chan *c, Mhead *mh)
+createdir(Chan *c, Mhead *m)
 {
 	Chan *nc;
 	Mount *f;
 
-	rlock(&mh->lock);
+	rlock(&m->lock);
 	if(waserror()){
-		runlock(&mh->lock);
+		runlock(&m->lock);
 		nexterror();
 	}
-	for(f = mh->mount; f; f = f->next){
+	for(f = m->mount; f; f = f->next){
 		if(f->mflag&MCREATE){
 			nc = cclone(f->to);
-			runlock(&mh->lock);
+			runlock(&m->lock);
 			poperror();
 			cclose(c);
 			return nc;
@@ -1048,6 +1161,11 @@ createdir(Chan *c, Mhead *mh)
 	}
 	error(Enocreate);
 	return 0;
+}
+
+void
+saveregisters(void)
+{
 }
 
 static void
@@ -1108,18 +1226,18 @@ parsename(char *aname, Elemlist *e)
 		*slash++ = '\0';
 		name = slash;
 	}
-
-	if(DBGFLG > 1){
+	
+	if(0 && chandebug){
 		int i;
-
-		DBG("parsename %s:", e->name);
+		
+		print("parsename %s:", e->name);
 		for(i=0; i<=e->nelems; i++)
-			DBG(" %d", e->off[i]);
-		DBG("\n");
+			print(" %d", e->off[i]);
+		print("\n");
 	}
 }
 
-static void*
+void*
 memrchr(void *va, int c, long n)
 {
 	uchar *a, *e;
@@ -1131,7 +1249,7 @@ memrchr(void *va, int c, long n)
 	return nil;
 }
 
-static void
+void
 namelenerror(char *aname, int len, char *err)
 {
 	char *ename, *name, *next;
@@ -1142,7 +1260,7 @@ namelenerror(char *aname, int len, char *err)
 	 */
 	errlen = strlen(err);
 	if(len < ERRMAX/3 || len+errlen < 2*ERRMAX/3)
-		snprint(up->genbuf, sizeof up->genbuf, "%.*s",
+		snprint(up->genbuf, sizeof up->genbuf, "%.*s", 
 			utfnlen(aname, len), aname);
 	else{
 		/*
@@ -1170,7 +1288,7 @@ namelenerror(char *aname, int len, char *err)
 		}
 		snprint(up->genbuf, sizeof up->genbuf, "...%.*s",
 			utfnlen(name, ename-name), name);
-	}
+	}				
 	snprint(up->errstr, ERRMAX, "%#q %s", up->genbuf, err);
 	nexterror();
 }
@@ -1198,17 +1316,16 @@ nameerror(char *name, char *err)
  * correct name so they can rewrite the stat info.
  */
 Chan*
-namec(char *aname, int amode, int omode, int perm)
+namec(char *aname, int amode, int omode, ulong perm)
 {
-	int len, n, nomount;
+	int len, n, t, nomount;
 	Chan *c, *cnew;
 	Path *path;
 	Elemlist e;
 	Rune r;
-	Mhead *mh;
+	Mhead *m;
 	char *createerr, tmperrbuf[ERRMAX];
 	char *name;
-	Dev *dev;
 
 	if(aname[0] == '\0')
 		error("empty file name");
@@ -1231,7 +1348,7 @@ namec(char *aname, int amode, int omode, int perm)
 		c = up->slash;
 		incref(c);
 		break;
-
+	
 	case '#':
 		nomount = 1;
 		up->genbuf[0] = '\0';
@@ -1260,16 +1377,14 @@ namec(char *aname, int amode, int omode, int perm)
 			error(Enoattach);
 		if(up->pgrp->noattach && utfrune("|decp", r)==nil)
 			error(Enoattach);
-		dev = devtabget(r, 1);			//XDYNX
-		if(dev == nil)
+		t = devno(r, 1);
+		if(t == -1)
 			error(Ebadsharp);
-		//if(waserror()){
-		//	devtabdecr(dev);
-		//	nexterror();
-		//}
-		c = dev->attach(up->genbuf+n);
-		//poperror();
-		//devtabdecr(dev);
+		if(debugstart && !devtab[t]->attached)
+			print("#%C...", devtab[t]->dc);
+		c = devtab[t]->attach(up->genbuf+n);
+		if(debugstart && c != nil)
+			devtab[t]->attached = 1;
 		break;
 
 	default:
@@ -1298,11 +1413,8 @@ namec(char *aname, int amode, int omode, int perm)
 		if(e.off[e.nerror]==0)
 			print("nerror=%d but off=%d\n",
 				e.nerror, e.off[e.nerror]);
-		if(DBGFLG > 0){
-			DBG("showing %d+%d/%d (of %d) of %s (%d %d)\n",
-				e.prefix, e.off[e.nerror], e.nerror,
-				e.nelems, aname, e.off[0], e.off[1]);
-		}
+		if(0 && chandebug)
+			print("showing %d+%d/%d (of %d) of %s (%d %d)\n", e.prefix, e.off[e.nerror], e.nerror, e.nelems, aname, e.off[0], e.off[1]);
 		len = e.prefix+e.off[e.nerror];
 		free(e.off);
 		namelenerror(aname, len, tmperrbuf);
@@ -1337,21 +1449,21 @@ namec(char *aname, int amode, int omode, int perm)
 		nexterror();
 	}
 
-	if(e.mustbedir && !(c->qid.type & QTDIR))
+	if(e.mustbedir && !(c->qid.type&QTDIR))
 		error("not a directory");
 
-	if(amode == Aopen && (omode&3) == OEXEC && (c->qid.type & QTDIR))
+	if(amode == Aopen && (omode&3) == OEXEC && (c->qid.type&QTDIR))
 		error("cannot exec directory");
 
 	switch(amode){
 	case Abind:
 		/* no need to maintain path - cannot dotdot an Abind */
-		mh = nil;
+		m = nil;
 		if(!nomount)
-			domount(&c, &mh, nil);
+			domount(&c, &m, nil);
 		if(c->umh != nil)
 			putmhead(c->umh);
-		c->umh = mh;
+		c->umh = m;
 		break;
 
 	case Aaccess:
@@ -1361,9 +1473,9 @@ namec(char *aname, int amode, int omode, int perm)
 		/* save&update the name; domount might change c */
 		path = c->path;
 		incref(path);
-		mh = nil;
+		m = nil;
 		if(!nomount)
-			domount(&c, &mh, &path);
+			domount(&c, &m, &path);
 
 		/* our own copy to open or remove */
 		c = cunique(c);
@@ -1373,12 +1485,12 @@ namec(char *aname, int amode, int omode, int perm)
 		c->path = path;
 
 		/* record whether c is on a mount point */
-		c->ismtpt = mh!=nil;
+		c->ismtpt = m!=nil;
 
 		switch(amode){
 		case Aaccess:
 		case Aremove:
-			putmhead(mh);
+			putmhead(m);
 			break;
 
 		case Aopen:
@@ -1389,22 +1501,18 @@ if(c->umh != nil){
 	c->umh = nil;
 }
 			/* only save the mount head if it's a multiple element union */
-			if(mh && mh->mount && mh->mount->next)
-				c->umh = mh;
+			if(m && m->mount && m->mount->next)
+				c->umh = m;
 			else
-				putmhead(mh);
+				putmhead(m);
+
+			/* save registers else error() in open has wrong value of c saved */
+			saveregisters();
 
 			if(omode == OEXEC)
 				c->flag &= ~CCACHE;
 
-
-//open:							//XDYNX
-// get dev
-// open
-// if no error and read/write
-// then fill in c->dev and
-// don't put
-			c = c->dev->open(c, omode&~OCEXEC);
+			c = devtab[c->type]->open(c, omode&~OCEXEC);
 
 			if(omode & OCEXEC)
 				c->flag |= CCEXEC;
@@ -1450,11 +1558,11 @@ if(c->umh != nil){
 		 * The semantics of the create(2) system call are that if the
 		 * file exists and can be written, it is to be opened with truncation.
 		 * On the other hand, the create(5) message fails if the file exists.
-		 * If we get two create(2) calls happening simultaneously,
-		 * they might both get here and send create(5) messages, but only
+		 * If we get two create(2) calls happening simultaneously, 
+		 * they might both get here and send create(5) messages, but only 
 		 * one of the messages will succeed.  To provide the expected create(2)
 		 * semantics, the call with the failed message needs to try the above
-		 * walk again, opening for truncation.  This correctly solves the
+		 * walk again, opening for truncation.  This correctly solves the 
 		 * create/create race, in the sense that any observable outcome can
 		 * be explained as one happening before the other.
 		 * The create/create race is quite common.  For example, it happens
@@ -1464,7 +1572,7 @@ if(c->umh != nil){
 		 * The implementation still admits a create/create/remove race:
 		 * (A) walk to file, fails
 		 * (B) walk to file, fails
-		 * (A) create file, succeeds, returns
+		 * (A) create file, succeeds, returns 
 		 * (B) create file, fails
 		 * (A) remove file, succeeds, returns
 		 * (B) walk to file, return failure.
@@ -1486,11 +1594,11 @@ if(c->umh != nil){
 		 *
 		 * The channel staying behind is c, the one moving forward is cnew.
 		 */
-		mh = nil;
-		cnew = nil;		/* is this assignment necessary? */
+		m = nil;
+		cnew = nil;	/* is this assignment necessary? */
 		if(!waserror()){	/* try create */
-			if(!nomount && findmount(&cnew, &mh, c->dev->dc, c->devno, c->qid))
-				cnew = createdir(cnew, mh);
+			if(!nomount && findmount(&cnew, &m, c->type, c->dev, c->qid))
+				cnew = createdir(cnew, m);
 			else{
 				cnew = c;
 				incref(cnew);
@@ -1507,26 +1615,24 @@ if(c->umh != nil){
 			cnew->path = c->path;
 			incref(cnew->path);
 
-//create:						//XDYNX
-// like open regarding read/write?
-
-			cnew->dev->create(cnew, e.elems[e.nelems-1], omode&~(OEXCL|OCEXEC), perm);
+			devtab[cnew->type]->create(cnew, e.elems[e.nelems-1], omode&~(OEXCL|OCEXEC), perm);
 			poperror();
 			if(omode & OCEXEC)
 				cnew->flag |= CCEXEC;
 			if(omode & ORCLOSE)
 				cnew->flag |= CRCLOSE;
-			if(mh)
-				putmhead(mh);
+			if(m)
+				putmhead(m);
 			cclose(c);
 			c = cnew;
 			c->path = addelem(c->path, e.elems[e.nelems-1], nil);
 			break;
 		}
+
 		/* create failed */
 		cclose(cnew);
-		if(mh)
-			putmhead(mh);
+		if(m)
+			putmhead(m);
 		if(omode & OEXCL)
 			nexterror();
 		/* save error */
@@ -1585,7 +1691,7 @@ char isfrog[256]={
  *  a) is in valid memory.
  *  b) is shorter than 2^16 bytes, so it can fit in a 9P string field.
  *  c) contains no frogs.
- * The first byte is known to be addressable by the requester, so the
+ * The first byte is known to be addressible by the requester, so the
  * routine works for kernel and user memory both.
  * The parameter slashok flags whether a slash character is an error
  * or a valid character.
@@ -1593,7 +1699,7 @@ char isfrog[256]={
  * The parameter dup flags whether the string should be copied
  * out of user space before being scanned the second time.
  * (Otherwise a malicious thread could remove the NUL, causing us
- * to access unchecked addresses.)
+ * to access unchecked addresses.) 
  */
 static char*
 validname0(char *aname, int slashok, int dup, uintptr pc)
@@ -1603,9 +1709,9 @@ validname0(char *aname, int slashok, int dup, uintptr pc)
 	Rune r;
 
 	name = aname;
-	if(!iskaddr(name)){
+	if((uintptr)name < KZERO){
 		if(!dup)
-			print("warning: validname* called from %#p with user pointer", pc);
+			print("warning: validname called from %#p with user pointer", pc);
 		ename = vmemchr(name, 0, (1<<16));
 	}else
 		ename = memchr(name, 0, (1<<16));
@@ -1623,7 +1729,7 @@ validname0(char *aname, int slashok, int dup, uintptr pc)
 		name = s;
 		setmalloctag(s, pc);
 	}
-
+	
 	while(*name){
 		/* all characters above '~' are ok */
 		c = *(uchar*)name;
@@ -1676,17 +1782,1084 @@ isdir(Chan *c)
  * The mount list is deleted when we cunmount.
  * The RWlock ensures that nothing is using the mount list at that time.
  *
- * It is okay to replace c->mh with whatever you want as
+ * It is okay to replace c->mh with whatever you want as 
  * long as you are sure you have a unique reference to it.
  *
  * This comment might belong somewhere else.
  */
 void
-putmhead(Mhead *mh)
+putmhead(Mhead *m)
 {
-	if(mh && decref(mh) == 0){
-		mh->mount = (Mount*)0xCafeBeef;
-		free(mh);
+	if(m && decref(m) == 0){
+		m->mount = (Mount*)0xCafeBeef;
+		free(m);
 	}
 }
 
+/* ---- edf.c ---- */
+/* EDF scheduling */
+
+/* debugging */
+enum {
+	Dontprint = 1,
+};
+
+#define DPRINT	if(Dontprint){}else print
+
+static long	now;	/* Low order 32 bits of time in µs */
+extern ulong	delayedscheds;
+extern Schedq	runq[Nrq];
+extern int	nrdy;
+extern ulong	runvec;
+
+/* Statistics stuff */
+ulong		nilcount;
+ulong		scheds;
+ulong		edfnrun;
+int		misseddeadlines;
+
+/* Edfschedlock protects modification of admission params */
+int		edfinited;
+QLock		edfschedlock;
+static Lock	thelock;
+
+enum{
+	Dl,	/* Invariant for schedulability test: Dl < Rl */
+	Rl,
+};
+
+static char *testschedulability(Proc*);
+static Proc *qschedulability;
+
+enum {
+	Onemicrosecond =	1,
+	Onemillisecond =	1000,
+	Onesecond =		1000000,
+	OneRound = 		Onemillisecond/2,
+};
+
+static int
+timeconv(Fmt *f)
+{
+	char buf[128], *sign;
+	vlong t;
+
+	buf[0] = 0;
+	switch(f->r) {
+	case 'U':
+		t = va_arg(f->args, uvlong);
+		break;
+	case 't':			/* vlong in nanoseconds */
+		t = va_arg(f->args, long);
+		break;
+	default:
+		return fmtstrcpy(f, "(timeconv)");
+	}
+	if (t < 0) {
+		sign = "-";
+		t = -t;
+	}
+	else
+		sign = "";
+	if (t > Onesecond){
+		t += OneRound;
+		snprint(buf, sizeof buf, "%s%d.%.3ds", sign,
+			(int)(t / Onesecond),
+			(int)(t % Onesecond)/Onemillisecond);
+	}else if (t > Onemillisecond)
+		snprint(buf, sizeof buf, "%s%d.%.3dms", sign,
+			(int)(t / Onemillisecond), (int)(t % Onemillisecond));
+	else
+		snprint(buf, sizeof buf, "%s%dµs", sign, (int)t);
+	return fmtstrcpy(f, buf);
+}
+
+long edfcycles;
+
+Edf*
+edflock(Proc *p)
+{
+	Edf *e;
+
+	if (p->edf == nil)
+		return nil;
+	ilock(&thelock);
+	if((e = p->edf) && (e->flags & Admitted)){
+		thelock.pc = getcallerpc(&p);
+#ifdef EDFCYCLES
+		edfcycles -= lcycles();
+#endif
+		now = µs();
+		return e;
+	}
+	iunlock(&thelock);
+	return nil;
+}
+
+void
+edfunlock(void)
+{
+
+#ifdef EDFCYCLES
+	edfcycles += lcycles();
+#endif
+	edfnrun++;
+	iunlock(&thelock);
+}
+
+void
+edfinit(Proc*p)
+{
+	if(!edfinited){
+		fmtinstall('t', timeconv);
+		edfinited++;
+	}
+	now = µs();
+	DPRINT("%lud edfinit %lud[%s]\n", now, p->pid, statename[p->state]);
+	p->edf = malloc(sizeof(Edf));
+	if(p->edf == nil)
+		error(Enomem);
+	return;
+}
+
+static void
+deadlineintr(Ureg*, Timer *t)
+{
+	/* Proc reached deadline */
+	extern int panicking;
+	Proc *p;
+	void (*pt)(Proc*, int, vlong);
+
+	if(panicking || active.exiting)
+		return;
+
+	p = t->ta;
+	now = µs();
+	DPRINT("%lud deadlineintr %lud[%s]\n", now, p->pid, statename[p->state]);
+	/* If we're interrupting something other than the proc pointed to by t->a,
+	 * we've already achieved recheduling, so we need not do anything
+	 * Otherwise, we must cause a reschedule, but if we call sched()
+	 * here directly, the timer interrupt routine will not finish its business
+	 * Instead, we cause the resched to happen when the interrupted proc
+	 * returns to user space
+	 */
+	if(p == up){
+		if(up->trace && (pt = proctrace))
+			pt(up, SInts, 0);
+		up->delaysched++;
+ 		delayedscheds++;
+	}
+}
+
+static void
+release(Proc *p)
+{
+	/* Called with edflock held */
+	Edf *e;
+	void (*pt)(Proc*, int, vlong);
+	long n;
+	vlong nowns;
+
+	e = p->edf;
+	e->flags &= ~Yield;
+	if(e->d - now < 0){
+		e->periods++;
+		e->r = now;
+		if((e->flags & Sporadic) == 0){
+			/*
+			 * Non sporadic processes stay true to their period;
+			 * calculate next release time.
+			 * Second test limits duration of while loop.
+			 */
+			if((n = now - e->t) > 0){
+				if(n < e->T)
+					e->t += e->T;
+				else
+					e->t = now + e->T - (n % e->T);
+			}
+		}else{
+			/* Sporadic processes may not be released earlier than
+			 * one period after this release
+			 */
+			e->t = e->r + e->T;
+		}
+		e->d = e->r + e->D;
+		e->S = e->C;
+		DPRINT("%lud release %lud[%s], r=%lud, d=%lud, t=%lud, S=%lud\n",
+			now, p->pid, statename[p->state], e->r, e->d, e->t, e->S);
+		if(pt = proctrace){
+			nowns = todget(nil, nil);
+			pt(p, SRelease, nowns);
+			pt(p, SDeadline, nowns + 1000LL*e->D);
+		}
+	}else{
+		DPRINT("%lud release %lud[%s], too late t=%lud, called from %#p\n",
+			now, p->pid, statename[p->state], e->t, getcallerpc(&p));
+	}
+}
+
+static void
+releaseintr(Ureg*, Timer *t)
+{
+	Proc *p;
+	extern int panicking;
+	Schedq *rq;
+
+	if(panicking || active.exiting)
+		return;
+
+	p = t->ta;
+	if((edflock(p)) == nil)
+		return;
+	DPRINT("%lud releaseintr %lud[%s]\n", now, p->pid, statename[p->state]);
+	switch(p->state){
+	default:
+		edfunlock();
+		return;
+	case Ready:
+		/* remove proc from current runq */
+		rq = &runq[p->priority];
+		if(dequeueproc(rq, p) != p){
+			DPRINT("releaseintr: can't find proc or lock race\n");
+			release(p);	/* It'll start best effort */
+			edfunlock();
+			return;
+		}
+		p->state = Waitrelease;
+		/* fall through */
+	case Waitrelease:
+		release(p);
+		edfunlock();
+		if(p->state == Wakeme){
+			iprint("releaseintr: wakeme\n");
+		}
+		ready(p);
+		if(up){
+			up->delaysched++;
+			delayedscheds++;
+		}
+		return;
+	case Running:
+		release(p);
+		edfrun(p, 1);
+		break;
+	case Wakeme:
+		release(p);
+		edfunlock();
+		if(p->trend)
+			wakeup(p->trend);
+		p->trend = nil;
+		if(up){
+			up->delaysched++;
+			delayedscheds++;
+		}
+		return;
+	}
+	edfunlock();
+}
+
+void
+edfrecord(Proc *p)
+{
+	long used;
+	Edf *e;
+	void (*pt)(Proc*, int, vlong);
+
+	if((e = edflock(p)) == nil)
+		return;
+	used = now - e->s;
+	if(e->d - now <= 0)
+		e->edfused += used;
+	else
+		e->extraused += used;
+	if(e->S > 0){
+		if(e->S <= used){
+			if(pt = proctrace)
+				pt(p, SSlice, 0);
+			DPRINT("%lud edfrecord slice used up\n", now);
+			e->d = now;
+			e->S = 0;
+		}else
+			e->S -= used;
+	}
+	e->s = now;
+	edfunlock();
+}
+
+void
+edfrun(Proc *p, int edfpri)
+{
+	Edf *e;
+	void (*pt)(Proc*, int, vlong);
+	long tns;
+
+	e = p->edf;
+	/* Called with edflock held */
+	if(edfpri){
+		tns = e->d - now;
+		if(tns <= 0 || e->S == 0){
+			/* Deadline reached or resources exhausted,
+			 * deschedule forthwith
+			 */
+			p->delaysched++;
+ 			delayedscheds++;
+			e->s = now;
+			return;
+		}
+		if(e->S < tns)
+			tns = e->S;
+		if(tns < 20)
+			tns = 20;
+		e->tns = 1000LL * tns;	/* µs to ns */
+		if(e->tt == nil || e->tf != deadlineintr){
+			DPRINT("%lud edfrun, deadline=%lud\n", now, tns);
+		}else{
+			DPRINT("v");
+		}
+		if(p->trace && (pt = proctrace))
+			pt(p, SInte, todget(nil, nil) + e->tns);
+		e->tmode = Trelative;
+		e->tf = deadlineintr;
+		e->ta = p;
+		timeradd(e);
+	}else{
+		DPRINT("<");
+	}
+	e->s = now;
+}
+
+char *
+edfadmit(Proc *p)
+{
+	char *err;
+	Edf *e;
+	int i;
+	Proc *r;
+	void (*pt)(Proc*, int, vlong);
+	long tns;
+
+	e = p->edf;
+	if (e->flags & Admitted)
+		return "task state";	/* should never happen */
+
+	/* simple sanity checks */
+	if (e->T == 0)
+		return "T not set";
+	if (e->C == 0)
+		return "C not set";
+	if (e->D > e->T)
+		return "D > T";
+	if (e->D == 0)	/* if D is not set, set it to T */
+		e->D = e->T;
+	if (e->C > e->D)
+		return "C > D";
+
+	qlock(&edfschedlock);
+	if (err = testschedulability(p)){
+		qunlock(&edfschedlock);
+		return err;
+	}
+	e->flags |= Admitted;
+
+	edflock(p);
+
+	if(p->trace && (pt = proctrace))
+		pt(p, SAdmit, 0);
+
+	/* Look for another proc with the same period to synchronize to */
+	SET(r);
+	for(i=0; i<conf.nproc; i++) {
+		r = proctab(i);
+		if(r->state == Dead || r == p)
+			continue;
+		if (r->edf == nil || (r->edf->flags & Admitted) == 0)
+			continue;
+		if (r->edf->T == e->T)
+				break;
+	}
+	if (i == conf.nproc){
+		/* Can't synchronize to another proc, release now */
+		e->t = now;
+		e->d = 0;
+		release(p);
+		if (p == up){
+			DPRINT("%lud edfadmit self %lud[%s], release now: r=%lud d=%lud t=%lud\n",
+				now, p->pid, statename[p->state], e->r, e->d, e->t);
+			/* We're already running */
+			edfrun(p, 1);
+		}else{
+			/* We're releasing another proc */
+			DPRINT("%lud edfadmit other %lud[%s], release now: r=%lud d=%lud t=%lud\n",
+				now, p->pid, statename[p->state], e->r, e->d, e->t);
+			p->ta = p;
+			edfunlock();
+			qunlock(&edfschedlock);
+			releaseintr(nil, p);
+			return nil;
+		}
+	}else{
+		/* Release in synch to something else */
+		e->t = r->edf->t;
+		if (p == up){
+			DPRINT("%lud edfadmit self %lud[%s], release at %lud\n",
+				now, p->pid, statename[p->state], e->t);
+			edfunlock();
+			qunlock(&edfschedlock);
+			return nil;
+		}else{
+			DPRINT("%lud edfadmit other %lud[%s], release at %lud\n",
+				now, p->pid, statename[p->state], e->t);
+			if(e->tt == nil){
+				e->tf = releaseintr;
+				e->ta = p;
+				tns = e->t - now;
+				if(tns < 20)
+					tns = 20;
+				e->tns = 1000LL * tns;
+				e->tmode = Trelative;
+				timeradd(e);
+			}
+		}
+	}
+	edfunlock();
+	qunlock(&edfschedlock);
+	return nil;
+}
+
+void
+edfstop(Proc *p)
+{
+	Edf *e;
+	void (*pt)(Proc*, int, vlong);
+
+	if(e = edflock(p)){
+		DPRINT("%lud edfstop %lud[%s]\n", now, p->pid, statename[p->state]);
+		if(p->trace && (pt = proctrace))
+			pt(p, SExpel, 0);
+		e->flags &= ~Admitted;
+		if(e->tt)
+			timerdel(e);
+		edfunlock();
+	}
+}
+
+static int
+yfn(void *)
+{
+	now = µs();
+	return up->trend == nil || now - up->edf->r >= 0;
+}
+
+void
+edfyield(void)
+{
+	/* sleep until next release */
+	Edf *e;
+	void (*pt)(Proc*, int, vlong);
+	long n;
+
+	if((e = edflock(up)) == nil)
+		return;
+	if(up->trace && (pt = proctrace))
+		pt(up, SYield, 0);
+	if((n = now - e->t) > 0){
+		if(n < e->T)
+			e->t += e->T;
+		else
+			e->t = now + e->T - (n % e->T);
+	}
+	e->r = e->t;
+	e->flags |= Yield;
+	e->d = now;
+	if (up->tt == nil){
+		n = e->t - now;
+		if(n < 20)
+			n = 20;
+		up->tns = 1000LL * n;
+		up->tf = releaseintr;
+		up->tmode = Trelative;
+		up->ta = up;
+		up->trend = &up->sleep;
+		timeradd(up);
+	}else if(up->tf != releaseintr)
+		print("edfyield: surprise! %#p\n", up->tf);
+	edfunlock();
+	sleep(&up->sleep, yfn, nil);
+}
+
+int
+edfready(Proc *p)
+{
+	Edf *e;
+	Schedq *rq;
+	Proc *l, *pp;
+	void (*pt)(Proc*, int, vlong);
+	long n;
+
+	if((e = edflock(p)) == nil)
+		return 0;
+
+	if(p->state == Wakeme && p->r){
+		iprint("edfready: wakeme\n");
+	}
+	if(e->d - now <= 0){
+		/* past deadline, arrange for next release */
+		if((e->flags & Sporadic) == 0){
+			/*
+			 * Non sporadic processes stay true to their period;
+			 * calculate next release time.
+			 */
+			if((n = now - e->t) > 0){
+				if(n < e->T)
+					e->t += e->T;
+				else
+					e->t = now + e->T - (n % e->T);
+			}
+		}
+		if(now - e->t < 0){
+			/* Next release is in the future, schedule it */
+			if(e->tt == nil || e->tf != releaseintr){
+				n = e->t - now;
+				if(n < 20)
+					n = 20;
+				e->tns = 1000LL * n;
+				e->tmode = Trelative;
+				e->tf = releaseintr;
+				e->ta = p;
+				timeradd(e);
+				DPRINT("%lud edfready %lud[%s], release=%lud\n",
+					now, p->pid, statename[p->state], e->t);
+			}
+			if(p->state == Running && (e->flags & (Yield|Yieldonblock)) == 0 && (e->flags & Extratime)){
+				/* If we were running, we've overrun our CPU allocation
+				 * or missed the deadline, continue running best-effort at low priority
+				 * Otherwise we were blocked.  If we don't yield on block, we continue
+				 * best effort
+				 */
+				DPRINT(">");
+				p->basepri = PriExtra;
+				p->fixedpri = 1;
+				edfunlock();
+				return 0;	/* Stick on runq[PriExtra] */
+			}
+			DPRINT("%lud edfready %lud[%s] wait release at %lud\n",
+				now, p->pid, statename[p->state], e->t);
+			p->state = Waitrelease;
+			edfunlock();
+			return 1;	/* Make runnable later */
+		}
+		DPRINT("%lud edfready %lud %s release now\n", now, p->pid, statename[p->state]);
+		/* release now */
+		release(p);
+	}
+	edfunlock();
+	DPRINT("^");
+	rq = &runq[PriEdf];
+	/* insert in queue in earliest deadline order */
+	lock(runq);
+	l = nil;
+	for(pp = rq->head; pp; pp = pp->rnext){
+		if(pp->edf->d > e->d)
+			break;
+		l = pp;
+	}
+	p->rnext = pp;
+	if (l == nil)
+		rq->head = p;
+	else
+		l->rnext = p;
+	if(pp == nil)
+		rq->tail = p;
+	rq->n++;
+	nrdy++;
+	runvec |= 1 << PriEdf;
+	p->priority = PriEdf;
+	p->readytime = m->ticks;
+	p->state = Ready;
+	unlock(runq);
+	if(p->trace && (pt = proctrace))
+		pt(p, SReady, 0);
+	return 1;
+}
+
+
+static void
+testenq(Proc *p)
+{
+	Proc *xp, **xpp;
+	Edf *e;
+
+	e = p->edf;
+	e->testnext = nil;
+	if (qschedulability == nil) {
+		qschedulability = p;
+		return;
+	}
+	SET(xp);
+	for (xpp = &qschedulability; *xpp; xpp = &xp->edf->testnext) {
+		xp = *xpp;
+		if (e->testtime - xp->edf->testtime < 0
+		|| (e->testtime == xp->edf->testtime && e->testtype < xp->edf->testtype)){
+			e->testnext = xp;
+			*xpp = p;
+			return;
+		}
+	}
+	assert(xp->edf->testnext == nil);
+	xp->edf->testnext = p;
+}
+
+static char *
+testschedulability(Proc *theproc)
+{
+	Proc *p;
+	long H, G, Cb, ticks;
+	int steps, i;
+
+	/* initialize */
+	DPRINT("schedulability test %lud\n", theproc->pid);
+	qschedulability = nil;
+	for(i=0; i<conf.nproc; i++) {
+		p = proctab(i);
+		if(p->state == Dead)
+			continue;
+		if ((p->edf == nil || (p->edf->flags & Admitted) == 0) && p != theproc)
+			continue;
+		p->edf->testtype = Rl;
+		p->edf->testtime = 0;
+		DPRINT("\tInit: edfenqueue %lud\n", p->pid);
+		testenq(p);
+	}
+	H=0;
+	G=0;
+	for(steps = 0; steps < Maxsteps; steps++){
+		p = qschedulability;
+		qschedulability = p->edf->testnext;
+		ticks = p->edf->testtime;
+		switch (p->edf->testtype){
+		case Dl:
+			H += p->edf->C;
+			Cb = 0;
+			DPRINT("\tStep %3d, Ticks %lud, pid %lud, deadline, H += %lud → %lud, Cb = %lud\n",
+				steps, ticks, p->pid, p->edf->C, H, Cb);
+			if (H+Cb>ticks){
+				DPRINT("not schedulable\n");
+				return "not schedulable";
+			}
+			p->edf->testtime += p->edf->T - p->edf->D;
+			p->edf->testtype = Rl;
+			testenq(p);
+			break;
+		case Rl:
+			DPRINT("\tStep %3d, Ticks %lud, pid %lud, release, G  %lud, C%lud\n",
+				steps, ticks, p->pid, p->edf->C, G);
+			if(ticks && G <= ticks){
+				DPRINT("schedulable\n");
+				return nil;
+			}
+			G += p->edf->C;
+			p->edf->testtime += p->edf->D;
+			p->edf->testtype = Dl;
+			testenq(p);
+			break;
+		default:
+			assert(0);
+		}
+	}
+	DPRINT("probably not schedulable\n");
+	return "probably not schedulable";
+}
+/* ---- qlock.c ---- */
+struct {
+	ulong rlock;
+	ulong rlockq;
+	ulong wlock;
+	ulong wlockq;
+	ulong qlock;
+	ulong qlockq;
+} rwstats;
+
+void
+qlock(QLock *q)
+{
+	Proc *p;
+
+	if(m->ilockdepth != 0)
+		print("qlock: %#p: ilockdepth %d\n", getcallerpc(&q), m->ilockdepth);
+	if(up != nil && up->nlocks.ref)
+		print("qlock: %#p: nlocks %lud\n", getcallerpc(&q), up->nlocks.ref);
+
+	if(q->use.key == 0x55555555)
+		panic("qlock: q %#p, key 5*\n", q);
+	lock(&q->use);
+	rwstats.qlock++;
+	if(!q->locked) {
+		q->locked = 1;
+		q->qpc = getcallerpc(&q);
+		unlock(&q->use);
+		return;
+	}
+	if(up == 0)
+		panic("qlock");
+	rwstats.qlockq++;
+	p = q->tail;
+	if(p == 0)
+		q->head = up;
+	else
+		p->qnext = up;
+	q->tail = up;
+	up->qnext = 0;
+	up->state = Queueing;
+	up->qpc = getcallerpc(&q);
+	unlock(&q->use);
+	sched();
+	q->qpc = getcallerpc(&q);
+}
+
+int
+canqlock(QLock *q)
+{
+	if(!canlock(&q->use))
+		return 0;
+	if(q->locked){
+		unlock(&q->use);
+		return 0;
+	}
+	q->locked = 1;
+	q->qpc = getcallerpc(&q);
+	unlock(&q->use);
+	return 1;
+}
+
+void
+qunlock(QLock *q)
+{
+	Proc *p;
+
+	lock(&q->use);
+	if (q->locked == 0)
+		print("qunlock called with qlock not held, from %#p\n",
+			getcallerpc(&q));
+	p = q->head;
+	if(p){
+		q->head = p->qnext;
+		if(q->head == 0)
+			q->tail = 0;
+		unlock(&q->use);
+		ready(p);
+		return;
+	}
+	q->locked = 0;
+	q->qpc = 0;
+	unlock(&q->use);
+}
+
+void
+rlock(RWlock *q)
+{
+	Proc *p;
+
+	lock(&q->use);
+	rwstats.rlock++;
+	if(q->writer == 0 && q->head == nil){
+		/* no writer, go for it */
+		q->readers++;
+		unlock(&q->use);
+		return;
+	}
+
+	rwstats.rlockq++;
+	p = q->tail;
+	if(up == nil)
+		panic("rlock");
+	if(p == 0)
+		q->head = up;
+	else
+		p->qnext = up;
+	q->tail = up;
+	up->qnext = 0;
+	up->state = QueueingR;
+	unlock(&q->use);
+	sched();
+}
+
+void
+runlock(RWlock *q)
+{
+	Proc *p;
+
+	lock(&q->use);
+	p = q->head;
+	if(--(q->readers) > 0 || p == nil){
+		unlock(&q->use);
+		return;
+	}
+
+	/* start waiting writer */
+	if(p->state != QueueingW)
+		panic("runlock");
+	q->head = p->qnext;
+	if(q->head == 0)
+		q->tail = 0;
+	q->writer = 1;
+	unlock(&q->use);
+	ready(p);
+}
+
+void
+wlock(RWlock *q)
+{
+	Proc *p;
+
+	lock(&q->use);
+	rwstats.wlock++;
+	if(q->readers == 0 && q->writer == 0){
+		/* noone waiting, go for it */
+		q->wpc = getcallerpc(&q);
+		q->wproc = up;
+		q->writer = 1;
+		unlock(&q->use);
+		return;
+	}
+
+	/* wait */
+	rwstats.wlockq++;
+	p = q->tail;
+	if(up == nil)
+		panic("wlock");
+	if(p == nil)
+		q->head = up;
+	else
+		p->qnext = up;
+	q->tail = up;
+	up->qnext = 0;
+	up->state = QueueingW;
+	unlock(&q->use);
+	sched();
+}
+
+void
+wunlock(RWlock *q)
+{
+	Proc *p;
+
+	lock(&q->use);
+	p = q->head;
+	if(p == nil){
+		q->writer = 0;
+		unlock(&q->use);
+		return;
+	}
+	if(p->state == QueueingW){
+		/* start waiting writer */
+		q->head = p->qnext;
+		if(q->head == nil)
+			q->tail = nil;
+		unlock(&q->use);
+		ready(p);
+		return;
+	}
+
+	if(p->state != QueueingR)
+		panic("wunlock");
+
+	/* waken waiting readers */
+	while(q->head != nil && q->head->state == QueueingR){
+		p = q->head;
+		q->head = p->qnext;
+		q->readers++;
+		ready(p);
+	}
+	if(q->head == nil)
+		q->tail = nil;
+	q->writer = 0;
+	unlock(&q->use);
+}
+
+/* same as rlock but punts if there are any writers waiting */
+int
+canrlock(RWlock *q)
+{
+	lock(&q->use);
+	rwstats.rlock++;
+	if(q->writer == 0 && q->head == nil){
+		/* no writer, go for it */
+		q->readers++;
+		unlock(&q->use);
+		return 1;
+	}
+	unlock(&q->use);
+	return 0;
+}
+/* ---- random.c ---- */
+struct Rb
+{
+	QLock;
+	Rendez	producer;
+	Rendez	consumer;
+	ulong	randomcount;
+	uchar	buf[1024];
+	uchar	*ep;
+	uchar	*rp;
+	uchar	*wp;
+	uchar	next;
+	uchar	wakeme;
+	ushort	bits;
+	ulong	randn;
+} rb;
+
+static int
+rbnotfull(void*)
+{
+	int i;
+
+	i = rb.rp - rb.wp;
+	return i != 1 && i != (1 - sizeof(rb.buf));
+}
+
+static int
+rbnotempty(void*)
+{
+	return rb.wp != rb.rp;
+}
+
+static void
+randomproc(void*)
+{
+	up->basepri = PriNormal;
+	up->priority = up->basepri;
+
+	for(;;){
+		for(;;)
+			if(++rb.randomcount > 100000)
+				break;
+		if(anyhigher())
+			sched();
+		if(!rbnotfull(0))
+			sleep(&rb.producer, rbnotfull, 0);
+	}
+}
+
+/*
+ *  produce random bits in a circular buffer
+ */
+static void
+randomclock(void)
+{
+	if(rb.randomcount == 0 || !rbnotfull(0))
+		return;
+
+	rb.bits = (rb.bits<<2) ^ rb.randomcount;
+	rb.randomcount = 0;
+
+	rb.next++;
+	if(rb.next != 8/2)
+		return;
+	rb.next = 0;
+
+	*rb.wp ^= rb.bits;
+	if(rb.wp+1 == rb.ep)
+		rb.wp = rb.buf;
+	else
+		rb.wp = rb.wp+1;
+
+	if(rb.wakeme)
+		wakeup(&rb.consumer);
+}
+
+void
+randominit(void)
+{
+	/* Frequency close but not equal to HZ */
+	addclock0link(randomclock, 13);
+	rb.ep = rb.buf + sizeof(rb.buf);
+	rb.rp = rb.wp = rb.buf;
+	kproc("genrandom", randomproc, 0);
+}
+
+/*
+ *  consume random bytes from a circular buffer
+ */
+static void
+seedfromrb(void *xp, int n)
+{
+	uchar *e, *p;
+	ulong x;
+
+	p = xp;
+
+	if(waserror()){
+		qunlock(&rb);
+		nexterror();
+	}
+
+	qlock(&rb);
+	for(e = p + n; p < e; ){
+		if(rb.wp == rb.rp){
+			rb.wakeme = 1;
+			wakeup(&rb.producer);
+			sleep(&rb.consumer, rbnotempty, 0);
+			rb.wakeme = 0;
+			continue;
+		}
+
+		/*
+		 *  beating clocks will be predictable if
+		 *  they are synchronized.  Use a cheap pseudo-
+		 *  random number generator to obscure any cycles.
+		 */
+		x = rb.randn*1103515245 ^ *rb.rp;
+		*p++ = rb.randn = x;
+
+		if(rb.rp+1 == rb.ep)
+			rb.rp = rb.buf;
+		else
+			rb.rp = rb.rp+1;
+	}
+	qunlock(&rb);
+	poperror();
+
+	wakeup(&rb.producer);
+}
+
+ulong
+randomread(void *p, ulong n)
+{
+	static QLock lk;
+	static Chachastate cs;
+	static int seeded;
+	uchar seed[32+12];
+	Chachastate c;
+
+	if(n == 0)
+		return 0;
+
+	qlock(&lk);
+	if(waserror()){
+		qunlock(&lk);
+		nexterror();
+	}
+	if(!seeded){
+		seedfromrb(seed, sizeof seed);
+		setupChachastate(&cs, seed, 32, seed+32, 12, 20);
+		memset(seed, 0, sizeof seed);
+		seeded = 1;
+	}
+
+	/* copy chacha state, rekey and increment iv */
+	c = cs;
+	chacha_encrypt((uchar*)&cs.input[4], 32, &c);
+	if(++cs.input[13] == 0)
+		if(++cs.input[14] == 0)
+			++cs.input[15];
+	poperror();
+	qunlock(&lk);
+
+	/* encrypt the buffer, can fault */
+	chacha_encrypt((uchar*)p, n, &c);
+
+	/* prevent state leakage */
+	memset(&c, 0, sizeof c);
+
+	return n;
+}

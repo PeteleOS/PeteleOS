@@ -11,35 +11,14 @@ p=9
 DEVS=`{rc ../port/mkdevlist $CONF|sort}
 
 PORT=\
-	alarm.$O\
-	alloc.$O\
-	allocb.$O\
-	auth.$O\
-	cache.$O\
-	chan.$O\
+	bcm_kern_memory_process.$O\
 	dev.$O\
-	edf.$O\
-	fault.$O\
-	mul64fract.$O\
-	page.$O\
-	parse.$O\
-	pgrp.$O\
-	portclock.$O\
-	print.$O\
-	proc.$O\
-	qio.$O\
-	qlock.$O\
-	random.$O\
-	rdb.$O\
-	rebootcmd.$O\
-	segment.$O\
-	swap.$O\
-	syscallfmt.$O\
-	sysfile.$O\
+	bcm_kern_chan_sched.$O\
+	bcm_kern_proc_segment.$O\
+	bcm_kern_queue_swap.$O\
 	sysproc.$O\
 	taslock.$O\
-	tod.$O\
-	xalloc.$O\
+	bcm_kern_sysfile_xalloc.$O\
 
 OBJ=\
 	l.$O\

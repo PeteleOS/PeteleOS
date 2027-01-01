@@ -25,7 +25,6 @@
 %.$O:	dat.h ../port/portdat.h
 %.$O:	fns.h ../port/portfns.h
 
-chan.$O:	../port/error.h
 dev.$O:		../port/error.h
 devaoe.$O:	../port/error.h ../port/netif.h ../ip/ip.h
 devaoe.$O:	../port/aoe.h etherif.h
@@ -49,35 +48,32 @@ devtls.$O:	../port/error.h
 devtls.$O:	/sys/include/libsec.h
 devuart.$O:	../port/error.h
 devwd.$O:	../port/error.h
-edf.$O:		../port/error.h ../port/edf.h
-edf.$O:		/sys/include/trace.h
 ethermii.$O:	../port/ethermii.h ../port/netif.h
-fault.$O:	../port/error.h
-image.$O:	../port/error.h
 initcode.$O:	/sys/include/libc.h
-latin1.$O:	../port/latin1.h
 netif.$O:	../port/error.h ../port/netif.h
-parse.$O:	../port/error.h
-pgrp.$O:	../port/error.h
-portclock.$O:	/$objtype/include/ureg.h
-proc.$O:	../port/error.h ../port/edf.h errstr.h
-proc.$O:	/sys/include/trace.h
-qio.$O:		../port/error.h
 rdb.$O:		/$objtype/include/ureg.h
-rebootcmd.$O:	../port/error.h
-rebootcmd.$O:	/sys/include/a.out.h
 sdaoe.$O:	../port/error.h ../port/netif.h ../port/sd.h
 sdaoe.$O:	etherif.h ../port/aoe.h
 sdscsi.$O:	../port/error.h io.h /$objtype/include/ureg.h ../port/sd.h
-segment.$O:	../port/error.h
 swap.$O:	../port/error.h
-sysauth.$O:	../port/error.h
-sysauth.$O:	/sys/include/authsrv.h
 sysfile.$O:	../port/error.h
 sysproc.$O:	../port/error.h ../port/edf.h
 sysproc.$O:	/sys/include/a.out.h
-sysseg.$O:	../port/error.h
-taslock.$O:	../port/edf.h
+
+kern_chan_console_fault.$O:	../port/kern_chan_console_fault.c ../port/error.h ../port/latin1.h
+	$CC $CFLAGS ../port/kern_chan_console_fault.c
+
+kern_memory_scheduling.$O:	../port/kern_memory_scheduling.c ../port/error.h ../port/edf.h /sys/include/trace.h /sys/include/a.out.h /sys/src/libmach/elf.h
+	$CC $CFLAGS ../port/kern_memory_scheduling.c
+
+kern_process_auth.$O:	../port/kern_process_auth.c ../port/error.h ../port/edf.h errstr.h /$objtype/include/ureg.h /sys/include/trace.h /sys/include/authsrv.h /sys/src/libc/9syscall/sys.h /sys/include/ptrace.h
+	$CC $CFLAGS ../port/kern_process_auth.c
+
+kern_queue_time.$O:	../port/kern_queue_time.c ../port/error.h ../port/edf.h
+	$CC $CFLAGS ../port/kern_queue_time.c
+
+amd64_pc_platform.$O:	amd64_pc_platform.c amd64.h /$objtype/include/ureg.h io.h
+	$CC $CFLAGS amd64_pc_platform.c
 
 ../port/latin1.h:	/lib/keyboard
 	9aux/mklatinkbd /lib/keyboard > $target

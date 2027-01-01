@@ -1,14 +1,638 @@
-#include	<u.h>
+#include	"u.h"
 #include	"../port/lib.h"
 #include	"mem.h"
 #include	"dat.h"
 #include	"fns.h"
+#include "ureg.h"
 #include	"../port/error.h"
-
 #include	"../port/edf.h"
 #include	"errstr.h"
 #include	<ptrace.h>
+#include	<authsrv.h>
+#include "/sys/src/libc/9syscall/sys.h"
+/* ---- pgrp.c ---- */
+enum {
+	Whinesecs = 10,		/* frequency of out-of-resources printing */
+};
 
+static Ref pgrpid;
+static Ref mountid;
+
+void
+pgrpnote(ulong noteid, char *a, long n, int flag)
+{
+	int i;
+	Proc *p;
+	char buf[ERRMAX];
+
+	if(n >= ERRMAX-1)
+		error(Etoobig);
+
+	memmove(buf, a, n);
+	buf[n] = 0;
+	for(i = 0; (p = psincref(i)) != nil; i++){
+		if(p == up || p->state == Dead || p->noteid != noteid || p->kp){
+			psdecref(p);
+			continue;
+		}
+		qlock(&p->debug);
+		if(p->pid == 0 || p->noteid != noteid){
+			qunlock(&p->debug);
+			psdecref(p);
+			continue;
+		}
+		if(!waserror()) {
+			postnote(p, 0, buf, flag);
+			poperror();
+		}
+		qunlock(&p->debug);
+		psdecref(p);
+	}
+}
+
+Pgrp*
+newpgrp(void)
+{
+	Pgrp *p;
+
+	p = smalloc(sizeof(Pgrp));
+	p->ref = 1;
+	p->pgrpid = incref(&pgrpid);
+	return p;
+}
+
+Rgrp*
+newrgrp(void)
+{
+	Rgrp *r;
+
+	r = smalloc(sizeof(Rgrp));
+	r->ref = 1;
+	return r;
+}
+
+void
+closergrp(Rgrp *r)
+{
+	if(decref(r) == 0)
+		free(r);
+}
+
+void
+closepgrp(Pgrp *p)
+{
+	Mhead **h, **e, *f, *next;
+
+	if(decref(p) != 0)
+		return;
+
+	qlock(&p->debug);
+	wlock(&p->ns);
+	p->pgrpid = -1;
+
+	e = &p->mnthash[MNTHASH];
+	for(h = p->mnthash; h < e; h++) {
+		for(f = *h; f; f = next) {
+			wlock(&f->lock);
+			cclose(f->from);
+			mountfree(f->mount);
+			f->mount = nil;
+			next = f->hash;
+			wunlock(&f->lock);
+			putmhead(f);
+		}
+	}
+	wunlock(&p->ns);
+	qunlock(&p->debug);
+	free(p);
+}
+
+void
+pgrpinsert(Mount **order, Mount *mount)
+{
+	Mount *f;
+
+	mount->order = 0;
+	if(*order == 0) {
+		*order = mount;
+		return;
+	}
+	for(f = *order; f; f = f->order) {
+		if(mount->mountid < f->mountid) {
+			mount->order = f;
+			*order = mount;
+			return;
+		}
+		order = &f->order;
+	}
+	*order = mount;
+}
+
+/*
+ * pgrpcpy MUST preserve the mountid allocation order of the parent group
+ */
+void
+pgrpcpy(Pgrp *to, Pgrp *from)
+{
+	int i;
+	Mount *n, *mount, **link, *order;
+	Mhead *f, **tom, **l, *mh;
+
+	wlock(&from->ns);
+	order = 0;
+	tom = to->mnthash;
+	for(i = 0; i < MNTHASH; i++) {
+		l = tom++;
+		for(f = from->mnthash[i]; f; f = f->hash) {
+			rlock(&f->lock);
+			mh = newmhead(f->from);
+			*l = mh;
+			l = &mh->hash;
+			link = &mh->mount;
+			for(mount = f->mount; mount != nil; mount = mount->next) {
+				n = newmount(mh, mount->to, mount->mflag, mount->spec);
+				mount->copy = n;
+				pgrpinsert(&order, mount);
+				*link = n;
+				link = &n->next;
+			}
+			runlock(&f->lock);
+		}
+	}
+	/*
+	 * Allocate mount ids in the same sequence as the parent group
+	 */
+	lock(&mountid);
+	for(mount = order; mount != nil; mount = mount->order)
+		mount->copy->mountid = mountid.ref++;
+	unlock(&mountid);
+	wunlock(&from->ns);
+}
+
+Fgrp*
+dupfgrp(Fgrp *f)
+{
+	Fgrp *new;
+	Chan *c;
+	int i;
+
+	new = smalloc(sizeof(Fgrp));
+	if(f == nil){
+		new->fd = smalloc(DELTAFD*sizeof(Chan*));
+		new->nfd = DELTAFD;
+		new->ref = 1;
+		return new;
+	}
+
+	lock(f);
+	/* Make new fd list shorter if possible, preserving quantization */
+	new->nfd = f->maxfd+1;
+	i = new->nfd%DELTAFD;
+	if(i != 0)
+		new->nfd += DELTAFD - i;
+	new->fd = malloc(new->nfd*sizeof(Chan*));
+	if(new->fd == nil){
+		unlock(f);
+		free(new);
+		error("no memory for fgrp");
+	}
+	new->ref = 1;
+
+	new->maxfd = f->maxfd;
+	for(i = 0; i <= f->maxfd; i++) {
+		if(c = f->fd[i]){
+			incref(c);
+			new->fd[i] = c;
+		}
+	}
+	unlock(f);
+
+	return new;
+}
+
+void
+closefgrp(Fgrp *f)
+{
+	int i;
+	Chan *c;
+
+	if(f == 0)
+		return;
+
+	if(decref(f) != 0)
+		return;
+
+	/*
+	 * If we get into trouble, forceclosefgrp
+	 * will bail us out.
+	 */
+	up->closingfgrp = f;
+	for(i = 0; i <= f->maxfd; i++){
+		if(c = f->fd[i]){
+			f->fd[i] = nil;
+			cclose(c);
+		}
+	}
+	up->closingfgrp = nil;
+
+	free(f->fd);
+	free(f);
+}
+
+/*
+ * Called from sleep because up is in the middle
+ * of closefgrp and just got a kill ctl message.
+ * This usually means that up has wedged because
+ * of some kind of deadly embrace with mntclose
+ * trying to talk to itself.  To break free, hand the
+ * unclosed channels to the close queue.  Once they
+ * are finished, the blocked cclose that we've
+ * interrupted will finish by itself.
+ */
+void
+forceclosefgrp(void)
+{
+	int i;
+	Chan *c;
+	Fgrp *f;
+
+	if(up->procctl != Proc_exitme || up->closingfgrp == nil){
+		print("bad forceclosefgrp call");
+		return;
+	}
+
+	f = up->closingfgrp;
+	for(i = 0; i <= f->maxfd; i++){
+		if(c = f->fd[i]){
+			f->fd[i] = nil;
+			ccloseq(c);
+		}
+	}
+}
+
+Mount*
+newmount(Mhead *mh, Chan *to, int flag, char *spec)
+{
+	Mount *mount;
+
+	mount = smalloc(sizeof(Mount));
+	mount->to = to;
+	mount->head = mh;
+	incref(to);
+	mount->mountid = incref(&mountid);
+	mount->mflag = flag;
+	if(spec != 0)
+		kstrdup(&mount->spec, spec);
+
+	return mount;
+}
+
+void
+mountfree(Mount *mount)
+{
+	Mount *f;
+
+	while(mount != nil) {
+		f = mount->next;
+		cclose(mount->to);
+		mount->mountid = 0;
+		free(mount->spec);
+		free(mount);
+		mount = f;
+	}
+}
+
+void
+resrcwait(char *reason)
+{
+	ulong now;
+	char *p;
+	static ulong lastwhine;
+
+	if(up == nil)
+		panic("resrcwait");
+
+	p = up->psstate;
+	if(reason) {
+		up->psstate = reason;
+		now = seconds();
+		/* don't tie up the console with complaints */
+		if(now - lastwhine > Whinesecs) {
+			lastwhine = now;
+			print("%s\n", reason);
+		}
+	}
+
+	tsleep(&up->sleep, return0, 0, 300);
+	up->psstate = p;
+}
+/* ---- portclock.c ---- */
+enum {
+	Maxtimerloops = 20*1000,
+};
+
+struct Timers
+{
+	Lock;
+	Timer	*head;
+};
+
+static Timers timers[MACHMAX];
+static int timersinited;
+
+ulong intrcount[MACHMAX];
+ulong fcallcount[MACHMAX];
+
+static vlong
+tadd(Timers *tt, Timer *nt)
+{
+	vlong when;
+	Timer *t, **last;
+
+	/* Called with tt locked */
+	assert(nt->tt == nil);
+	switch(nt->tmode){
+	default:
+		panic("timer");
+		break;
+	case Trelative:
+		if(nt->tns <= 0)
+			nt->tns = 1;
+		nt->twhen = fastticks(nil) + ns2fastticks(nt->tns);
+		break;
+	case Tperiodic:
+		/*
+		 * Periodic timers must have a period of at least 100µs.
+		 */
+		assert(nt->tns >= 100000);
+		if(nt->twhen == 0){
+			/*
+			 * Look for another timer at the
+			 * same frequency for combining.
+			 */
+			for(t = tt->head; t; t = t->tnext){
+				if(t->tmode == Tperiodic && t->tns == nt->tns)
+					break;
+			}
+			if(t)
+				nt->twhen = t->twhen;
+			else
+				nt->twhen = fastticks(nil);
+		}
+
+		/*
+		 * The new time must be in the future.
+		 * ns2fastticks() can return 0 if the tod clock
+		 * has been adjusted by, e.g. timesync.
+		 */
+		when = ns2fastticks(nt->tns);
+		if(when == 0)
+			when = 1;
+		nt->twhen += when;
+		break;
+	}
+
+	for(last = &tt->head; t = *last; last = &t->tnext){
+		if(t->twhen > nt->twhen)
+			break;
+	}
+	nt->tnext = *last;
+	*last = nt;
+	nt->tt = tt;
+	if(last == &tt->head)
+		return nt->twhen;
+	return 0;
+}
+
+static vlong
+tdel(Timer *dt)
+{
+	Timer *t, **last;
+	Timers *tt;
+
+	tt = dt->tt;
+	if(tt == nil)
+		return 0;
+	for(last = &tt->head; t = *last; last = &t->tnext){
+		if(t == dt){
+			assert(dt->tt);
+			dt->tt = nil;
+			*last = t->tnext;
+			break;
+		}
+	}
+	if(last == &tt->head && tt->head)
+		return tt->head->twhen;
+	return 0;
+}
+
+/* add or modify a timer */
+void
+timeradd(Timer *nt)
+{
+	Timers *tt;
+	vlong when;
+
+	/* Must lock Timer struct before Timers struct */
+	ilock(nt);
+	if(tt = nt->tt){
+		ilock(tt);
+		tdel(nt);
+		iunlock(tt);
+	}
+	tt = &timers[m->machno];
+	ilock(tt);
+	when = tadd(tt, nt);
+	if(when)
+		timerset(when);
+	iunlock(tt);
+	iunlock(nt);
+}
+
+
+void
+timerdel(Timer *dt)
+{
+	Timers *tt;
+	vlong when;
+
+	ilock(dt);
+	if(tt = dt->tt){
+		ilock(tt);
+		when = tdel(dt);
+		if(when && tt == &timers[m->machno])
+			timerset(tt->head->twhen);
+		iunlock(tt);
+	}
+	iunlock(dt);
+}
+
+void
+hzclock(Ureg *ur)
+{
+	uintptr pc;
+
+	m->ticks++;
+	if(m->machno == 0)
+		sys->ticks = m->ticks;
+
+	pc = userpc(ur);
+	if(m->proc)
+		m->proc->pc = pc;
+
+	if(m->mmuflush){
+		if(up)
+			mmuflush();
+		m->mmuflush = 0;
+	}
+
+	accounttime();
+	kmapinval();
+
+	if(kproftimer != nil)
+		kproftimer(pc);
+
+	if((active.machs&(1<<m->machno)) == 0)
+		return;
+
+	if(active.exiting) {
+		iprint("someone's exiting\n");
+		exit(0);
+	}
+
+	checkalarms();
+
+	if(up && up->state == Running)
+		hzsched();	/* in proc.c */
+}
+
+void
+timerintr(Ureg *u, Tval)
+{
+	Timer *t;
+	Timers *tt;
+	vlong when, now;
+	int count, callhzclock;
+
+	intrcount[m->machno]++;
+	callhzclock = 0;
+	tt = &timers[m->machno];
+	now = fastticks(nil);
+	if(now == 0)
+		panic("timerintr: zero fastticks()");
+	ilock(tt);
+	count = Maxtimerloops;
+	while((t = tt->head) != nil){
+		/*
+		 * No need to ilock t here: any manipulation of t
+		 * requires tdel(t) and this must be done with a
+		 * lock to tt held.  We have tt, so the tdel will
+		 * wait until we're done
+		 */
+		when = t->twhen;
+		if(when > now){
+			timerset(when);
+			iunlock(tt);
+			if(callhzclock)
+				hzclock(u);
+			return;
+		}
+		tt->head = t->tnext;
+		assert(t->tt == tt);
+		t->tt = nil;
+		fcallcount[m->machno]++;
+		iunlock(tt);
+		if(t->tf)
+			(*t->tf)(u, t);
+		else
+			callhzclock++;
+		ilock(tt);
+		if(t->tmode == Tperiodic)
+			tadd(tt, t);
+		if (--count <= 0) {
+			count = Maxtimerloops;
+			iprint("timerintr: probably stuck in while loop; "
+				"scrutinise clock.c or use faster cycle "
+				"counter\n");
+		}
+	}
+	iunlock(tt);
+}
+
+void
+timersinit(void)
+{
+	Timer *t;
+
+	/*
+	 * T->tf == nil means the HZ clock for this processor.
+	 */
+	timersinited = 1;
+	todinit();
+	t = malloc(sizeof(*t));
+	if(t == nil)
+		error(Enomem);
+	t->tmode = Tperiodic;
+	t->tt = nil;
+	t->tns = 1000000000/HZ;
+	t->tf = nil;
+	timeradd(t);
+}
+
+Timer*
+addclock0link(void (*f)(void), int ms)
+{
+	Timer *nt;
+	vlong when;
+
+	if(!timersinited)
+		panic("addclock0link: timersinit not called yet");
+	/* Synchronize to hztimer if ms is 0 */
+	nt = malloc(sizeof(Timer));
+	if(nt == nil)
+		error(Enomem);
+	if(ms == 0)
+		ms = 1000/HZ;
+	nt->tns = (vlong)ms*1000000LL;
+	nt->tmode = Tperiodic;
+	nt->tt = nil;
+	nt->tf = (void (*)(Ureg*, Timer*))f;
+
+	ilock(&timers[0]);
+	when = tadd(&timers[0], nt);
+	if(when)
+		timerset(when);
+	iunlock(&timers[0]);
+	return nt;
+}
+
+/*
+ *  This tk2ms avoids overflows that the macro version is prone to.
+ *  It is a LOT slower so shouldn't be used if you're just converting
+ *  a delta.
+ */
+ulong
+tk2ms(ulong ticks)
+{
+	uvlong t, hz;
+
+	t = ticks;
+	hz = HZ;
+	t *= 1000L;
+	t = t/hz;
+	ticks = t;
+	return ticks;
+}
+
+ulong
+ms2tk(ulong ms)
+{
+	/* avoid overflows at the cost of precision */
+	if(ms >= 1000000000/HZ)
+		return (ms/1000)*HZ;
+	return (ms*HZ+500)/1000;
+}
+/* ---- proc.c ---- */
 int	nrdy;
 Ref	noteidalloc;
 
@@ -1551,3 +2175,588 @@ accounttime(void)
 	m->load = (m->load*(HZ-1)+n)/HZ;
 }
 
+/* ---- sysauth.c ---- */
+/*
+ *  PeteleOS is a single-user system: the one user is glenda.
+ *  eve is a constant, iseve() is always true, and the user
+ *  cannot be changed at run time (see userwrite/hostownerwrite).
+ */
+char	*eve = "glenda";
+char	hostdomain[DOMLEN];
+
+int
+iseve(void)
+{
+	return 1;
+}
+
+void
+sysfversion(Ar0* ar0, va_list list)
+{
+	Chan *c;
+	char *version;
+	int fd;
+	u32int msize;
+	usize nversion;
+
+	/*
+	 * int fversion(int fd, int bufsize, char *version, int nversion);
+	 * should be
+	 * usize fversion(int fd, u32int msize, char *version, usize nversion);
+	 */
+	fd = va_arg(list, int);
+	msize = va_arg(list, u32int);
+	version = va_arg(list, char*);
+	nversion = va_arg(list, usize);
+	version = validaddr(version, nversion, 1);
+	/* check there's a NUL in the version string */
+	if(nversion == 0 || memchr(version, 0, nversion) == nil)
+		error(Ebadarg);
+
+	c = fdtochan(fd, ORDWR, 0, 1);
+	if(waserror()){
+		cclose(c);
+		nexterror();
+	}
+
+	ar0->u = mntversion(c, msize, version, nversion);
+
+	cclose(c);
+	poperror();
+}
+
+void
+sys_fsession(Ar0* ar0, va_list list)
+{
+	int fd;
+	char *trbuf;
+
+	/*
+	 * int fsession(int fd, char trbuf[TICKREQLEN]);
+	 *
+	 * Deprecated; backwards compatibility only.
+	 */
+	fd = va_arg(list, int);
+	trbuf = va_arg(list, char*);
+
+	USED(fd);
+	trbuf = validaddr(trbuf, 1, 1);
+	*trbuf = '\0';
+
+	ar0->i = 0;
+}
+
+void
+sysfauth(Ar0* ar0, va_list list)
+{
+	Chan *c, *ac;
+	char *aname;
+	int fd;
+
+	/*
+	 * int fauth(int fd, char *aname);
+	 */
+	fd = va_arg(list, int);
+	aname = va_arg(list, char*);
+
+	aname = validaddr(aname, 1, 0);
+	aname = validnamedup(aname, 1);
+	if(waserror()){
+		free(aname);
+		nexterror();
+	}
+	c = fdtochan(fd, ORDWR, 0, 1);
+	if(waserror()){
+		cclose(c);
+		nexterror();
+	}
+
+	ac = mntauth(c, aname);
+	/* at this point ac is responsible for keeping c alive */
+	cclose(c);
+	poperror();	/* c */
+	free(aname);
+	poperror();	/* aname */
+
+	if(waserror()){
+		cclose(ac);
+		nexterror();
+	}
+
+	fd = newfd(ac);
+	if(fd < 0)
+		error(Enofd);
+	poperror();	/* ac */
+
+	/* always mark it close on exec */
+	ac->flag |= CCEXEC;
+
+	ar0->i = fd;
+}
+
+/*
+ *  called by devcons() for user device
+ *
+ *  single-user system: the user cannot be changed, not even to none
+ */
+long
+userwrite(char* a, long n)
+{
+	USED(a);
+	USED(n);
+	error(Eperm);
+	return 0;
+}
+
+/*
+ *  called by devcons() for host owner/domain
+ *
+ *  writing hostowner also sets user
+ */
+long
+hostownerwrite(char* a, long n)
+{
+	char buf[128];
+
+	if(!iseve())
+		error(Eperm);
+	if(n <= 0 || n >= sizeof buf)
+		error(Ebadarg);
+	memmove(buf, a, n);
+	buf[n] = 0;
+
+	if(strcmp(buf, eve) != 0)
+		error(Eperm);
+	kstrdup(&up->user, buf);
+	up->basepri = PriNormal;
+
+	return n;
+}
+
+long
+hostdomainwrite(char* a, long n)
+{
+	char buf[DOMLEN];
+
+	if(!iseve())
+		error(Eperm);
+	if(n >= DOMLEN)
+		error(Ebadarg);
+	memset(buf, 0, DOMLEN);
+	strncpy(buf, a, n);
+	if(buf[0] == 0)
+		error(Ebadarg);
+	memmove(hostdomain, buf, DOMLEN);
+
+	return n;
+}
+/* ---- syscallfmt.c ---- */
+/*
+ * Print functions for system call tracing.
+ */
+static void
+fmtrwdata(Fmt* f, char* a, int n, char* suffix)
+{
+	int i;
+	char *t;
+
+	if(a == nil){
+		fmtprint(f, "0x0%s", suffix);
+		return;
+	}
+	a = validaddr(a, n, 0);
+	t = smalloc(n+1);
+	for(i = 0; i < n; i++){
+		if(a[i] > 0x20 && a[i] < 0x7f)
+			t[i] = a[i];
+		else
+			t[i] = '.';
+	}
+
+	fmtprint(f, " %#p/\"%s\"%s", a, t, suffix);
+	free(t);
+}
+
+static void
+fmtuserstring(Fmt* f, char* a, char* suffix)
+{
+	int n;
+	char *t;
+
+	if(a == nil){
+		fmtprint(f, "0/\"\"%s", suffix);
+		return;
+	}
+	a = validaddr(a, 1, 0);
+	n = ((char*)vmemchr(a, 0, 0x7fffffff) - a) + 1;
+	t = smalloc(n+1);
+	memmove(t, a, n);
+	t[n] = 0;
+	fmtprint(f, "%#p/\"%s\"%s", a, t, suffix);
+	free(t);
+}
+
+/*
+ */
+void
+syscallfmt(int syscallno, va_list list)
+{
+	long l;
+	Fmt fmt;
+	void *v;
+	vlong vl;
+	uintptr p;
+	int i[2], len;
+	char *a, **argv;
+
+	fmtstrinit(&fmt);
+	fmtprint(&fmt, "%d %s ", up->pid, up->text);
+
+	if(syscallno > nsyscall)
+		fmtprint(&fmt, " %d ", syscallno);
+	else
+		fmtprint(&fmt, "%s ", systab[syscallno].n);
+
+	if(up->syscalltrace != nil)
+		free(up->syscalltrace);
+
+	switch(syscallno){
+	case SYSR1:
+		p = va_arg(list, uintptr);
+		fmtprint(&fmt, "%#p", p);
+		break;
+	case _ERRSTR:					/* deprecated */
+	case CHDIR:
+	case EXITS:
+	case REMOVE:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, "");
+		break;
+	case BIND:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux",  i[0]);
+		break;
+	case CLOSE:
+	case NOTED:
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%d", i[0]);
+		break;
+	case DUP:
+		i[0] = va_arg(list, int);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%d %d", i[0], i[1]);
+		break;
+	case ALARM:
+		l = va_arg(list, unsigned long);
+		fmtprint(&fmt, "%#lud ", l);
+		break;
+	case EXEC:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, "");
+		argv = va_arg(list, char**);
+		evenaddr(PTR2UINT(argv));
+		for(;;){
+			a = *(char**)validaddr(argv, sizeof(char**), 0);
+			if(a == nil)
+				break;
+			fmtprint(&fmt, " ");
+			fmtuserstring(&fmt, a, "");
+			argv++;
+		}
+		break;
+	case _FSESSION:					/* deprecated */
+	case _FSTAT:					/* deprecated */
+	case _FWSTAT:					/* obsolete */
+		i[0] = va_arg(list, int);
+		a = va_arg(list, char*);
+		fmtprint(&fmt, "%d %#p", i[0], a);
+		break;
+	case FAUTH:
+		i[0] = va_arg(list, int);
+		a = va_arg(list, char*);
+		fmtprint(&fmt, "%d", i[0]);
+		fmtuserstring(&fmt, a, "");
+		break;
+	case SEGBRK:
+	case RENDEZVOUS:
+		v = va_arg(list, void*);
+		fmtprint(&fmt, "%#p ", v);
+		v = va_arg(list, void*);
+		fmtprint(&fmt, "%#p", v);
+		break;
+	case _MOUNT:					/* deprecated */
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%d ", i[0]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux ", i[0]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, "");
+		break;
+	case OPEN:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux", i[0]);
+		break;
+	case OSEEK:					/* deprecated */
+		i[0] = va_arg(list, int);
+		l = va_arg(list, long);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%d %ld %d", i[0], l, i[1]);
+		break;
+	case SLEEP:
+		l = va_arg(list, long);
+		fmtprint(&fmt, "%ld", l);
+		break;
+	case _STAT:					/* obsolete */
+	case _WSTAT:					/* obsolete */
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		a = va_arg(list, char*);
+		fmtprint(&fmt, "%#p", a);
+		break;
+	case RFORK:
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux", i[0]);
+		break;
+	case PIPE:
+	case BRK_:
+		v = va_arg(list, int*);
+		fmtprint(&fmt, "%#p", v);
+		break;
+	case CREATE:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		i[0] = va_arg(list, int);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux %#ux", i[0], i[1]);
+		break;
+	case FD2PATH:
+	case FSTAT:
+	case FWSTAT:
+		i[0] = va_arg(list, int);
+		a = va_arg(list, char*);
+		l = va_arg(list, unsigned long);
+		fmtprint(&fmt, "%d %#p %lud", i[0], a, l);
+		break;
+	case NOTIFY:
+	case SEGDETACH:
+	case _WAIT:					/* deprecated */
+		v = va_arg(list, void*);
+		fmtprint(&fmt, "%#p", v);
+		break;
+	case SEGATTACH:
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%d ", i[0]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		/*FALLTHROUGH*/
+	case SEGFREE:
+	case SEGFLUSH:
+		v = va_arg(list, void*);
+		l = va_arg(list, unsigned long);
+		fmtprint(&fmt, "%#p %lud", v, l);
+		break;
+	case UNMOUNT:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, "");
+		break;
+	case SEMACQUIRE:
+	case SEMRELEASE:
+		v = va_arg(list, int*);
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#p %d", v, i[0]);
+		break;
+	case TSEMACQUIRE:
+		v = va_arg(list, long*);
+		l = va_arg(list, ulong);
+		fmtprint(&fmt, "%#p %ld", v, l);
+		break;
+	case SEEK:
+		v = va_arg(list, vlong*);
+		i[0] = va_arg(list, int);
+		vl = va_arg(list, vlong);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%#p %d %#llux %d", v, i[0], vl, i[1]);
+		break;
+	case FVERSION:
+		i[0] = va_arg(list, int);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%d %d ", i[0], i[1]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		l = va_arg(list, unsigned long);
+		fmtprint(&fmt, "%lud", l);
+		break;
+	case WSTAT:
+	case STAT:
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		/*FALLTHROUGH*/
+	case ERRSTR:
+	case AWAIT:
+		a = va_arg(list, char*);
+		l = va_arg(list, unsigned long);
+		fmtprint(&fmt, "%#p %lud", a, l);
+		break;
+	case MOUNT:
+		i[0] = va_arg(list, int);
+		i[1] = va_arg(list, int);
+		fmtprint(&fmt, "%d %d ", i[0], i[1]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, " ");
+		i[0] = va_arg(list, int);
+		fmtprint(&fmt, "%#ux ", i[0]);
+		a = va_arg(list, char*);
+		fmtuserstring(&fmt, a, "");
+		break;
+	case _READ:					/* deprecated */
+	case PREAD:
+		i[0] = va_arg(list, int);
+		v = va_arg(list, void*);
+		l = va_arg(list, long);
+		fmtprint(&fmt, "%d %#p %ld", i[0], v, l);
+		if(syscallno == PREAD){
+			vl = va_arg(list, vlong);
+			fmtprint(&fmt, " %lld", vl);
+		}
+		break;
+	case _WRITE:					/* deprecated */
+	case PWRITE:
+		i[0] = va_arg(list, int);
+		v = va_arg(list, void*);
+		l = va_arg(list, long);
+		fmtprint(&fmt, "%d ", i[0]);
+		len = MIN(l, 64);
+		fmtrwdata(&fmt, v, len, " ");
+		fmtprint(&fmt, "%ld", l);
+		if(syscallno == PWRITE){
+			vl = va_arg(list, vlong);
+			fmtprint(&fmt, " %lld", vl);
+		}
+		break;
+	case NSEC:
+		/* compilers on 32-bit systems insert &ret as only argument */
+		if (sizeof(void *) < sizeof(vlong))
+			fmtprint(&fmt, "%#p", va_arg(list, vlong*));
+		break;
+	}
+	up->syscalltrace = fmtstrflush(&fmt);
+}
+
+void
+sysretfmt(int syscallno, va_list list, Ar0* ar0, uvlong start, uvlong stop)
+{
+	long l;
+	void* v;
+	Fmt fmt;
+	vlong vl;
+	int i, len;
+	char *a, *errstr;
+
+	fmtstrinit(&fmt);
+
+	if(up->syscalltrace)
+		free(up->syscalltrace);
+
+	errstr = "\"\"";
+	switch(syscallno){
+	default:
+		if(ar0->i == -1)
+			errstr = up->syserrstr;
+		fmtprint(&fmt, " = %d", (int)ar0->i);
+		break;
+	case ALARM:
+	case _WRITE:
+	case PWRITE:
+		if(ar0->l == -1)
+			errstr = up->syserrstr;
+		fmtprint(&fmt, " = %ld", (long)ar0->l);
+		break;
+	case NSEC:
+		fmtprint(&fmt, " = %lld", ar0->vl);
+		break;
+	case EXEC:
+	case SEGBRK:
+	case SEGATTACH:
+	case RENDEZVOUS:
+		if(ar0->v == (void*)-1)
+			errstr = up->syserrstr;
+		fmtprint(&fmt, " = %#p", ar0->v);
+		break;
+	case AWAIT:
+		a = va_arg(list, char*);
+		l = va_arg(list, unsigned long);
+		if(ar0->i > 0){
+			fmtuserstring(&fmt, a, " ");
+			fmtprint(&fmt, "%lud = %d", l, (int)ar0->i);
+		}
+		else{
+			fmtprint(&fmt, "%#p/\"\" %lud = %d", a, l, (int)ar0->i);
+			errstr = up->syserrstr;
+		}
+		break;
+	case _ERRSTR:
+	case ERRSTR:
+		a = va_arg(list, char*);
+		if(syscallno == _ERRSTR)
+			l = 64;
+		else
+			l = va_arg(list, unsigned long);
+		if(ar0->i > 0){
+			fmtuserstring(&fmt, a, " ");
+			fmtprint(&fmt, "%lud = %d", l, (int)ar0->i);
+		}
+		else{
+			fmtprint(&fmt, "\"\" %lud = %d", l, (int)ar0->i);
+			errstr = up->syserrstr;
+		}
+		break;
+	case FD2PATH:
+		i = va_arg(list, int);
+		USED(i);
+		a = va_arg(list, char*);
+		l = va_arg(list, unsigned long);
+		if(ar0->i > 0){
+			fmtuserstring(&fmt, a, " ");
+			fmtprint(&fmt, "%lud = %d", l, (int)ar0->i);
+		}
+		else{
+			fmtprint(&fmt, "\"\" %lud = %d", l, (int)ar0->i);
+			errstr = up->syserrstr;
+		}
+		break;
+	case _READ:
+	case PREAD:
+		i = va_arg(list, int);
+		USED(i);
+		v = va_arg(list, void*);
+		l = va_arg(list, long);
+		if(ar0->l > 0){
+			len = MIN(ar0->l, 64);
+			fmtrwdata(&fmt, v, len, "");
+		}
+		else{
+			fmtprint(&fmt, "/\"\"");
+			errstr = up->syserrstr;
+		}
+		fmtprint(&fmt, " %ld", l);
+		if(syscallno == PREAD){
+			vl = va_arg(list, vlong);
+			fmtprint(&fmt, " %lld", vl);
+		}
+		fmtprint(&fmt, " = %d", (int)ar0->i);
+		break;
+	}
+	fmtprint(&fmt, " %s %#llud %#llud\n", errstr, start, stop);
+
+	up->syscalltrace = fmtstrflush(&fmt);
+}

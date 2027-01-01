@@ -29,7 +29,7 @@ $BOOTFILES:	$BOOTDIR/boot.h
 %.$O:	$BOOTDIR/%.c
 	$CC -I$BOOTDIR $CFLAGS $BOOTDIR/$stem.c
 
-boot$CONF.out: ../mk/parse $CONF print.$O $BOOTDIR/boot.c $BOOTLIB
+boot$CONF.out: ../mk/parse $CONF kern_chan_console_fault.$O $BOOTDIR/boot.c $BOOTLIB
 	awk -f ../mk/parse -- -mkbootconf $CONF > boot$CONF.c
 	$CC $CFLAGS boot$CONF.c
 	$CC $CFLAGS ../boot/printstub.c

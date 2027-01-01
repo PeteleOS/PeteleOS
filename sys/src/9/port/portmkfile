@@ -65,10 +65,7 @@ errstr.h:	../port/mkerrstr ../port/error.h
 %.db:		main.$O
 	$CC -s$stem main.c | dbfmt > $stem.db
 
-alloc.$O:	/sys/include/pool.h
-random.$O:	/sys/include/libsec.h
 devmnt.$O:	/sys/include/fcall.h
-proc.$O:	errstr.h
 devroot.$O:	errstr.h
 devaoe.$O:	/$objtype/include/ureg.h
 devfs.$O:	/$objtype/include/ureg.h
@@ -89,9 +86,13 @@ thwack.$O:	../port/thwack.h
 unthwack.$O:	../port/thwack.h
 devsdp.$O:	../port/thwack.h
 devproc.$O sysproc.$O:	/sys/include/tos.h
-devproc.$O edf.$O proc.$O: /sys/include/trace.h
+devproc.$O:	/sys/include/trace.h
+bcm_kern_memory_process.$O:	/sys/include/pool.h /sys/include/authsrv.h
+bcm_kern_chan_sched.$O:	../port/edf.h /sys/include/trace.h /sys/include/libsec.h
+bcm_kern_proc_segment.$O:	../port/edf.h errstr.h /sys/include/trace.h /sys/include/a.out.h /sys/src/libmach/elf.h
+bcm_kern_queue_swap.$O:	/$objtype/include/ureg.h /sys/src/libc/9syscall/sys.h
 
-boot$CONF.out: $CONF print.$O $BOOTDIR/boot.c $BOOTLIB
+boot$CONF.out: $CONF bcm_kern_memory_process.$O $BOOTDIR/boot.c $BOOTLIB
 	$BOOTDIR/mkboot $CONF > boot$CONF.c
 	$CC $CFLAGS boot$CONF.c
 	$CC $CFLAGS ../boot/printstub.c
