@@ -2,24 +2,7 @@
 
 LIB=/$objtype/lib/libbio.a
 OFILES=\
-	bbuffered.$O\
-	bfildes.$O\
-	bflush.$O\
-	bgetrune.$O\
-	bgetc.$O\
-	bgetd.$O\
-	binit.$O\
-	boffset.$O\
-	bprint.$O\
-	bputrune.$O\
-	bputc.$O\
-	brdline.$O\
-	brdstr.$O\
-	bread.$O\
-	bseek.$O\
-	bwrite.$O\
-	bvprint.$O\
-
+	bio_buffered_io.$O
 HFILES=/sys/include/bio.h
 
 UPDATE=\

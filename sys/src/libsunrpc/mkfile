@@ -1,25 +1,13 @@
 </$objtype/mkfile
 
 PROTO=\
-	mount3.$O\
-	nfs3.$O\
-	portmap.$O\
-
+	nfs3.$O
 OFILES=\
-	authunix.$O\
-	client.$O\
+	sunrpc_client_server.$O\
 	emalloc.$O\
-	error.$O\
-	fd.$O\
-	fmt.$O\
-	net.$O\
-	prog.$O\
-	rpc.$O\
-	server.$O\
-	suncall.$O\
+	sunrpc_net_portmap.$O\
 	udp.$O\
-	$PROTO\
-
+	$PROTO
 HFILES=\
 	/sys/include/sunrpc.h\
 
@@ -27,4 +15,4 @@ LIB=/$objtype/lib/libsunrpc.a
 
 </sys/src/cmd/mksyslib
 
-mount3.$O: /sys/include/nfs3.h
+sunrpc_client_server.$O: /sys/include/nfs3.h

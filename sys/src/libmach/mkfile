@@ -3,23 +3,14 @@
 LIB=/$objtype/lib/libmach.a
 FILES=\
 	executable\
-	map\
-	obj\
-	swap\
+	mach_objects_amd64\
 	sym\
 	access\
-	machdata\
-	setmach\
-	6\
-	7\
-	j\
-	7db\
-	8db\
-	idb\
+	mach_arm64_debug\
+	mach_riscv64_debug\
 	6obj\
 	7obj\
-	jobj\
-
+	jobj
 HFILES=/sys/include/mach.h elf.h obj.h
 
 CFILES=${FILES:%=%.c}
@@ -38,4 +29,5 @@ CFLAGS=$CFLAGS -I/sys/src/cmd
 6obj.$O: /sys/src/cmd/6c/6.out.h
 7obj.$O: /sys/src/cmd/7c/7.out.h
 jobj.$O: /sys/src/cmd/jc/j.out.h
-idb.$O: /sys/src/cmd/jc/j.out.h /sys/src/cmd/jc/enam.c
+
+mach_objects_amd64.$O: /sys/src/cmd/jc/j.out.h /sys/src/cmd/jc/enam.c

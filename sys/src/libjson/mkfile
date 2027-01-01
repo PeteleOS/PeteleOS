@@ -2,8 +2,7 @@
 
 LIB=/$objtype/lib/libjson.a
 OFILES=\
-	json.$O\
-	printjson.$O
+	json_parse_print.$O
 
 HFILES=\
 	/sys/include/json.h

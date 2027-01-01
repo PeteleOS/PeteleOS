@@ -2,18 +2,9 @@
 
 LIB=/$objtype/lib/libflate.a
 OFILES=\
-	deflate.$O\
-	deflatezlib.$O\
-	deflateblock.$O\
-	deflatezlibblock.$O\
-	inflate.$O\
-	inflatezlib.$O\
-	inflateblock.$O\
-	inflatezlibblock.$O\
-	flateerr.$O\
-	crc.$O\
-	adler.$O\
-
+	flate_compress_checksum.$O\
+	flate_decompress.$O\
+	inflatezlibblock.$O
 HFILES=\
 	/sys/include/flate.h\
 	zlib.h\

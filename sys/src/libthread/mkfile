@@ -5,60 +5,23 @@ LIB=/$objtype/lib/libthread.a
 OFILES=\
 	$objtype.$O\
 	channel.$O\
-	chanprint.$O\
-	create.$O\
-	debug.$O\
-	dial.$O\
-	exec.$O\
-	exit.$O\
-	id.$O\
-	iocall.$O\
-	ioclose.$O\
-	iodial.$O\
-	ioopen.$O\
-	ioproc.$O\
-	ioread.$O\
-	ioreadn.$O\
-	iosleep.$O\
-	iowrite.$O\
-	kill.$O\
-	lib.$O\
+	thread_process_io.$O\
 	main.$O\
 	note.$O\
 	ref.$O\
-	rendez.$O\
-	sched.$O\
-
+	sched.$O
 CFILES=\
 	amd64.c\
 	arm64.c\
 	riscv64.c\
 	channel.c\
-	chanprint.c\
-	create.c\
-	debug.c\
-	dial.c\
+	thread_process_io.c\
 	example.c\
-	exec.c\
-	exit.c\
-	id.c\
-	iocall.c\
-	ioclose.c\
-	iodial.c\
-	ioopen.c\
-	ioproc.c\
-	ioread.c\
-	ioreadn.c\
-	iowrite.c\
-	kill.c\
-	lib.c\
 	main.c\
 	note.c\
-	rendez.c\
 	sched.c\
 	test.c\
-	tprimes.c\
-
+	tprimes.c
 HFILES=\
 	/sys/include/thread.h\
 	threadimpl.h\

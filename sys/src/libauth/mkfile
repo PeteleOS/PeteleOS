@@ -2,38 +2,15 @@
 
 LIB=/$objtype/lib/libauth.a
 OFILES=\
-	_asgetticket.$O\
-	_asrdresp.$O\
-	amount.$O\
-	amount_getkey.$O\
-	attr.$O\
-	auth_attr.$O\
-	auth_challenge.$O\
-	auth_chuid.$O\
-	authdial.$O\
-	auth_getkey.$O\
-	auth_getuserpasswd.$O\
-	auth_proxy.$O\
-	auth_respond.$O\
-	auth_rpc.$O\
-	auth_userpasswd.$O\
-	auth_wep.$O\
+	auth_client_core.$O\
+	auth_proxy_dialogue.$O\
+	auth_server_reply.$O\
 	convA2M.$O\
 	convM2A.$O\
-	convM2PR.$O\
 	convM2T.$O\
-	convM2TR.$O\
-	convPR2M.$O\
 	convT2M.$O\
 	convTR2M.$O\
-	login.$O\
-	newns.$O\
-	nvcsum.$O\
-	noworld.$O\
-	opasstokey.$O\
-	passtokey.$O\
-	readnvram.$O\
-
+	passtokey.$O
 HFILES=\
 	/sys/include/auth.h\
 	authlocal.h\
