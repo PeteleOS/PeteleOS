@@ -89,7 +89,7 @@ devproc.$O sysproc.$O:	/sys/include/tos.h
 devproc.$O:	/sys/include/trace.h
 bcm_kern_memory_process.$O:	/sys/include/pool.h /sys/include/authsrv.h
 bcm_kern_chan_sched.$O:	../port/edf.h /sys/include/trace.h /sys/include/libsec.h
-bcm_kern_proc_segment.$O:	../port/edf.h errstr.h /sys/include/trace.h /sys/include/a.out.h /sys/src/libmach/elf.h
+bcm_kern_proc_segment.$O:	../port/edf.h errstr.h /sys/include/trace.h /sys/include/a.out.h
 bcm_kern_queue_swap.$O:	/$objtype/include/ureg.h /sys/src/libc/9syscall/sys.h
 
 boot$CONF.out: $CONF bcm_kern_memory_process.$O $BOOTDIR/boot.c $BOOTLIB

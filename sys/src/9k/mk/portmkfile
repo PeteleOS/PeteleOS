@@ -63,7 +63,7 @@ sysproc.$O:	/sys/include/a.out.h
 kern_chan_console_fault.$O:	../port/kern_chan_console_fault.c ../port/error.h ../port/latin1.h
 	$CC $CFLAGS ../port/kern_chan_console_fault.c
 
-kern_memory_scheduling.$O:	../port/kern_memory_scheduling.c ../port/error.h ../port/edf.h /sys/include/trace.h /sys/include/a.out.h /sys/src/libmach/elf.h
+kern_memory_scheduling.$O:	../port/kern_memory_scheduling.c ../port/error.h ../port/edf.h /sys/include/trace.h /sys/include/a.out.h
 	$CC $CFLAGS ../port/kern_memory_scheduling.c
 
 kern_process_auth.$O:	../port/kern_process_auth.c ../port/error.h ../port/edf.h errstr.h /$objtype/include/ureg.h /sys/include/trace.h /sys/include/authsrv.h /sys/src/libc/9syscall/sys.h /sys/include/ptrace.h
