@@ -36,5 +36,5 @@ UPDATE=\
 
 </sys/src/cmd/mkmany
 
-$O.factotum: $FOFILES
+$O.factotum: $FOFILES $LIB
 	$LD -o $target $prereq
