@@ -1,9 +1,6 @@
 #include "os.h"
 #include <mp.h>
 #include <libsec.h>
-#include	<u.h>
-#include	<libc.h>
-#include	<libsec.h>
 #include <u.h>
 #include <libc.h>
 

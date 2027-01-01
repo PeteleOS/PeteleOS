@@ -1,8 +1,4 @@
-PeteleOS is a simple, single-user personal operating system:
-a trimmed Plan 9 terminal kernel (amd64, plus an arm64 build)
-for the one user `glenda`. There is no CPU server, no auth
-server, no window system (rio), and no APE. The README and
-project-specific manpages describe the supported setup and boot path.
+PeteleOS is a simple, single-user personal operating system a trimmed Plan 9 terminal kernel for the one user `glenda`.
 
 # License
 License Information
@@ -12,7 +8,7 @@ This project contains code under different licenses.
 1. Original Plan 9 and 9legacy code
    Copyright 2021 Plan 9 Foundation
    Licensed under the MIT License.
-   See LICENSE_PLAN9FOUNDATION.
+   See LICENSE.txt.
 
 2. New code contributed by PeteleOS
    Licensed under the Blue Oak Model License 1.0.0.
