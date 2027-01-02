@@ -3,7 +3,15 @@ AFLAGS=
 all:V:	$LIB
 
 $LIB:V:	$OFILES			# force archive even when not needed
-	rm -f $LIB
+	if (test -e $LIB) {
+		for (i in `{ar t $LIB}) {
+			if (~ $i '__.*')
+				continue
+			s=`{echo $i | sed 's/\.[^.]*$//'}
+			if (! ~ $newprereq $i && ! test -e $s.c && ! test -e $s.s && ! test -e ../port/$s.c && ! test -e ../port/$s.s && ! test -e ../$objtype/$s.c && ! test -e ../$objtype/$s.s && ! test -e ../fmt/$s.c && ! test -e ../9sys/$s.c && ! test -e ../9syscall/$s.c)
+				ar d $LIB $i
+		}
+	}
 	ar vu $LIB $newprereq
 
 &:n:	&.$O

@@ -47,6 +47,12 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
+# generate the elliptic curve parameter tables from their mp source
+%.c:D:	%.mp
+	echo '#include "os.h"' > $target
+	echo '#include <mp.h>' >> $target
+	mpc $prereq >> $target
+
 $O.rsatest: rsatest.$O
 	$LD -o $target $prereq
 
