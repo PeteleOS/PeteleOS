@@ -22,24 +22,7 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
-# Inline build rules (replaces mksyslib to ensure clean archive rebuild)
-all:V:	$LIB
-
-$LIB:V:	$OFILES
-	rm -f $LIB
-	ar vu $LIB $newprereq
-
-&:n:	&.$O
-	ar vu $LIB $stem.$O
-
-%.$O:	$HFILES
-
-%.$O:	%.c
-	$CC $CFLAGS $stem.c
-
-%.$O:	%.s
-	$AS $AFLAGS $stem.s
-
+</sys/src/cmd/mksyslib
 install:V: $LIB
 
 clean:V:
@@ -47,8 +30,6 @@ clean:V:
 
 nuke:V:
 	rm -f *.[$OS] [$OS].out $CLEANFILES $LIB
-
-
 
 CFLAGS=$CFLAGS -I/sys/src/cmd
 

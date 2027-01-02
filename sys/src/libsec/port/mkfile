@@ -32,30 +32,7 @@ OFILES=	`{rc ./reduce $O $objtype $ALLOFILES}
 
 HFILES=/sys/include/libsec.h
 
-CFLAGS=$CFLAGS -I../../libmp/port
-
-UPDATE=mkfile\
-	$HFILES\
-	$CFILES\
-
-# Inline build rules (replaces mksyslib to ensure clean archive rebuild)
-all:V:	$LIB
-
-$LIB:V:	$OFILES
-	rm -f $LIB
-	ar vu $LIB $newprereq
-
-&:n:	&.$O
-	ar vu $LIB $stem.$O
-
-%.$O:	$HFILES
-
-%.$O:	%.c
-	$CC $CFLAGS $stem.c
-
-%.$O:	%.s
-	$AS $AFLAGS $stem.s
-
+</sys/src/cmd/mksyslib
 install:V: $LIB
 
 clean:V:
@@ -64,13 +41,11 @@ clean:V:
 nuke:V:
 	rm -f *.[$OS] [$OS].out $CLEANFILES $LIB
 
+CFLAGS=$CFLAGS -I../../libmp/port
 
-
-# generate the elliptic curve parameter tables from their mp source
-%.c:D:	%.mp
-	echo '#include "os.h"' > $target
-	echo '#include <mp.h>' >> $target
-	mpc $prereq >> $target
+UPDATE=mkfile\
+	$HFILES\
+	$CFILES\
 
 $O.rsatest: rsatest.$O
 	$LD -o $target $prereq

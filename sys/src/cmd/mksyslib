@@ -3,6 +3,7 @@ AFLAGS=
 all:V:	$LIB
 
 $LIB:V:	$OFILES			# force archive even when not needed
+	rm -f $LIB
 	ar vu $LIB $newprereq
 
 &:n:	&.$O
