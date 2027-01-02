@@ -2,7 +2,6 @@
 #include <libc.h>
 #include <mp.h>
 #include <libsec.h>
-#include "os.h"
 
 /* ---- aes.c ---- */
 /*
