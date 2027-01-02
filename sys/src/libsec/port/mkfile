@@ -38,11 +38,33 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
+# Inline build rules (replaces mksyslib to ensure clean archive rebuild)
+all:V:	$LIB
+
 $LIB:V:	$OFILES
 	rm -f $LIB
 	ar vu $LIB $newprereq
 
-</sys/src/cmd/mksyslib
+&:n:	&.$O
+	ar vu $LIB $stem.$O
+
+%.$O:	$HFILES
+
+%.$O:	%.c
+	$CC $CFLAGS $stem.c
+
+%.$O:	%.s
+	$AS $AFLAGS $stem.s
+
+install:V: $LIB
+
+clean:V:
+	rm -f *.[$OS] [$OS].out $CLEANFILES $LIB
+
+nuke:V:
+	rm -f *.[$OS] [$OS].out $CLEANFILES $LIB
+
+
 
 # generate the elliptic curve parameter tables from their mp source
 %.c:D:	%.mp
