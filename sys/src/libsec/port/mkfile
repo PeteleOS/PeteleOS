@@ -7,6 +7,7 @@ CFILES = des.c\
 	aes_chacha_rc4_ciphers.c\
 	blowfish_poly1305.c\
 	hmac_sha2_kdf.c\
+	hmac.c\
 	md5block.c\
 	md4_sha2wide_blocks.c\
 	sha1.c\
