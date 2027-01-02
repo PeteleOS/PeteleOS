@@ -1,4 +1,5 @@
 #include <u.h>
+#include <libc.h>
 #include <ip.h>
 #include <ctype.h>
 
