@@ -3,8 +3,12 @@ AFLAGS=
 all:V:	$LIB
 
 $LIB:V:	$OFILES			# force archive even when not needed
-	if (test -e $LIB)
-		ar d $LIB $STALE
+	if (test -e $LIB) {
+		for (i in $STALE) {
+			if (~ `{ar t $LIB} $i)
+				ar d $LIB $i
+		}
+	}
 	ar vu $LIB $newprereq
 
 &:n:	&.$O
