@@ -1,8 +1,6 @@
 #include "os.h"
 #include <mp.h>
 #include <libsec.h>
-#include <u.h>
-#include <libc.h>
 
 /* ---- genrandom.c ---- */
 typedef struct State{

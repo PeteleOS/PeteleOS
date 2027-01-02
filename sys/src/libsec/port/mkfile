@@ -38,6 +38,10 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
+$LIB:V:	$OFILES
+	rm -f $LIB
+	ar vu $LIB $newprereq
+
 </sys/src/cmd/mksyslib
 
 # generate the elliptic curve parameter tables from their mp source

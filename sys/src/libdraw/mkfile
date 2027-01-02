@@ -29,4 +29,8 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+$LIB:V:	$OFILES
+	rm -f $LIB
+	ar vu $LIB $newprereq
+
 </sys/src/cmd/mksyslib

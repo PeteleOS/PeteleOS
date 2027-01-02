@@ -13,6 +13,10 @@ UPDATE=\
 	$HFILES\
 	${OFILES:%.$O=%.c}\
 
+$LIB:V:	$OFILES
+	rm -f $LIB
+	ar vu $LIB $newprereq
+
 </sys/src/cmd/mksyslib
 
 $O.drawtime: drawtime.$O $LIB

@@ -1,7 +1,5 @@
 #include "os.h"
 #include <libsec.h>
-#include <u.h>
-#include <libc.h>
 
 /* ---- hmac.c ---- */
 /* rfc2104 */

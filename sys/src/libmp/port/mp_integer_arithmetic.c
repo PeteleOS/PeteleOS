@@ -2,8 +2,6 @@
 #include <mp.h>
 #include "dat.h"
 #include <libsec.h>
-#include <u.h>
-#include <libc.h>
 
 /* ---- mpaux.c ---- */
 static mpdigit _mptwodata[1] = { 2 };
