@@ -8,6 +8,7 @@ OFILES=\
 	draw_shapes_geometry.$O\
 	draw_fonts_text.$O\
 	draw_ui_widgets.$O\
+	draw_ui_event_widgets.$O\
 	event.$O\
 	fmt.$O\
 	draw_ui_threaded_input.$O\
