@@ -4,6 +4,7 @@ LIB=/$objtype/lib/libdraw.a
 
 OFILES=\
 	draw_image_transfer.$O\
+	draw_image_files.$O\
 	arith.$O\
 	draw_shapes_geometry.$O\
 	draw_fonts_text.$O\

@@ -3,6 +3,7 @@
 LIB=/$objtype/lib/libmemdraw.a
 OFILES=\
 	memdraw_primitives.$O\
+	memdraw_image_io.$O\
 	alloc.$O\
 	draw.$O\
 	ellipse.$O\

@@ -18,6 +18,7 @@ CFILES = des.c\
 	rsa_crypto.c\
 	x509.c\
 	x509_pem_certs.c\
+	x509_readcert.c\
 	elgamal_crypto.c\
 	tlshand.c\
 	ecc_dh_keyexchange.c\
