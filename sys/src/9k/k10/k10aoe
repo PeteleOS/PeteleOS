@@ -153,4 +153,5 @@ lib
 	libip
 	libsec
 	libmp
+	libbio
 	libc

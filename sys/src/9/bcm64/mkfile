@@ -40,6 +40,7 @@ LIB=\
 	/$objtype/lib/libip.a\
 	/$objtype/lib/libsec.a\
 	/$objtype/lib/libmp.a\
+	/$objtype/lib/libbio.a\
 	/$objtype/lib/libc.a\
 
 9:V: $p$CONF s$p$CONF
