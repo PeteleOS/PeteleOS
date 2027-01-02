@@ -80,6 +80,8 @@ install:V: /$objtype/$p$CONF
 <../port/portmkfile
 <|../port/mkbootrules $CONF
 
+CFLAGS=-FVw
+
 # NOTE: BCM/OMAP drivers (devfakertc, devusb, ethermii, kbd, mouse) now live
 # locally in bcm64/ (flattened from ../bcm and ../omap in upstream 9legacy).
 # They are built by the generic %.$O: %.c rule from ../port/portmkfile.
