@@ -12,4 +12,8 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+STALE=\
+	reject.$O\
+	yyless.$O
+
 </sys/src/cmd/mksyslib

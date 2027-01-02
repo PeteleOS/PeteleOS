@@ -12,6 +12,14 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+STALE=\
+	regaux.$O\
+	regcomp.$O\
+	regexec.$O\
+	regsub.$O\
+	rregexec.$O\
+	rregsub.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

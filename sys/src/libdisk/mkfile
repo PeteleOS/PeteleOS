@@ -12,6 +12,10 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+STALE=\
+	disk.$O\
+	proto.$O
+
 </sys/src/cmd/mksyslib
 
 $O.test: test.$O $LIB

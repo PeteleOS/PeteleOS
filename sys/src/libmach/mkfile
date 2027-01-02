@@ -22,6 +22,50 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
+STALE=\
+	0.$O\
+	4.$O\
+	4obj.$O\
+	5.$O\
+	5db.$O\
+	5obj.$O\
+	6.$O\
+	68020.$O\
+	68020db.$O\
+	68020obj.$O\
+	7.$O\
+	7db.$O\
+	8.$O\
+	8db.$O\
+	8obj.$O\
+	9.$O\
+	9obj.$O\
+	alpha.$O\
+	alphadb.$O\
+	alphaobj.$O\
+	i.$O\
+	idb.$O\
+	iobj.$O\
+	j.$O\
+	k.$O\
+	kdb.$O\
+	kobj.$O\
+	machdata.$O\
+	map.$O\
+	obj.$O\
+	q.$O\
+	qdb.$O\
+	qobj.$O\
+	setmach.$O\
+	sparc64.$O\
+	sparc64db.$O\
+	sparc64obj.$O\
+	swap.$O\
+	v.$O\
+	vcodas.$O\
+	vdb.$O\
+	vobj.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

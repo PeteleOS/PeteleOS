@@ -32,6 +32,67 @@ OFILES=	`{rc ./reduce $O $objtype $ALLOFILES}
 
 HFILES=/sys/include/libsec.h
 
+STALE=\
+	aes.$O\
+	aes_gcm.$O\
+	blowfish.$O\
+	ccpoly.$O\
+	chacha.$O\
+	chachablock.$O\
+	curve25519.$O\
+	curve25519_dh.$O\
+	decodepem.$O\
+	des3CBC.$O\
+	des3ECB.$O\
+	desCBC.$O\
+	desECB.$O\
+	desmodes.$O\
+	dh.$O\
+	dsaalloc.$O\
+	dsagen.$O\
+	dsaprimes.$O\
+	dsaprivtopub.$O\
+	dsasign.$O\
+	dsaverify.$O\
+	ecc.$O\
+	egalloc.$O\
+	egdecrypt.$O\
+	egencrypt.$O\
+	eggen.$O\
+	egprivtopub.$O\
+	egsign.$O\
+	egverify.$O\
+	fastrand.$O\
+	genprime.$O\
+	genrandom.$O\
+	gensafeprime.$O\
+	genstrongprime.$O\
+	hkdf.$O\
+	hmac.$O\
+	md4.$O\
+	md5.$O\
+	md5pickle.$O\
+	nfastrand.$O\
+	pbkdf2.$O\
+	poly1305.$O\
+	probably_prime.$O\
+	rc4.$O\
+	readcert.$O\
+	rsaalloc.$O\
+	rsadecrypt.$O\
+	rsaencrypt.$O\
+	rsafill.$O\
+	rsagen.$O\
+	rsaprivtopub.$O\
+	sha1pickle.$O\
+	sha2_128.$O\
+	sha2_64.$O\
+	sha2block128.$O\
+	sha2block64.$O\
+	smallprimetest.$O\
+	thumb.$O\
+	tsmemcmp.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

@@ -18,6 +18,13 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+STALE=\
+	classmask.$O\
+	equivip.$O\
+	myetheraddr.$O\
+	myipaddr.$O\
+	readipifc.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

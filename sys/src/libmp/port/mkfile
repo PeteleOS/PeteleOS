@@ -29,6 +29,42 @@ UPDATE=mkfile\
 	$HFILES\
 	$CFILES\
 
+STALE=\
+	betomp.$O\
+	cnfield.$O\
+	crt.$O\
+	letomp.$O\
+	mpadd.$O\
+	mpaux.$O\
+	mpcmp.$O\
+	mpdiv.$O\
+	mpexp.$O\
+	mpextendedgcd.$O\
+	mpfactorial.$O\
+	mpfield.$O\
+	mpfmt.$O\
+	mpleft.$O\
+	mpmod.$O\
+	mpmodop.$O\
+	mpmul.$O\
+	mpnrand.$O\
+	mprand.$O\
+	mpright.$O\
+	mpsel.$O\
+	mpsub.$O\
+	mptobe.$O\
+	mptober.$O\
+	mptoi.$O\
+	mptole.$O\
+	mptolel.$O\
+	mptoui.$O\
+	mptouv.$O\
+	mptov.$O\
+	mpveccmp.$O\
+	mpvectscmp.$O\
+	placeholder.$O\
+	strtomp.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

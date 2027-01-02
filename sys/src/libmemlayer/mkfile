@@ -14,6 +14,20 @@ UPDATE=\
 	$HFILES\
 	${OFILES:%.$O=%.c}\
 
+STALE=\
+	draw.$O\
+	lalloc.$O\
+	layerop.$O\
+	ldelete.$O\
+	lhide.$O\
+	line.$O\
+	load.$O\
+	lorigin.$O\
+	lsetrefresh.$O\
+	ltofront.$O\
+	ltorear.$O\
+	unload.$O
+
 </sys/src/cmd/mksyslib
 install:V: $LIB
 

@@ -15,4 +15,16 @@ UPDATE=\
 	${OFILES:%.$O=%.c}\
 	${LIB:/$objtype/%=/amd64/%}\
 
+STALE=\
+	adler.$O\
+	crc.$O\
+	deflate.$O\
+	deflateblock.$O\
+	deflatezlib.$O\
+	deflatezlibblock.$O\
+	flateerr.$O\
+	inflate.$O\
+	inflateblock.$O\
+	inflatezlib.$O
+
 </sys/src/cmd/mksyslib
