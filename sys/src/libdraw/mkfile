@@ -7,6 +7,7 @@ OFILES=\
 	draw_image_files.$O\
 	arith.$O\
 	draw_shapes_geometry.$O\
+	rectclip.$O\
 	draw_fonts_text.$O\
 	draw_ui_widgets.$O\
 	draw_ui_event_widgets.$O\
